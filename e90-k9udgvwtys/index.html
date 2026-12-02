@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c900912602">
+<meta name="app-ver" content="c901012602">
 <link rel="stylesheet" href="usage/styles.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -5306,6 +5306,7 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/depth.js?v=c900912602"></script>
 <script src="course/practice.js"></script>
 <script src="course/feedback.js"></script>
+<script src="course/vocabulary.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -5367,6 +5368,7 @@ if(typeof EXT==='object'&&EXT){Object.keys(EXT).forEach(function(k){
 })}
 if(typeof COURSE_FEEDBACK!=='undefined')COURSE_FEEDBACK.apply(L, READ, DOCS);
 if(typeof COURSE_DEPTH!=='undefined')COURSE_DEPTH.apply(L, READ, GXMAP);
+if(typeof COURSE_VOCABULARY!=='undefined')COURSE_VOCABULARY.apply(L);
 function ipaOf(en){try{return (typeof IPA_MAP==='object'&&IPA_MAP&&IPA_MAP[String(en).toLowerCase()])||''}catch(e){return ''}}
 function dlgOf(n,w){return L[n]?(w===1?(L[n].dlg2||[]):L[n].dlg):[]}
 const WMAP={};
@@ -5945,12 +5947,15 @@ function wordRow(w,compact,n){
    (ex?'<button class="ic" data-say="'+esc(w.ex)+'" aria-label="朗讀例句" title="朗讀例句">例</button>'+micBtn(w.ex,w.exzh):'')+favBtn(w.en,w.zh)+'</div></div>';
 }
 function cardWords(n,words,title,tag,compact){
-  const hz=S.set.hidezh,hasEx=words.some(function(w){return w.ex});
-  const list='<div class="wlist'+(hz?' hidezh':'')+'">'+words.map(function(w){return wordRow(w,compact,typeOf(n)==='lesson'?n:0)}).join('')+'</div>';
+  const hz=S.set.hidezh,hasEx=words.some(function(w){return w.ex}),extension=compact?[]:words.filter(w=>w.extension);
+  const list=function(items){return '<div class="wlist'+(hz?' hidezh':'')+'">'+items.map(function(w){return wordRow(w,compact,compact?0:n)}).join('')+'</div>'};
+  const core=extension.length?words.filter(w=>!w.extension):words;
   return '<section class="card" id="words"><h2 class="sec-h">'+esc(title)+' <span class="tag">'+esc(tag)+(compact?' · '+words.length:'')+'</span></h2>'+
    (compact?'':'<p class="small muted" style="margin:0 0 8px">英式音標 · 點'+ICON.spk.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')+'聽單詞'+(hasEx?'，點“例”聽例句':'')+'。</p>')+
-   '<div class="btns" style="margin:0 0 10px"><button class="btn jade" data-act="cards-day" data-day="'+n+'">閃卡學習</button><button class="btn" data-act="say-all" data-day="'+n+'">'+ICON.play+' 全部朗讀</button><button class="btn ghost" data-act="hidezh" aria-pressed="'+hz+'">'+(hz?'顯示中文':'遮住中文自測')+'</button></div>'+
-   (compact?'<details class="more"><summary>查看全部 '+words.length+' 個單詞</summary>'+list+'</details>':list)+'</section>';
+   '<div class="btns" style="margin:0 0 10px"><button class="btn jade" data-act="cards-day" data-day="'+n+'">閃卡學習</button><button class="btn" data-act="say-all" data-day="'+n+'">'+ICON.play+' 全部朗讀</button><button class="btn ghost" data-act="hidezh" aria-pressed="'+hz+'">'+(hz?'顯示中文':'遮住中文自測')+'</button>'+
+   (!compact&&typeof COURSE_VOCABULARY!=='undefined'&&COURSE_VOCABULARY.contrast(n)?'<button class="btn" data-act="vocab-use">去辨詞與換句</button>':'')+'</div>'+
+   (extension.length?'<details class="dd" style="margin:0 0 12px"><summary>延伸詞彙 · '+extension.length+' 個詞與搭配</summary><p class="small muted" style="margin:8px 0">先聽例句，再選兩個詞，換一個人、情況或數字說一次。</p>'+list(extension)+'</details>':'')+
+   (compact?'<details class="more"><summary>查看全部 '+words.length+' 個單詞</summary>'+list(words)+'</details>':list(core))+'</section>';
 }
 function rowSent(s){return '<div class="row"><div class="txt"><div class="en">'+esc(s.en)+'</div><div class="zh">'+esc(s.zh)+'</div></div><div class="acts">'+sayBtn(s.en)+sayBtn(s.en,true)+micBtn(s.en,s.zh)+'</div></div>'}
 function cardSents(n){const rc=rcOn('sents');return '<section class="card" id="sents"><h2 class="sec-h">核心句型 <span class="tag">Key Sentences</span></h2><p class="small muted" style="margin:0 0 6px">'+(rc?'回憶模式：英文已遮住。睇中文、撳咪講出英文，85 分以上先算記住（睇咗提示唔計）。':'每句：聽原音 → 慢速跟讀 → 撳咪講，看看得分。跟讀夠 3 次之後，撳「遮住英文」試吓睇中文講出嚟。')+'</p><div class="btns" style="margin:0 0 6px">'+rcBtn('sents')+'</div><div class="rows">'+L[n].sents.map(function(s){return rc?pgRow(s,pgRecBest(s.en),85,'',true):rowSent(s)}).join('')+'</div></section>'}
@@ -6106,7 +6111,11 @@ function cardQuiz(id,words,count,title){
   h+='<p class="small muted" style="margin:0">第 '+(q.i+1)+' / '+q.items.length+' 題 · 已答對 '+q.right+'</p><div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="font-family:var(--font-display);font-size:26px;font-weight:700">'+esc(it.w.en)+'</span>'+sayBtn(it.w.en)+'</div><div class="opts">';
   it.opts.forEach(function(o,oi){let cls='opt';if(q.pick>=0){if(oi===it.ans)cls+=' right';else if(oi===q.pick)cls+=' wrong'}h+='<button class="'+cls+'" data-act="qz-ans" data-id="'+id+'" data-o="'+oi+'"'+(q.pick>=0?' disabled':'')+'>'+esc(o)+'</button>'});
   h+='</div>';
-  if(q.pick>=0)h+='<div class="btns"><button class="btn pri" data-act="qz-next" data-id="'+id+'">'+(q.i+1<q.items.length?'下一題 ›':'查看成績')+'</button></div>';
+  if(q.pick>=0){
+    const word=WMAP[it.w.k];
+    if(word?.ex)h+='<div class="ex" style="margin-top:10px"><span lang="en">'+esc(word.ex)+'</span> '+sayBtn(word.ex)+'<div class="zh">'+esc(word.exzh)+'</div></div>';
+    h+='<div class="btns"><button class="btn pri" data-act="qz-next" data-id="'+id+'">'+(q.i+1<q.items.length?'下一題 ›':'查看成績')+'</button></div>';
+  }
   return h+'</section>';
 }
 
@@ -6524,6 +6533,7 @@ function act(a,ds,el){
   case 'rw-stop':rwStop(ds.id);break;
   case 'rw-save':{const st=RW[ds.id];if(!st||!st.blob)break;const ext=/mp4|m4a|aac/.test(st.type||'')?'mp4':'webm';saveFile('english-recording-'+dkey()+'-'+Date.now().toString().slice(-5)+'.'+ext,st.blob,st.type).then(function(r){if(r==='fail')toast('儲存失敗：可以長按或右鍵音訊選擇“下載”')});break}
   case 'cards-day':PR.tab='cards';PR.src='day';PR.day=n;FC=null;go('practice');break;
+  case 'vocab-use':$('wuse')?.scrollIntoView();break;
   case 'dict-day':case 'dict-review':PR.tab='dict';PR.src='day';PR.day=n;DT=null;go('practice');break;
   case 'speak-review':PR.tab='speak';PR.src='day';PR.day=n;TK=null;SP=null;go('practice');break;
   case 'read-say':{const r=findReading(ds.key||String(n));if(r)TTS.chain(splitSentences(r.p),{slow:!!ds.slow});break}
@@ -7506,7 +7516,7 @@ function pgUniq(arr,key){const seen={},r=[];arr.forEach(function(x){const k=pgH(
 function pgCnt(arr,fn){let c=0;arr.forEach(function(x){if(fn(x))c++});return c}
 /* 閃卡目標：今日到期嘅複習 + 今日新詞（當日第一次睇到就固定）；唔額外加量 */
 function pgFcNeed(n){pgInit();if(S.pg.fcn[n])return S.pg.fcn[n];let due=0;try{due=dueInfo().due.length}catch(e){}
-  const nw=typeOf(n)==='lesson'&&L[n]?L[n].words.length:0,v=Math.max(nw||20,Math.min(150,due+nw));if(n===S.cur)S.pg.fcn[n]=v;return v}
+  const nw=typeOf(n)==='lesson'&&L[n]?L[n].words.filter(w=>!w.extension).length:0,v=Math.max(nw||20,Math.min(150,due+nw));if(n===S.cur)S.pg.fcn[n]=v;return v}
 /* 話題自由講：頭 30 日用生活話題，之後加入金融面試題 */
 function pgTopic(n){const pool=n<=30?TOPICS.slice(0,16):TOPICS.concat(INTERVIEW);pgInit();return pool[(n*7+(S.pg.tpo[n]||0))%pool.length]}
 /* 每一步嘅目標：t 標題、need 要做幾多、have 做咗幾多、u 單位、m 每單位分鐘（估計時間用）
@@ -7519,7 +7529,7 @@ function lpGoal(n){const req=lpReq(n),pc=S.pg.lpc[n]||{},les=typeOf(n)==='lesson
 function dayGoals(n){
   const t=typeOf(n),G={};
   if(t!=='lesson')return reviewGoals(n);
-  const l=L[n],sp=spacedItems(n),dlg=pgUniq(l.dlg.concat(l.dlg2||[])),ex=pgUniq(l.words.filter(function(w){return w.ex}),function(w){return w.ex}),pts=ptSentences(n),rs=l.read?splitSentences(l.read.p):[],fig=pgFigFor(n),bk=typeof BOOK_DAY==='object'&&BOOK_DAY[n]&&bkById(BOOK_DAY[n]);
+  const l=L[n],sp=spacedItems(n),dlg=pgUniq(l.dlg.concat(l.dlg2||[])),ex=pgUniq(l.words.filter(w=>w.ex&&!w.extension),function(w){return w.ex}),pts=ptSentences(n),rs=l.read?splitSentences(l.read.p):[],fig=pgFigFor(n),bk=typeof BOOK_DAY==='object'&&BOOK_DAY[n]&&bkById(BOOK_DAY[n]);
   const sumN=function(arr,k,fn){let s=0;arr.forEach(function(x){s+=Math.min(k,fn(x.en||x))});return s};
   const offs=spacedDays(n).map(function(x){return x.o}).join('、');
   G.pron=[{t:'核心句型：每句跟讀 3 次，每次 85 分以上',need:l.sents.length*3,have:sumN(l.sents,3,pgPass85),u:'次',m:0.6,go:'sents'},
@@ -7622,7 +7632,10 @@ function cardSpaced(n){const days=spacedDays(n);if(!days.length)return '';
   return h+'</section>'}
 /* 用新詞造句（單詞步驟） */
 function cardWordUse(n){const ws=L[n].words,got=S.pg.wu[n]||[],need=Math.min(10,ws.length);
-  return '<section class="card" id="wuse" data-day="'+n+'"><h2 class="sec-h">用新詞造句 <span class="tag">Use the words</span></h2><p class="small muted" style="margin:0 0 6px">最少用 '+need+' 個今日新詞，講你自己、工作或者香港。用到嘅詞會變綠。要有文字先數到詞：用系統識別／Gemini 講，或者撳下面「用鍵盤 🎤 講／打字」。</p><div class="wchips">'+ws.map(function(w,i){return '<span class="wc'+(got.indexOf(i)>=0?' on':'')+'" data-i="'+i+'">'+esc(w.en)+'</span>'}).join('')+'</div>'+
+  const contrast=typeof COURSE_VOCABULARY==='undefined'?null:COURSE_VOCABULARY.contrast(n);
+  return '<section class="card" id="wuse" data-day="'+n+'"><h2 class="sec-h">用新詞造句 <span class="tag">Use the words</span></h2>'+
+   (contrast?'<p style="margin:0 0 6px">'+esc(contrast[0])+'</p><details class="dd" style="margin:0 0 12px"><summary>自己說完再看參考</summary><p lang="en">'+esc(contrast[1])+' '+sayBtn(contrast[1])+'</p><p class="small muted">'+esc(contrast[2])+'</p></details>':'')+
+   '<p class="small muted" style="margin:0 0 6px">任選 '+need+' 個今日詞彙，講你自己、工作或者香港。用到嘅詞會變綠。要有文字先數到詞：用系統識別／Gemini 講，或者撳下面「用鍵盤 🎤 講／打字」。</p><div class="wchips">'+ws.map(function(w,i){return '<span class="wc'+(got.indexOf(i)>=0?' on':'')+'" data-i="'+i+'">'+esc(w.en)+'</span>'}).join('')+'</div>'+
    freeBox('ws'+n,'Make sentences about yourself, your work or Hong Kong using these words: '+ws.map(function(w){return w.en}).join(', '),'')+'</section>'}
 /* 自己講文法句（文法步驟） */
 function cardGramOwn(n){const g=L[n].gram;return '<section class="card" id="gown"><h2 class="sec-h">用今日文法講 8 句 <span class="tag">Your sentences</span></h2><p class="small muted" style="margin:0 0 6px">用「'+esc(g.t)+'」講或者寫 8 句關於你自己、工作或者香港嘅句子。每句最少 3 個字，用句號分開（講嘅時候停一停）。</p>'+freeBox('gs'+n,'Use today\'s grammar ('+g.t+') to make 8 sentences about yourself, work or Hong Kong.','')+'</section>'}
