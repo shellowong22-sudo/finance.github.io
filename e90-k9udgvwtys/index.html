@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c8d3414000">
+<meta name="app-ver" content="7e120b2601">
+<link rel="stylesheet" href="ielts/styles.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -79,7 +80,7 @@ a{color:var(--jade)}
 
 /* bottom nav (phone) */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav .in{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav .in{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 .nav .nbrand{display:none}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;position:relative}
 .nav a svg{width:22px;height:22px}
@@ -738,6 +739,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
   <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>課程</a>
   <a href="#practice" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="13" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/><path d="M8 11h5M8 15h3"/></svg>練習</a>
   <a href="#lib" data-v="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 11h6"/></svg>資料庫</a>
+  <a href="#ielts" data-v="ielts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5h16v14zM8 9h8m-8 4h8m-8 3h4"/></svg>雅思</a>
   <a href="#me" data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>我的</a>
 </div></nav>
 <div id="sheetRoot"></div>
@@ -5413,7 +5415,7 @@ function blockDesc(n,k){
 
 /* ---------- 存儲（本機 + 雲端同步，均可失敗降級） ---------- */
 const KEY='hkfe90.v1';
-function fresh(){return {v:1,cur:1,max:1,done:{},fin:{},srs:{},quiz:{},self:{},log:{},mis:{g:{},s:{}},step:{},note:{},pr:{},book:{},bks:{},bkw:{},fav:{},pg:{},tm:{},sents:{},lg:{},set:{accent:'en-GB',rate:0.9,voice:'',hidezh:false,noInstall:false,allInOne:false,lfirst:false,lastBk:0,ttsHint:'',aiAuto:true,mixAcc:false},updatedAt:0}}
+function fresh(){return {v:1,cur:1,max:1,done:{},fin:{},srs:{},quiz:{},self:{},log:{},mis:{g:{},s:{}},step:{},note:{},pr:{},book:{},bks:{},bkw:{},fav:{},pg:{},tm:{},sents:{},lg:{},ielts:{},set:{accent:'en-GB',rate:0.9,voice:'',hidezh:false,noInstall:false,allInOne:false,lfirst:false,lastBk:0,ttsHint:'',aiAuto:true,mixAcc:false},updatedAt:0}}
 function migrate(o){
   const f=fresh();
   if(!o||typeof o!=='object')return f;
@@ -5560,7 +5562,10 @@ const TTS={ok:false,voices:[],seq:0,
     next();
   }
 };
-function splitSentences(p){return (String(p).match(/[^.!?]+[.!?]+['"]?|[^.!?]+$/g)||[p]).map(function(s){return s.trim()}).filter(Boolean)}
+function splitSentences(p){
+  const text=String(p);
+  return (text.match(/(?:\d\.(?=\d)|[^.!?])+(?:[.!?]+['"]?|$)/g)||[text]).map(function(s){return s.trim()}).filter(Boolean);
+}
 
 /* ---------- 語音識別 & 錄音 ---------- */
 const SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
@@ -6065,6 +6070,7 @@ function cardQuiz(id,words,count,title){
 /* ---------- 課程總覽 ---------- */
 function vPlan(){
   let h='<section class="hero" style="grid-template-columns:1fr"><div class="htitle"><h1>90 天課程總覽</h1><div class="en">From zero to finance-ready English</div></div><div class="hmeta"><span class="pill">已完成 '+finCount()+' / 90 天</span><span class="pill red">當前第 '+S.cur+' 天</span></div></section>';
+  h+='<section class="card ielts-entry"><div><h2 class="sec-h">零基礎 → 雅思 7.0 → 金融職場</h2><p class="muted small">按階段練聽說讀寫，完成香港金融工作案例。</p></div><a class="btn pri" href="#ielts">打開進階路線 ›</a></section>';
   h+='<div class="bar"><i style="width:'+Math.round(finCount()/90*100)+'%"></i></div>';
   PHASES.forEach(function(p){
     h+='<section class="phase"><h2>第 '+p.n+' 階段 · '+esc(p.t)+' <span class="muted" style="font-family:var(--font-display);font-style:italic;font-weight:400;font-size:15px">'+esc(p.e)+'</span></h2><p class="pd">第 '+p.from+'–'+p.to+' 天。'+esc(p.d)+'</p><div class="grid">';
@@ -6324,11 +6330,19 @@ function vMe(){
   return h;
 }
 function backupJson(){return JSON.stringify({app:'hkfe90',v:1,exportedAt:new Date().toISOString(),state:S})}
+let pendingImport=null;
 function importData(text){
   let o;try{o=JSON.parse(String(text).trim())}catch(e){toast('備份內容無法識別，請檢查是否完整複製');return}
-  const st=o&&o.app==='hkfe90'&&o.state?o.state:o;
-  if(!st||typeof st!=='object'||!('cur' in st)){toast('這不是本程式的備份檔案');return}
-  S=migrate(st);save();toast('匯入成功，當前第 '+S.cur+' 天');FC=null;DT=null;TK=null;renderKeep();
+  const st=o&&o.app==='hkfe90'?o.state:o&&o.app===undefined?o:null;
+  const maps=['done','fin','srs'];
+  if(!st||st.v!==1||!Number.isInteger(st.cur)||st.cur<1||st.cur>90||
+      !maps.every(function(k){return st[k]&&typeof st[k]==='object'&&!Array.isArray(st[k])})){
+    toast('這不是有效的學習進度備份');return;
+  }
+  pendingImport=st;
+  const completed=Object.values(st.fin).filter(Boolean).length;
+  openSheet(function(){return '<h3>匯入這份備份？</h3><p>備份目前在第 '+st.cur+' 天，已完成 '+completed+
+    ' 天。確認後會覆蓋目前的學習進度、雅思草稿和模考記錄。</p><div class="btns"><button class="btn pri" data-act="import-data-confirm">確認覆蓋</button><button class="btn" data-act="sheet-close">取消</button></div>'});
 }
 
 /* ---------- 渲染與路由 ---------- */
@@ -6347,12 +6361,14 @@ function render(){
     else if(view==='practice')html=vPractice();
     else if(view==='lib')html=(typeof vLib==='function')?vLib(viewArg||''):vGuide();
     else if(view==='me')html=vMe();
+    else if(view==='ielts')html=typeof IELTS!=='undefined'?IELTS.render(viewArg):'<section class="card"><h1>雅思課程未能載入</h1><a href="#plan">返回 90 天課程</a></section>';
   }catch(e){
     console.error('[render]',e);
     html='<section class="card err" style="margin-top:20px"><h2>頁面顯示出錯</h2><p>你的學習進度不受影響。</p><div class="btns"><a class="btn" href="#today">回到今日</a><button class="btn" data-act="reload">重新載入</button></div></section>';
   }
   app.innerHTML=html;
   updateChrome();
+  if(view==='ielts'&&typeof IELTS!=='undefined')IELTS.update();
   try{const sb=document.querySelector('.steps'),cur=sb&&sb.querySelector('[aria-current="step"]');if(sb&&cur){const x=cur.offsetLeft-sb.clientWidth/2+cur.offsetWidth/2;sb.scrollLeft=Math.max(0,x)}}catch(e){}
 }
 function renderKeep(){const y=window.scrollY||0;render();try{window.scrollTo(0,y)}catch(e){}}
@@ -6362,9 +6378,11 @@ function route(){
   let v='today',arg=null;
   if(/^day-\d+$/.test(h)){v='day';arg=clampDay(h.slice(4))}
   else if(['today','plan','practice','me'].indexOf(h)>=0)v=h;
+  else if(/^ielts(?:-[a-z0-9-]+)?$/.test(h)){v='ielts';arg=h.slice(6)}
   else if(h==='guide'){v='lib';arg='guide'}
   else if(h==='lib'||h.indexOf('lib-')===0){v='lib';arg=h==='lib'?'':h.slice(4)}
   stopMedia();RP.active=false;RP.i=-1;clearInterval(TM.iv);TM.left=0;
+  if(view==='ielts'&&typeof IELTS!=='undefined')IELTS.leave();
   view=v;viewArg=arg;Cloud.deferred=false;render();
   UIM.restoreScroll();UIM.note();
 }
@@ -6399,7 +6417,11 @@ function act(a,ds,el){
   if(typeof dsAct==='function'&&dsAct(a,ds))return;
   if(typeof suppAct==='function'&&suppAct(a,ds))return;
   switch(a){
-  case 'sheet-close':closeSheet();break;
+  case 'sheet-close':pendingImport=null;closeSheet();break;
+  case 'import-data-confirm':{
+    if(!pendingImport)break;
+    const incoming=pendingImport;pendingImport=null;closeSheet();
+    S=migrate(incoming);save();toast('匯入成功，當前第 '+S.cur+' 天');FC=null;DT=null;TK=null;renderKeep();break}
   case 'blk':{const d=S.done[n]||(S.done[n]={});if(!d[ds.k]&&!pgConfirm(n,ds.k))break;d[ds.k]=d[ds.k]?0:1;if(d[ds.k]){S.log[dkey()]=1;S.max=Math.max(S.max,n)}save();renderKeep();
     if(blocksDone(n)===7&&!S.fin[n])toast('7 個學習塊全部完成！點頁面底部“完成第 '+n+' 天”');break}
   case 'setcur':S.cur=n;S.max=Math.max(S.max,n);save();toast('已設為當前學習日：第 '+n+' 天');go('today');break;
@@ -7319,7 +7341,7 @@ const UIM={k:'hkfe90.ui',d:{h:'',y:{},t:0,pt:''},tm:null,
   resume(){this.load();if(this.d.pt)PR.tab=this.d.pt;
     const h=location.hash;if(h&&h!=='#today')return;
     const last=this.d.h;if(!last||last==='#today'||Date.now()-this.d.t>45*864e5)return;
-    if(!/^#(day-\d+|plan|practice|me|guide|lib(-[a-z0-9-]+)?)$/.test(last))return;
+    if(!/^#(day-\d+|plan|practice|me|guide|lib(-[a-z0-9-]+)?|ielts(-[a-z0-9-]+)?)$/.test(last))return;
     try{history.replaceState(null,'',last)}catch(e){try{location.hash=last}catch(x){}}}
 };
 let uimScrollT=null;
@@ -7693,6 +7715,7 @@ function libHome(){
   h+='<div class="tiles">'+
    '<a class="tile" href="#lib-pron"><span class="n">48</span><div class="k">Pronunciation</div><h3>發音系統課</h3><p>48 個音標 · 拼讀規律 · 18 組易混音聽辨 · 廣東話母語者十大難點 · 節奏與語調。已完成 '+doneP+' / '+totalP+' 個模塊。</p></a>'+
    '<a class="tile" href="#lib-logic"><span class="n">12</span><div class="k">Thinking in English</div><h3>英文邏輯思維訓練</h3><p>結論先行、抓主幹、連接詞、因果方向、PREP 結構、語氣分寸；用讀本真句子出題：選連接詞、因果方向、句子功能、搵動詞、排邏輯鏈、開口講。</p></a>'+
+   '<a class="tile" href="#ielts"><div class="k">IELTS Academic</div><h3>雅思 7.0 與香港金融實戰</h3><p>零基礎路線、聽讀限時練習、寫作草稿、口試錄音、模考成績和崗位案例。</p></a>'+
    '<a class="tile" href="#lib-book"><span class="n">'+BOOK.length+'</span><div class="k">Finance in English</div><h3>金融英文讀本</h3><p>金融基礎、銀行、股票、債券、基金、外匯、期貨、期權與策略、結構性產品、分析方法、風險與資產配置、財富管理、投行、金融科技與 ESG、香港監管，配圖表和練習。</p></a>'+
    '<a class="tile" href="#lib-roots"><span class="n">'+(PREFIX.length+SUFFIX.length+ROOT.length)+'</span><div class="k">Word Parts</div><h3>詞根詞綴</h3><p>'+PREFIX.length+' 個前綴 · '+SUFFIX.length+' 個後綴 · '+ROOT.length+' 個詞根 · '+FAMILY.length+' 組詞族 · 熟詞生義 · 拆詞測驗。</p></a>'+
    '<a class="tile" href="#lib-gram"><span class="n">'+(75+GEX.length)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>90 天的 75 個語法點，加上 '+GEX.length+' 個補充語法點，按 8 大類整理，每一點都能直接練習。</p></a>'+
@@ -9225,5 +9248,8 @@ function snInit(){
     if(Math.abs(dx)>=80&&Math.abs(dy)<28){SN.st=st;try{const sel=window.getSelection&&window.getSelection();if(sel)sel.removeAllRanges()}catch(x){}fire();SN.st=null}},true);
 }
 </script>
+<script src="ielts/curriculum.js"></script>
+<script src="ielts/practice.js"></script>
+<script src="ielts/app.js"></script>
 </body>
 </html>
