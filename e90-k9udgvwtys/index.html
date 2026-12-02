@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="6e1a202602">
+<meta name="app-ver" content="a4e51c2602">
 <link rel="stylesheet" href="ielts/styles.css">
+<link rel="stylesheet" href="usage/styles.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -5412,7 +5413,7 @@ function blockDesc(n,k){
 
 /* ---------- 存儲（本機 + 雲端同步，均可失敗降級） ---------- */
 const KEY='hkfe90.v1';
-function fresh(){return {v:1,cur:1,max:1,done:{},fin:{},srs:{},quiz:{},self:{},log:{},mis:{g:{},s:{}},step:{},note:{},pr:{},book:{},bks:{},bkw:{},fav:{},pg:{},tm:{},sents:{},lg:{},ielts:{},set:{accent:'en-GB',rate:0.9,voice:'',hidezh:false,noInstall:false,allInOne:false,lfirst:false,lastBk:0,ttsHint:'',aiAuto:true,mixAcc:false},updatedAt:0}}
+function fresh(){return {v:1,cur:1,max:1,done:{},fin:{},srs:{},quiz:{},self:{},log:{},mis:{g:{},s:{}},step:{},note:{},pr:{},book:{},bks:{},bkw:{},fav:{},pg:{},tm:{},sents:{},lg:{},ielts:{},usage:{},set:{accent:'en-GB',rate:0.9,voice:'',hidezh:false,noInstall:false,allInOne:false,lfirst:false,lastBk:0,ttsHint:'',aiAuto:true,mixAcc:false},updatedAt:0}}
 function migrate(o){
   const f=fresh();
   if(!o||typeof o!=='object')return f;
@@ -6378,6 +6379,7 @@ function render(){
   app.innerHTML=html;
   updateChrome();
   if(view==='ielts'&&typeof IELTS!=='undefined')IELTS.update();
+  if(view==='lib'&&typeof ENGLISH_USAGE!=='undefined')ENGLISH_USAGE.filter();
   try{const sb=document.querySelector('.steps'),cur=sb&&sb.querySelector('[aria-current="step"]');if(sb&&cur){const x=cur.offsetLeft-sb.clientWidth/2+cur.offsetWidth/2;sb.scrollLeft=Math.max(0,x)}}catch(e){}
 }
 function renderKeep(){const y=window.scrollY||0;render();try{window.scrollTo(0,y)}catch(e){}}
@@ -7692,6 +7694,7 @@ function sentRow(en,zh){const p=pplain(en);return '<div class="row"><div class="
 function vLib(arg){
   try{
     if(!arg)return libHome();
+    if((arg==='usage'||arg.indexOf('usage-')===0)&&typeof ENGLISH_USAGE!=='undefined')return ENGLISH_USAGE.render(arg.slice(6));
     if(arg==='guide')return crumb([['學習方法與技巧']])+vGuide();
     if(arg==='pron')return pronHome();
     if(arg==='pron-pairs')return pronPairs();
@@ -7725,6 +7728,7 @@ function libHome(){
    '<a class="tile" href="#ielts"><div class="k">IELTS Academic</div><h3>雅思 7.0 與香港金融實戰</h3><p>零基礎路線、聽讀限時練習、寫作草稿、口試錄音、模考成績和崗位案例。</p></a>'+
    '<a class="tile" href="#lib-book"><span class="n">'+BOOK.length+'</span><div class="k">Finance in English</div><h3>金融英文讀本</h3><p>金融基礎、銀行、股票、債券、基金、外匯、期貨、期權與策略、結構性產品、分析方法、風險與資產配置、財富管理、投行、金融科技與 ESG、香港監管，配圖表和練習。</p></a>'+
    '<a class="tile" href="#lib-roots"><span class="n">'+(PREFIX.length+SUFFIX.length+ROOT.length)+'</span><div class="k">Word Parts</div><h3>詞根詞綴</h3><p>'+PREFIX.length+' 個前綴 · '+SUFFIX.length+' 個後綴 · '+ROOT.length+' 個詞根 · '+FAMILY.length+' 組詞族 · 熟詞生義 · 拆詞測驗。</p></a>'+
+   '<a class="tile" href="#lib-usage"><div class="k">English Usage</div><h3>介詞、冠詞與搭配</h3><p>用記憶方法、例句拆解和易混對照，練習選對自然的英文表達。</p></a>'+
    '<a class="tile" href="#lib-gram"><span class="n">'+(75+GEX.length)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>90 天的 75 個語法點，加上 '+GEX.length+' 個補充語法點，按 8 大類整理，每一點都能直接練習。</p></a>'+
    '<a class="tile" href="#lib-scene"><span class="n">13</span><div class="k">Phrasebook</div><h3>場景句庫</h3><p>開會、電話、客戶、投訴、談判、面試等 13 個職場與金融場景的常用表達。</p></a>'+
    '<a class="tile" href="#lib-email"><span class="n">'+EMAILS.length+'</span><div class="k">Email</div><h3>商務郵件模板</h3><p>會後跟進、約會議、催辦、投訴回覆、彙報、面試感謝信等，一鍵複製。</p></a>'+
@@ -7791,6 +7795,7 @@ function pronPairs(){
 /* 語法總表 */
 function gramPage(){
   let h=crumb([['語法總表']])+pageHero('語法總表','Grammar Reference');
+  h+='<section class="card"><h2 class="sec-h">介詞、冠詞與搭配</h2><div class="btns"><a class="btn pri" href="#lib-usage-prepositions">介詞</a><a class="btn" href="#lib-usage-articles">冠詞</a><a class="btn" href="#lib-usage-collocations">搭配</a></div></section>';
   h+='<section class="card"><p class="small muted" style="margin:0">90 天的 75 個語法點，加上 '+GEX.length+' 個補充語法點（標“補充”），按 8 大類整理成完整的語法體系。展開查看講解和例句，點“練習”直接做 5 道題。</p><div class="btns">'+GCAT.map(function(c,i){return '<a class="btn ghost" href="#gc-'+i+'" data-act="jump" data-to="gc-'+i+'">'+esc(c[0])+' · '+(c[2].length+GEX.filter(function(p){return p.c===i}).length)+'</a>'}).join('')+'</div></section>';
   GCAT.forEach(function(c,ci){
     h+='<section class="card" id="gc-'+ci+'"><h2 class="sec-h">'+esc(c[0])+' <span class="tag">'+esc(c[1])+'</span></h2>';
@@ -7844,19 +7849,22 @@ function buildIndex(){
     BOOK.forEach(function(ch){const n=bkNum(ch);r.push({t:'k',en:'Chapter '+n+': '+ch.t,zh:ch.zh,c:ch.id,l:(ch.t+' '+ch.zh+' '+ch.kw.map(function(k){return k.join(' ')}).join(' ')).toLowerCase()});
       ch.s.forEach(function(it){if(it[0]==='p')splitSentences(it[1]).forEach(function(sn){r.push({t:'k',en:sn,zh:'第 '+n+' 章 · '+ch.zh,c:ch.id,l:sn.toLowerCase()})})})});
   }catch(e){}
+  if(typeof ENGLISH_USAGE!=='undefined')r.push.apply(r,ENGLISH_USAGE.searchRecords());
   return r;
 }
 function hlText(s,q){const e=esc(s);if(!q)return e;const lq=esc(q).toLowerCase();const i=e.toLowerCase().indexOf(lq);if(i<0)return e;return e.slice(0,i)+'<mark class="hl">'+e.slice(i,i+lq.length)+'</mark>'+e.slice(i+lq.length)}
 function searchResults(q){
   q=String(q||'').trim();if(!q)return '<p class="small muted" style="margin:12px 0 0">輸入英文或中文，例如：interest rate、開會、投訴、follow up、現在完成時。</p>';
   if(!SIDX)SIDX=buildIndex();
-  const lq=q.toLowerCase(),G={w:[],s:[],c:[],g:[],a:[],e:[],k:[]};
+  const lq=q.toLowerCase(),G={w:[],s:[],c:[],g:[],a:[],e:[],k:[],u:[]};
   SIDX.forEach(function(x){if(x.l.indexOf(lq)>=0)G[x.t].push(x)});
   G.w.sort(function(a,b){const ae=a.en.toLowerCase(),be=b.en.toLowerCase();return (ae===lq?0:ae.indexOf(lq)===0?1:2)-(be===lq?0:be.indexOf(lq)===0?1:2)});
-  const total=G.w.length+G.s.length+G.c.length+G.g.length+G.a.length+G.e.length+G.k.length;
+  G.u.sort(function(a,b){const ae=a.en.toLowerCase(),be=b.en.toLowerCase();return (ae===lq?0:ae.indexOf(lq)===0?1:2)-(be===lq?0:be.indexOf(lq)===0?1:2)});
+  const total=Object.values(G).reduce(function(sum,items){return sum+items.length},0);
   if(!total)return '<p class="note" style="margin-top:12px">沒有找到“'+esc(q)+'”。試試更短的關鍵詞，或者換成中文 / 英文。</p>';
   let h='<p class="small muted" style="margin:12px 0 0">共找到 '+total+' 條</p>';
   const lim=30;
+  if(G.u.length)h+='<div class="grp">介詞、冠詞與搭配 · '+G.u.length+'</div><div class="rows">'+G.u.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="'+esc(x.h)+'">查看用法</a></div></div>'}).join('')+'</div>';
   if(G.w.length)h+='<div class="grp">單詞 · '+G.w.length+'</div><div class="rows">'+G.w.slice(0,lim).map(function(x){const ip=ipaOf(x.en);return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div>'+(x.ex?'<div class="ex">'+hlText(x.ex,q)+'</div>':'')+'</div><div class="acts">'+sayBtn(x.en)+(x.ex?sayBtn(x.ex,true):'')+favBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
   if(G.s.length)h+='<div class="grp">句子 · '+G.s.length+'</div><div class="rows">'+G.s.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div></div><div class="acts">'+sayBtn(x.en)+micBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
   if(G.c.length)h+='<div class="grp">對話 · '+G.c.length+'</div><div class="rows">'+G.c.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div></div><div class="acts">'+sayBtn(x.en)+micBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
@@ -7864,7 +7872,7 @@ function searchResults(q){
   if(G.a.length)h+='<div class="grp">詞根詞綴 · '+G.a.length+'</div><div class="rows">'+G.a.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="#lib-roots">查看</a></div></div>'}).join('')+'</div>';
   if(G.k.length)h+='<div class="grp">金融讀本 · '+G.k.length+'</div><div class="rows">'+G.k.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en" style="font-weight:500">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="#lib-book-'+x.c+'">閱讀</a></div></div>'}).join('')+'</div>';
   if(G.e.length)h+='<div class="grp">郵件模板 · '+G.e.length+'</div><div class="rows">'+G.e.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="#lib-email">查看</a></div></div>'}).join('')+'</div>';
-  if(total>lim*4)h+='<p class="small muted">每類最多顯示 '+lim+' 條，請輸入更具體的關鍵詞。</p>';
+  if(Object.values(G).some(function(items){return items.length>lim}))h+='<p class="small muted">每類最多顯示 '+lim+' 條，請輸入更具體的關鍵詞。</p>';
   return h;
 }
 function searchPage(){
@@ -9258,5 +9266,8 @@ function snInit(){
 <script src="ielts/curriculum.js"></script>
 <script src="ielts/practice.js"></script>
 <script src="ielts/app.js"></script>
+<script src="usage/prepositions.js"></script>
+<script src="usage/content.js"></script>
+<script src="usage/app.js"></script>
 </body>
 </html>

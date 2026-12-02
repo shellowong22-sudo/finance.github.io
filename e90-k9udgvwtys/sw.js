@@ -1,7 +1,8 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-six-steps-20261202';
+const CACHE = 'hkfe90-usage-20261202';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './ielts/styles.css', './ielts/curriculum.js', './ielts/practice.js', './ielts/app.js'];
+  './ielts/styles.css', './ielts/curriculum.js', './ielts/practice.js', './ielts/app.js',
+  './usage/styles.css', './usage/prepositions.js', './usage/content.js', './usage/app.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
