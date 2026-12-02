@@ -291,6 +291,8 @@ const COURSE_DEPTH = (() => {
     for (const [day, text, ...questions] of cases) {
       const reading = days[day]?.read || review[day];
       if (!reading) continue;
+      reading.caseOffset = reading.p.length;
+      reading.caseStart = reading.q.length;
       reading.p += '\n\n' + text;
       reading.q.push(...questions.map(([prompt, answer, decoy1, decoy2, why]) => [prompt, answer, decoy1, decoy2, 0, why]));
     }

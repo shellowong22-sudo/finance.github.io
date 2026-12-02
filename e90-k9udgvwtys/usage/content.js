@@ -183,7 +183,13 @@ const USAGE_QUIZZES = {
     ['The team works ___ Hong Kong.', ['into','on','in'], 2, '香港是工作所在的地理範圍，用 in。'],
     ['Applicants may choose ___ three named departments.', ['over','between','through'], 1, '三個部門是單獨列出的選擇，between 可以用於三個或更多獨立項目。'],
     ['The shares fell ___ market uncertainty. (background only)', ['amid','because of','in spite of'], 0, '只說當時市場不明朗的背景，用 amid，避免就因果作結論。'],
-    ['Please turn right after walking ___ the bank. (go beyond it)', ['along','to','past'], 2, '銀行是沿路經過的地標，經過後繼續走用 past。']
+    ['Please turn right after walking ___ the bank. (go beyond it)', ['along','to','past'], 2, '銀行是沿路經過的地標，經過後繼續走用 past。'],
+    ['We sold the shares ___ a loss of HK$600.', ['at','to','by'], 0, 'at a loss 描述虧損成交；of HK$600 表虧損金額。'],
+    ['We received two fewer complaints ___ branch this month. (for each branch on average)', ['through','per','between'], 1, 'per 引出比率的單位。在比較升跌時，要講清分母是每家分行還是全公司。'],
+    ['The report covers the three months ___ 30 September. (including that day)', ['across','onto','through'], 2, '這裏 through 包含期末當日。若是正式交付，亦可寫 up to and including 30 September。'],
+    ['The draft is ready, but publication is subject ___ final approval.', ['to','with','from'], 0, 'subject to 是「以某條件為前提」；批准仍待完成。'],
+    ['The return was 6% net ___ fees.', ['on','of','with'], 1, 'net of fees 指數字已扣除費用，與 before fees 的口徑不同。'],
+    ['The apparent increase was small once adjusted ___ seasonality.', ['to','with','for'], 2, 'adjusted for 引入用來調整的因素。adjusted to 可能引入想達到的水平。']
   ],
   articles: [
     ['She joined ___ European bank.', ['an','a','Ø'], 1, 'European 的首音是輔音 /j/，所以用 a。'],
@@ -197,7 +203,13 @@ const USAGE_QUIZZES = {
     ['This is ___ latest statement. (use possessive your)', ['your','the your','a your'], 0, 'your 本身是限定詞，不另加冠詞。'],
     ['We recorded ___ 8% fall in revenue.', ['a','an','Ø'], 1, 'a/an 跟的是下一個音；eight 的首音是元音。'],
     ['They asked for ___ second opinion. (one additional opinion)', ['the','Ø','a'], 2, 'a second 在這裏表示另一個，未指定是哪個。'],
-    ['Our team is based in ___ Hong Kong.', ['Ø','the','a'], 0, '城市名 Hong Kong 的慣用寫法省略冠詞。']
+    ['Our team is based in ___ Hong Kong.', ['Ø','the','a'], 0, '城市名 Hong Kong 的慣用寫法省略冠詞。'],
+    ['Mia wants to run for mayor. The current mayor has been in ___ office for six years.', ['an','Ø','the'], 1, 'in office 表任職執政。in the office 通常指人在可辨認的辦公室。'],
+    ['The payment failed. ___ reference number on the receipt will help us trace it.', ['An','Ø','The'], 2, 'on the receipt 讓讀者找到所指的編號；即使第一次提到 reference number，也可用 the。'],
+    ['We made ___ progress on the report this morning.', ['Ø','a','an'], 0, 'progress 通常是不可數名詞。這裏說有進展，用零冠詞。'],
+    ['Jo has ___ good understanding of the process.', ['the','a','Ø'], 1, 'an understanding of 可表示對某事有一定程度的理解。插入 good 時，下一個音是 /ɡ/，所以用 a。'],
+    ['We’ll start with ___ most urgent request on this list.', ['Ø','a','the'], 2, 'most urgent 是最高級；本句在同一名單中指最緊急的一項。'],
+    ['Our team reviews ___ evidence collected during the pilot.', ['the','a','an'], 0, 'collected during the pilot 限定證據是哪一批。evidence 不可數，所以不用 a 或 an。']
   ],
   collocations: [
     ['She applied ___ the graduate role.', ['to','for','with'], 1, 'for 指想爭取的職位；to 指收申請的機構。'],
@@ -211,6 +223,12 @@ const USAGE_QUIZZES = {
     ['We are looking forward to ___ you.', ['meet','met','meeting'], 2, '這裏的 to 是介詞，後面接動名詞。'],
     ['The fund traded ___ a discount ___ NAV.', ['at / to','on / for','with / on'], 0, 'at a discount 描述交易狀態，to NAV 給出基準。'],
     ['Please check the amount ___ the original invoice.', ['by','against','through'], 1, 'against 引出核對用的原始憑證。'],
-    ['We will ___ the issue to the duty manager if it remains unresolved.', ['apply','fulfil','escalate'], 2, 'escalate an issue 是把問題升級上報。']
+    ['We will ___ the issue to the duty manager if it remains unresolved.', ['apply','fulfil','escalate'], 2, 'escalate an issue 是把問題升級上報。'],
+    ['We should ___ the cost before we approve the proposal.', ['estimate','do','realise'], 0, 'estimate the cost 是估算成本，為批准前的判斷提供數字。'],
+    ['The study ___ a link between wait times and abandoned applications.', ['does','suggests','makes'], 1, 'suggest a link 表有跡象支持關聯；措辭未主張已證明因果。'],
+    ['We can’t ___ out a reporting error until we check the source.', ['make','take','rule'], 2, 'rule out 表排除某種可能。不能排除代表仍需核對。'],
+    ['Please ___ the two balances against the original entries.', ['reconcile','comply','withdraw'], 0, 'reconcile balances 指逐項核對並解釋差異，against 引出原始依據。'],
+    ['Bookings fell, but we can’t ___ the whole decline to higher fees.', ['refer','attribute','submit'], 1, 'attribute an effect to a cause 用於把結果歸因給某因素。'],
+    ['Can we agree on a date that ___ for both teams?', ['stands','depends','works'], 2, 'a date works for someone 指某日子配合對方安排。']
   ]
 };
