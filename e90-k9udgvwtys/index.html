@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c901512603">
+<meta name="app-ver" content="c901612603">
 <link rel="stylesheet" href="usage/styles.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -639,9 +639,6 @@ button.row.bkrow .en{font-weight:600}
 .dprog{flex-wrap:wrap;row-gap:8px}
 .dprog .bar{flex:1 1 100%}
 .pgx .btns{align-items:center}
-.wchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.wc{font-size:13px;line-height:1.3;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted)}
-.wc.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
 .rchide{font-size:12.5px;color:var(--muted);font-style:italic}
 .rcrow .en{font-weight:600}
 .ic.rec.rc{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-soft)}
@@ -5425,7 +5422,7 @@ function blockDesc(n,k){
   const vocabStart=assigned?'先分批學今日 '+assigned+' 個單詞，並用閃卡複習。':'';
   if(t==='lesson'){const l=L[n];return ({
     pron:'本週發音重點：'+pron+'。核心句型先聽，再按意群跟讀；遮住英文，試用自己的話說一次。最後溫故 1、3、7、14、30 日前的句子。'+(l.pronCue?' '+l.pronCue:''),
-    vocab:vocabStart+'再用本課 '+l.words.length+' 個主題詞與搭配聽例句、跟讀並自己造句。',
+    vocab:vocabStart+'再聽讀本課 '+l.words.length+' 個主題詞與搭配的例句。',
     gram:'理解今日文法，做完練習題並看懂解析；例句每句講 2 次（85 分以上）、句型替換每句講到 80 分；最後用這個文法自己講或寫 8 句，睇糾正。',
     listen:'先做聽力理解題；再用「App 內精聽」：今日對話同文章每段盲聽一次、跟字聽一次；然後聽寫今日句子（90% 以上）同溫故句子（85% 以上）。',
     speak:'① 對話每句台詞講到 80 分以上，再做角色扮演（唔睇稿，每個角色各演一次）② 中譯英 '+(l.tr||[]).length+' 句：未睇答案先講 ③ 口語任務講 2 次、話題自由講累計 5 分鐘'+(bk?'、講讀本圖表 2 分鐘':'')+'；每次睇完糾正再講。',
@@ -5835,8 +5832,9 @@ function learnedPool(){const r=wordsOf(lessonDaysIn(1,S.max)),seen={};r.forEach(
   return r}
 function masteredCount(){let c=0;Object.keys(S.srs).forEach(function(k){if(S.srs[k]&&S.srs[k].b>=3)c++});return c}
 const IV=[0,1,2,4,7,15,30];
-function gradeWord(k,g){const today=dnum();const c=S.srs[k]||{b:0,d:today};if(g===1){c.b=0;c.d=today}else if(g===2){c.d=today+1}else{c.b=Math.min(6,(c.b||0)+1);c.d=today+IV[c.b]}S.srs[k]={b:c.b,d:c.d};S.log[dkey()]=1;save()}
-function dueInfo(){const today=dnum(),pool=learnedPool(),due=[],nw=[];pool.forEach(function(w){const c=S.srs[w.k];if(!c)nw.push(w.k);else if(c.d<=today)due.push(w.k)});return {due:due,nw:nw,pool:pool}}
+function gradeWord(k,g){const today=dnum();const c=S.srs[k]||{b:0,d:today};if(g===1){c.b=0;c.d=today}else if(g===2){c.d=today+1}else{c.b=Math.min(6,(c.b||0)+1);c.d=today+IV[c.b]}S.srs[k]={b:c.b,d:c.d};S.log[dkey()]=1}
+function wordReady(k,today){const review=S.srs[k];return !review||review.d<=today}
+function dueInfo(today=dnum()){const pool=learnedPool(),due=[],nw=[];pool.forEach(function(w){if(!S.srs[w.k])nw.push(w.k);else if(wordReady(w.k,today))due.push(w.k)});return {due:due,nw:nw,pool:pool}}
 
 /* ---------- 視圖狀態 ---------- */
 let view='today',viewArg=null;
@@ -5888,7 +5886,7 @@ function stepCards(n,k){
   const t=typeOf(n),transfer=cardTransfer(n,k);
   if(t==='lesson'){const l=L[n];
     if(k==='pron')return cardPronFocus(n)+cardSents(n)+cardSpaced(n);
-    if(k==='vocab')return cardDailyWords(n)+transfer+(typeof cardParts==='function'?cardParts(n):'')+cardWordUse(n)+cardDue();
+    if(k==='vocab')return cardDailyWords(n)+transfer+(typeof cardParts==='function'?cardParts(n):'')+cardDue();
     if(k==='gram')return cardGram(n)+(l.gx&&l.gx.length?cardGx('g'+n,l.gx,'文法練習','先自己選，再看解析'):'')+(l.pt&&l.pt.length?cardPt(n):'')+cardGramOwn(n);
     if(k==='listen')return transfer+cardLq('d'+n)+cardListenPlay(n)+cardListen(n);
     if(k==='speak')return transfer+(n>=61?cardTask(n):'')+cardDlg(n,0)+(l.dlg2&&l.dlg2.length?cardDlg(n,1):'')+(l.tr&&l.tr.length?cardTr('t'+n,l.tr,'中譯英口頭翻譯','看中文，先大聲說出英文，再看答案'):'')+(n<61?cardTask(n):'')+cardTopic(n)+cardChartSay(n)+(typeof cardCbLink==='function'?cardCbLink(n):'');
@@ -6025,8 +6023,7 @@ function dailyTopicWords(n){
   const core=extension.length?words.filter(w=>!w.extension):words;
   const list=items=>'<div class="wlist'+(S.set.hidezh?' hidezh':'')+'">'+items.map(w=>wordRow(w,compact,compact?0:n)).join('')+'</div>';
   return '<details class="vocab-topics" id="topic-words"'+vocabDetailsAttrs('topic-'+n)+'><summary>'+title+' <span class="small muted">'+words.length+' 詞</span></summary><div class="vocab-topic-body">'+
-    '<div class="btns vocab-tools"><button class="btn" data-act="cards-day" data-day="'+n+'">主題詞閃卡</button><button class="btn" data-act="say-all" data-day="'+n+'">'+ICON.play+' 朗讀主題詞</button>'+
-    (!compact&&typeof COURSE_VOCABULARY!=='undefined'&&COURSE_VOCABULARY.contrast(n)?'<button class="btn ghost" data-act="vocab-use">辨詞與換句</button>':'')+'</div>'+
+    '<div class="btns vocab-tools"><button class="btn" data-act="cards-day" data-day="'+n+'">主題詞閃卡</button><button class="btn" data-act="say-all" data-day="'+n+'">'+ICON.play+' 朗讀主題詞</button></div>'+
     list(core)+(extension.length?'<details class="dd"'+vocabDetailsAttrs('extension-'+n)+'><summary>延伸詞彙 · '+extension.length+' 詞</summary><p class="small muted" style="margin:8px 0">先聽例句，再選兩個詞，換一個人、情況或數字說一次。</p>'+list(extension)+'</details>':'')+
     '</div></details>';
 }
@@ -6275,24 +6272,23 @@ function vPractice(){
   return h;
 }
 function srcBar(kind){
-  const opts=[['due','今日到期'],['all','全部已學']];if(PR.day)opts.splice(1,0,['day','第 '+PR.day+' 天']);
+  const opts=[['due','今日到期'],['all',kind==='cards'?'已學詞練習':'全部已學']];if(PR.day)opts.splice(1,0,['day','第 '+PR.day+' 天']);
   if(kind==='cards'&&PR.day&&typeof COURSE_LEXICON!=='undefined'&&COURSE_LEXICON.total){
     opts[1]=['day','第 '+PR.day+' 天主題詞'];
     opts.splice(1,0,['lexicon','第 '+PR.day+' 天單詞']);
   }
   if(kind!=='cards')opts[0]=['cur','當前第 '+S.cur+' 天'];
   if(kind==='cards'&&favKeys().length)opts.push(['fav','收藏到期 '+favDue().length]);
-  return '<div class="seg" style="margin:10px 0" role="group" aria-label="內容來源">'+opts.map(function(o){return '<button data-act="psrc" data-kind="'+kind+'" data-src="'+o[0]+'" aria-pressed="'+(PR.src===o[0]||(o[0]==='fav'&&PR.src==='favall')||(kind!=='cards'&&PR.src==='due'&&o[0]==='cur'))+'">'+esc(o[1])+'</button>'}).join('')+'</div>';
+  return '<div class="seg" style="margin:10px 0" role="group" aria-label="內容來源">'+opts.map(function(o){return '<button data-act="psrc" data-kind="'+kind+'" data-src="'+o[0]+'" aria-pressed="'+(PR.src===o[0]||(kind!=='cards'&&PR.src==='due'&&o[0]==='cur'))+'">'+esc(o[1])+'</button>'}).join('')+'</div>';
 }
-function buildCards(){
-  const info=dueInfo();let keys;
-  if(PR.src==='day'&&PR.day){const days=srcDays(PR.day);keys=wordsOf(days).map(function(w){return w.k})}
-  else if(PR.src==='lexicon'&&PR.day)keys=COURSE_LEXICON.deck(PR.day,S.srs,dnum());
-  else if(PR.src==='all')keys=shuffle(info.pool.map(function(w){return w.k})).slice(0,60);
-  else if(PR.src==='fav')keys=favDue();
-  else if(PR.src==='favall')keys=favKeys();
+function buildCards(today,info){
+  const ready=k=>wordReady(k,today);let keys;
+  if(PR.src==='day'&&PR.day)keys=wordsOf(srcDays(PR.day)).map(w=>w.k).filter(ready);
+  else if(PR.src==='lexicon'&&PR.day)keys=COURSE_LEXICON.deck(PR.day,S.srs,today);
+  else if(PR.src==='all')keys=shuffle(info.pool.map(w=>w.k).filter(ready)).slice(0,60);
+  else if(PR.src==='fav')keys=favDue(today);
   else keys=info.due.concat(info.nw.slice(0,20));
-  FC={keys:keys,i:0,show:false,again:{},a:0,b:0,c:0};
+  FC={keys:keys,today:today,src:PR.src,day:PR.day,i:0,show:false,again:{},a:0,b:0,c:0};
 }
 function flashcardWord(key){
   const lex=typeof COURSE_LEXICON==='undefined'||!key?null:COURSE_LEXICON.find(key);
@@ -6301,14 +6297,17 @@ function flashcardWord(key){
   if(PR.src==='lexicon'&&lex)return lex;
   return known||(S.fav&&S.fav[key])||lex||{en:key,zh:''};
 }
+function refreshFlashcardDate(){
+  if(view==='practice'&&PR.tab==='cards'&&FC&&FC.today!==dnum())renderKeep();
+}
 function pCards(){
-  if(!FC)buildCards();
-  const info=dueInfo();
+  const today=dnum(),info=dueInfo(today);
+  if(!FC||FC.today!==today||FC.src!==PR.src||FC.day!==PR.day)buildCards(today,info);
   let h=srcBar('cards')+'<p class="small muted" style="margin:0">已學 '+info.pool.length+' 詞 · 今日到期 '+info.due.length+' · 未學 '+info.nw.length+' · 已掌握 '+masteredCount()+'</p>';
   h+='<section class="card">';
-  if(!FC.keys.length&&(PR.src==='fav'||PR.src==='favall')){const nf=favKeys().length;h+='<div class="flash"><div class="ans">'+(nf?'收藏嘅生詞今日都溫完喇！':'未有收藏。')+'</div><p class="muted">'+(nf?'聽日再嚟；想加深印象可以全部過一遍。':'喺讀本或閱讀文章長按唔識嘅字，就會收藏喺度。')+'</p>'+(nf?'<button class="btn jade" data-act="fav-all-cards">全部收藏過一遍</button>':'<a class="btn jade" href="#lib-book">去讀金融讀本</a>')+'</div>';return h+'</section>'}
+  if(!FC.keys.length&&PR.src==='fav'){const nf=favKeys().length;return h+'<div class="flash"><div class="ans">'+(nf?'收藏詞今日沒有到期':'未有收藏。')+'</div>'+(nf?'<button class="btn" data-act="ptab" data-tab="fav">查看收藏</button>':'<p class="muted">喺讀本或閱讀文章長按唔識嘅字，就會收藏喺度。</p><a class="btn jade" href="#lib-book">去讀金融讀本</a>')+'</div></section>'}
   if(!FC.keys.length&&PR.src==='lexicon')return h+'<div class="flash"><div class="ans">這一天沒有未練或到期的單詞</div><button class="btn" data-act="lex-return" data-day="'+PR.day+'">返回第 '+PR.day+' 天單詞</button></div></section>';
-  if(!FC.keys.length){h+='<div class="flash"><div class="ans">今天沒有到期的單詞。</div><p class="muted">可以切換到“全部已學”繼續鞏固，或者去學習今天的新詞。</p></div>';return h+'</section>'}
+  if(!FC.keys.length)return h+'<div class="flash"><div class="ans">'+(PR.src==='day'?'這一天沒有未練或到期的主題詞。':'今天沒有可練的單詞。')+'</div></div></section>';
   if(FC.i>=FC.keys.length){h+='<div class="flash"><div class="big">完成！</div><p>認識 '+FC.c+' · 模糊 '+FC.b+' · 不認識 '+FC.a+'</p><button class="btn jade" data-act="cards-restart">再來一輪</button>'+
     (PR.src==='lexicon'?'<button class="btn" data-act="lex-return" data-day="'+PR.day+'">返回第 '+PR.day+' 天單詞</button>':'')+'</div>';return h+'</section>'}
   const k=FC.keys[FC.i],w=flashcardWord(k);
@@ -6720,7 +6719,6 @@ function act(a,ds,el){
     if(a==='lex-page')target?.scrollIntoView({block:'center'});
     break;
   }
-  case 'vocab-use':$('wuse')?.scrollIntoView();break;
   case 'dict-day':case 'dict-review':PR.tab='dict';PR.src='day';PR.day=n;DT=null;go('practice');break;
   case 'speak-review':PR.tab='speak';PR.src='day';PR.day=n;TK=null;SP=null;go('practice');break;
   case 'read-say':{const r=findReading(ds.key||String(n));if(r)TTS.chain(splitSentences(r.p),{slow:!!ds.slow});break}
@@ -6728,14 +6726,24 @@ function act(a,ds,el){
   case 'read-retry':{const key=ds.key||String(n);delete RD[key];delete RDV[key];renderKeep();$('reading-'+key)?.scrollIntoView();break}
   case 'self':{const o=S.self[n]||(S.self[n]={v:[]});o.v[+ds.i]=+ds.v;save();pgChanged();renderKeep();break}
   case 'qz-start':{const id=ds.id;const words=id==='p'?learnedPool():wordsOf(srcDays(clampDay(id.slice(1))));QZ[id]=buildQuiz(words,+ds.count||20);renderKeep();break}
-  case 'qz-ans':{const q=QZ[ds.id];if(!q||q.pick>=0)break;q.pick=+ds.o;const it=q.items[q.i];if(q.pick===it.ans)q.right++;else if(it.w.k){S.srs[it.w.k]={b:0,d:dnum()};save()}TTS.speak(it.w.en,{quiet:true});renderKeep();break}
+  case 'qz-ans':{const q=QZ[ds.id];if(!q||q.pick>=0)break;q.pick=+ds.o;const it=q.items[q.i];if(q.pick===it.ans)q.right++;else if(it.w.k){const k=it.w.k;S.srs[k]={b:0,d:Math.max(dnum(),S.srs[k]?.d||0)};save()}TTS.speak(it.w.en,{quiet:true});renderKeep();break}
   case 'qz-next':{const q=QZ[ds.id];if(!q)break;q.i++;q.pick=-1;if(q.i>=q.items.length){q.done=true;const pct=Math.round(q.right/q.items.length*100);S.quiz[ds.id]=Math.max(S.quiz[ds.id]||0,pct);S.log[dkey()]=1;save();pgChanged()}renderKeep();break}
   case 'ptab':PR.tab=ds.tab;UIM.d.pt=PR.tab;UIM.save();stopMedia();render();break;
   case 'fav':favToggle(ds.en,ds.zh,el);break;
   case 'fav-cards':PR.tab='cards';PR.src='fav';FC=null;UIM.d.pt='cards';UIM.save();render();try{window.scrollTo(0,0)}catch(e){}break;
   case 'psrc':PR.src=ds.src==='cur'?'due':ds.src;if(ds.kind==='cards')FC=null;else if(ds.kind==='dict')DT=null;else{TK=null;SP=null}render();break;
   case 'cards-show':FC.show=true;TTS.speak(flashcardWord(FC.keys[FC.i]).en||'',{quiet:true});render();break;
-  case 'cards-grade':{const g=+ds.g,k=FC.keys[FC.i];gradeWord(k,g);pgCard(PR.src==='lexicon'?PR.day:undefined);if(g===1){FC.a++;if(!FC.again[k]){FC.again[k]=1;FC.keys.push(k)}}else if(g===2)FC.b++;else FC.c++;FC.i++;FC.show=false;render();break}
+  case 'cards-grade':{
+    const g=+ds.g,k=FC?.keys[FC.i];
+    if(!k||!FC.show||![1,2,3].includes(g))break;
+    gradeWord(k,g);
+    pgCard(PR.src==='lexicon'?PR.day:undefined);
+    save();
+    if(g===1){FC.a++;if(!FC.again[k]){FC.again[k]=1;FC.keys.push(k)}}
+    else if(g===2){FC.b++;toast('已安排明天複習')}
+    else FC.c++;
+    FC.i++;FC.show=false;render();break
+  }
   case 'cards-restart':FC=null;render();break;
   case 'dict-play':{if(!DT||!DT.list[DT.i])break;TTS.speak(DT.list[DT.i].en,{slow:!!ds.slow});setTimeout(function(){const i=$('dictIn');if(i&&!DT.checked)try{i.focus({preventScroll:true})}catch(e){}},50);break}
   case 'dict-check':case 'dict-skip':{const inp=$('dictIn');DT.input=inp?inp.value:'';const s=DT.list[DT.i];const r=compare(s.en,a==='dict-skip'?'':DT.input);if(a==='dict-check')pgDict(s.en,r.score,PR.day||S.cur);DT.res=r;DT.checked=true;DT.sum+=r.score;DT.n++;S.log[dkey()]=1;misSent(s.en,s.zh,r.score,1);save();renderKeep();break}
@@ -6843,7 +6851,8 @@ function boot(){
   window.addEventListener('error',function(e){console.warn('[runtime]',e&&e.message)});
   window.addEventListener('unhandledrejection',function(e){console.warn('[unhandled]',e&&e.reason);try{e.preventDefault()}catch(x){}});
   window.addEventListener('pagehide',function(){saveTransferDraft();saveCaseDraft();stopMedia();if(Cloud.ref)Cloud.flush()});
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')safe(function(){Cloud.refresh()},'cloud');else{ASR.abort();MIC.abort();if(Cloud.ref)Cloud.flush()}});
+  window.addEventListener('pageshow',refreshFlashcardDate);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){safe(refreshFlashcardDate,'cards');safe(function(){Cloud.refresh()},'cloud')}else{ASR.abort();MIC.abort();if(Cloud.ref)Cloud.flush()}});
   document.addEventListener('focusout',function(){setTimeout(flushDeferred,300)});
   setInterval(flushDeferred,4000);
   safe(favInit,'fav');safe(lpwInit,'lpw');safe(function(){if(typeof snInit==='function')snInit()},'sn');safe(function(){UIM.resume()},'uim');uimInit();safe(tmStart,'tm');
@@ -7609,9 +7618,9 @@ function pFav(){
   const t=dnum(),due=favDue(),mst=ks.filter(function(k){return S.srs[k]&&S.srs[k].b>=3}).length,noZh=ks.filter(function(k){return !S.fav[k].zh}).length;
   let h='<section class="card"><h2 class="sec-h">我的收藏 <span class="tag">生詞本 · '+ks.length+' 個</span></h2>'+
     '<div class="favstat"><div><b>'+due.length+'</b><span>今日要溫</span></div><div><b>'+mst+'</b><span>已記熟</span></div><div><b>'+ks.length+'</b><span>總數</span></div></div>'+
-    '<div class="btns">'+(due.length?'<button class="btn pri" data-act="fav-cards">複習今日到期（'+due.length+'）</button>':'<span class="pill ok" style="align-self:center">今日要溫嘅收藏已經溫完</span>')+'<button class="btn" data-act="fav-all-cards">全部過一遍</button>'+
+    '<div class="btns">'+(due.length?'<button class="btn pri" data-act="fav-cards">複習今日到期（'+due.length+'）</button>':'<span class="pill ok" style="align-self:center">今日要溫嘅收藏已經溫完</span>')+
     (noZh&&AI.ns?'<button class="btn ghost" data-act="fav-ai-fill"'+(FAVAI.busy?' disabled':'')+'>'+(FAVAI.busy?'AI 補緊解釋…':'AI 補齊 '+noZh+' 個解釋')+'</button>':'')+'</div>'+
-    '<p class="small muted" style="margin:10px 0 0">喺讀本、閱讀文章<b>長按單詞</b>即收藏。閃卡揀「認識」會隔耐啲再考，揀「不認識」今日再嚟，直到記熟為止。</p></section>';
+    '<p class="small muted" style="margin:10px 0 0">喺讀本、閱讀文章<b>長按單詞</b>即收藏。閃卡揀「模糊」聽日再溫，揀「不認識」今日再嚟，揀「認識」就延後複習。</p></section>';
   h+='<section class="card"><div class="rows">'+ks.map(function(k){return favRowHTML(k,t)}).join('')+'</div></section>';
   return h;
 }
@@ -7645,12 +7654,12 @@ function uimInit(){
    S.pg.sp：句子 → [最高分, 80 分以上次數, 70 分以上次數, 85 分以上次數]（所有日子累計）
    S.pg.dd：學習日 n → {s:{句子:當日最高分}, d:{句子:當日聽寫最高 %}}——溫故同複習日要「當日再做」先計
    rc：主動回憶（睇中文講英文）最高分；dd[n].r：當日回憶分數
-   q：題目（位元）；ft：自由講 [最長秒, 最多字, 最多句, 累計秒]；wu：造句用到嘅新詞；rp：角色扮演；tpo：換題
+   q：題目（位元）；ft：自由講 [最長秒, 最多字, 最多句, 累計秒]；rp：角色扮演；tpo：換題
    fc：每日閃卡數；fcn：當日閃卡目標；lt：App 內精聽秒數；lpc：每段 [盲聽次數, 跟字聽次數]；nm：數字聽力答啱題數；dn：當日聽寫次數
    （xl / xr / xt 係舊版外部聽讀計時，保留讀取）。S.tm：App 內實際練習秒數 */
 function pgInit(){
   if(!S.pg||typeof S.pg!=='object'||Array.isArray(S.pg))S.pg={};
-  ['sp','dc','q','ft','fc','fcn','xl','xr','dn','dd','wu','rp','tpo','lt','lpc','nm','rc'].forEach(function(k){if(!S.pg[k]||typeof S.pg[k]!=='object'||Array.isArray(S.pg[k]))S.pg[k]={}});
+  ['sp','dc','q','ft','fc','fcn','xl','xr','dn','dd','rp','tpo','lt','lpc','nm','rc'].forEach(function(k){if(!S.pg[k]||typeof S.pg[k]!=='object'||Array.isArray(S.pg[k]))S.pg[k]={}});
   if(S.pg.xt&&(typeof S.pg.xt!=='object'||!S.pg.xt.k||!(S.pg.xt.t>0)))S.pg.xt=null;
   if(!S.tm||typeof S.tm!=='object'||Array.isArray(S.tm))S.tm={};if(!S.tm.d||typeof S.tm.d!=='object')S.tm.d={};if(!S.tm.n||typeof S.tm.n!=='object')S.tm.n={};
 }
@@ -7678,7 +7687,7 @@ function pgSents(t){return String(t||'').split(/[.!?。！？\n]+/).map(function
 function pgWords(t){return String(t||'').split(/\s+/).filter(function(w){return /[A-Za-z]/.test(w)}).length}
 /* 自由講：sec 呢次最長秒數；text 文字（打字／識別）；add 呢次真係講咗幾多秒（累計） */
 function pgFree(id,sec,text,add){pgInit();const v=S.pg.ft[id]||[0,0,0,0];v[0]=Math.max(v[0]||0,Math.round(sec||0));
-  if(text){v[1]=Math.max(v[1]||0,pgWords(text));v[2]=Math.max(v[2]||0,pgSents(text));pgWUse(id,text)}
+  if(text){v[1]=Math.max(v[1]||0,pgWords(text));v[2]=Math.max(v[2]||0,pgSents(text))}
   if(add>0)v[3]=Math.min(36000,(v[3]||0)+Math.round(add));S.pg.ft[id]=v;pgChanged()}
 /* 講咗幾耐：取「單次最長」「文字字數（每分鐘約 130 字）」「累計」三者最大 */
 function pgFreeSec(id){pgInit();const v=S.pg.ft[id];return v?Math.max(v[0]||0,Math.round((v[1]||0)/2.2),v[3]||0):0}
@@ -7686,25 +7695,6 @@ function pgFreeSents(id){pgInit();const v=S.pg.ft[id];return v?(v[2]||0):0}
 /* 系統語音識別：用講嘅時間（扣走最後停頓），但唔超過每個字 1.5 秒 */
 function pgAsrSec(text,t0){const w=pgWords(text),wall=Math.max(0,(Date.now()-t0)/1000-2.5);return Math.max(w/2.2,Math.min(wall,w*1.5))}
 function pgCard(day){const n=day||S.cur;pgInit();S.pg.fc[n]=(S.pg.fc[n]||0)+1;pgChanged()}
-/* 用新詞造句：認得 -s / -ed / -ing 等變化 */
-const PGRX={};
-function pgRx(w){if(PGRX[w])return PGRX[w];
-  const esc2=function(p){return p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
-  const segs=String(w).toLowerCase().replace(/[’‘]/g,"'").split(/\s*\.\.\.\s*|\s*…\s*/).map(function(seg){return seg.replace(/\.$/,'').trim().split(/\s+/).filter(Boolean)}).filter(function(a){return a.length});
-  const last=segs.length?segs[segs.length-1].pop():'';
-  let tail=esc2(last);
-  if(/^[a-z]+$/.test(last)){
-    if(/e$/.test(last))tail='(?:'+esc2(last)+'(?:s|d|r|rs)?|'+esc2(last.slice(0,-1))+'ing)';
-    else if(/[^aeiou]y$/.test(last))tail='(?:'+esc2(last)+'(?:ing)?|'+esc2(last.slice(0,-1))+'(?:ies|ied))';
-    else if(/(?:s|x|z|ch|sh)$/.test(last))tail=esc2(last)+'(?:es|ed|ing)?';
-    else if(last.length<=4&&/[^aeiou][aeiou][bdgklmnprt]$/.test(last))tail='(?:'+esc2(last)+'(?:s|ed|ing|er|ers)?|'+esc2(last+last.slice(-1))+'(?:ed|ing|er|ers))';
-    else tail=esc2(last)+'(?:s|es|ed|d|ing|er|ers)?';
-  }else if(/\.$/.test(String(w)))tail+='\\.?';
-  const body=segs.map(function(a,i){const words=a.map(esc2);if(i===segs.length-1)words.push(tail);return words.join('\\s+')}).filter(Boolean).join("\\s+(?:[a-z'-]+\\s+){0,3}");
-  PGRX[w]=new RegExp('(?:^|[^a-z0-9])'+body+'(?![a-z0-9])','i');return PGRX[w]}
-function pgHit(w,text){try{return pgRx(w).test(String(text||''))}catch(e){return false}}
-function pgWUse(id,text){const m=/^ws(\d+)$/.exec(id);if(!m)return;const n=+m[1];if(!L[n])return;const u=S.pg.wu[n]||(S.pg.wu[n]=[]);L[n].words.forEach(function(w,i){if(u.indexOf(i)<0&&pgHit(w.en,text))u.push(i)})}
-function pgWUn(n){pgInit();return (S.pg.wu[n]||[]).length}
 /* 角色扮演：每段對話、每個角色演完一輪 */
 function pgRP(day,w,me){pgInit();const o=S.pg.rp[day]||(S.pg.rp[day]={});o[(w===1?1:0)+':'+me]=1;pgChanged()}
 function pgRPKeys(n){const r=[];[0,1].forEach(function(w){const d=dlgOf(n,w),seen={};d.forEach(function(l){if(!seen[l.who]){seen[l.who]=1;r.push(w+':'+l.who)}})});return r}
@@ -7746,9 +7736,7 @@ function dayGoals(n){
   G.pron=[{t:'核心句型：每句跟讀 3 次，每次 85 分以上',need:l.sents.length*3,have:sumN(l.sents,3,pgPass85),u:'次',m:0.6,go:'sents'},
     {t:'核心句型：遮住英文，睇中文講出嚟（85 分以上）',need:l.sents.length,have:pgCnt(l.sents,function(x){return pgRecBest(x.en)>=85}),u:'句',m:1,go:'sents'},
     {t:'溫故：'+offs+' 日前嘅句子，今日睇中文講出英文（80 分以上）',need:sp.length,have:pgCnt(sp,function(x){return pgRecOn(n,x.en)>=80}),u:'句',m:0.9,go:'spaced'}];
-  const wu=Math.min(10,l.words.length);
   G.vocab=[{t:'主題詞例句：每句講到 80 分以上',need:ex.length,have:pgCnt(ex,function(w){return pgBest(w.ex)>=80}),u:'句',m:1,go:'topic-words'},
-    {t:'用今日新詞造句（講或寫）',need:wu,have:Math.min(wu,pgWUn(n)),u:'個詞',m:2,go:'wuse'},
     {t:'閃卡：分批練本日單詞',need:pgFcNeed(n),have:S.pg.fc[n]||0,u:'張',m:0.2,act:'lex-cards'}];
   G.gram=[{t:'文法練習題',need:(l.gx||[]).length,have:pgQn('g'+n),u:'題',m:1.2,go:'gram'},
     {t:'文法例句：每句講 2 次，每次 85 分以上',need:l.gram.x.length*2,have:sumN(l.gram.x,2,pgPass85),u:'次',m:0.7,go:'gram'},
@@ -7811,8 +7799,7 @@ function pgGoalsHTML(n,k){const G=dayGoals(n)[k]||[];if(!G.length)return '';
     return '<div class="pg'+(ok?' ok':'')+'"><div class="pgt">'+(ok?ICON.check:'')+esc(g.t)+'</div><div class="pgr"><div class="pgb"><i style="width:'+pc+'%"></i></div><b>'+(sec?pgSecFmt(Math.min(g.have,g.need))+' / '+pgSecFmt(g.need):Math.min(g.have,g.need)+' / '+g.need+' '+esc(g.u))+'</b><span>約 '+Math.max(1,Math.round(g.need*g.m))+' 分</span></div>'+act+'</div>'}).join('')+'</div>'}
 function pgPaint(){if(typeof document==='undefined')return;
   Array.prototype.forEach.call(document.querySelectorAll('.pgoals[data-day]'),function(el){const n=+el.getAttribute('data-day'),k=el.getAttribute('data-k');const w=document.createElement('div');w.innerHTML=pgGoalsHTML(n,k);if(w.firstChild)el.innerHTML=w.firstChild.innerHTML});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-pgday]'),function(el){const n=+el.getAttribute('data-pgday'),d=pgDay(n);el.innerHTML=pgHeroInner(n,d)});
-  const u=document.getElementById('wuse');if(u){const n=+u.getAttribute('data-day'),got=S.pg.wu[n]||[];Array.prototype.forEach.call(u.querySelectorAll('.wc[data-i]'),function(c){c.classList.toggle('on',got.indexOf(+c.getAttribute('data-i'))>=0)})}}
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pgday]'),function(el){const n=+el.getAttribute('data-pgday'),d=pgDay(n);el.innerHTML=pgHeroInner(n,d)})}
 /* 步驟自動完成之後，就地更新步驟列、標題同底部按鈕（唔重畫成頁，錄音視窗唔會被關） */
 function pgPaintSteps(){if(typeof document==='undefined')return;const rep=function(el,html){if(!el)return;const t=document.createElement('div');t.innerHTML=html;if(t.firstChild)el.parentNode.replaceChild(t.firstChild,el)};
   const g=document.querySelector('#stephead .pgoals[data-day]');
@@ -7841,13 +7828,6 @@ function cardSpaced(n){const days=spacedDays(n);if(!days.length)return '';
   const all=spacedItems(n);days.forEach(function(x){const l=L[x.d],items=all.filter(function(s){return s.day===x.d});
     h+='<h4 class="ch">'+x.o+' 日前 · 第 '+x.d+' 天：'+esc(l.e)+'</h4><div class="rows">'+items.map(function(s){return pgRow(s,rc?pgRecOn(n,s.en):pgBestOn(n,s.en),80,'',rc)}).join('')+'</div>'});
   return h+'</section>'}
-/* 用新詞造句（單詞步驟） */
-function cardWordUse(n){const ws=L[n].words,got=S.pg.wu[n]||[],need=Math.min(10,ws.length);
-  const contrast=typeof COURSE_VOCABULARY==='undefined'?null:COURSE_VOCABULARY.contrast(n);
-  return '<section class="card" id="wuse" data-day="'+n+'"><h2 class="sec-h">用新詞造句 <span class="tag">Use the words</span></h2>'+
-   (contrast?'<p style="margin:0 0 6px">'+esc(contrast[0])+'</p><details class="dd" style="margin:0 0 12px"><summary>自己說完再看參考</summary><p lang="en">'+esc(contrast[1])+' '+sayBtn(contrast[1])+'</p><p class="small muted">'+esc(contrast[2])+'</p></details>':'')+
-   '<p class="small muted" style="margin:0 0 6px">任選 '+need+' 個今日詞彙，講你自己、工作或者香港。用到嘅詞會變綠。要有文字先數到詞：用系統識別／Gemini 講，或者撳下面「用鍵盤 🎤 講／打字」。</p><div class="wchips">'+ws.map(function(w,i){return '<span class="wc'+(got.indexOf(i)>=0?' on':'')+'" data-i="'+i+'">'+esc(w.en)+'</span>'}).join('')+'</div>'+
-   freeBox('ws'+n,'Make sentences about yourself, your work or Hong Kong using these words: '+ws.map(function(w){return w.en}).join(', '),'')+'</section>'}
 /* 自己講文法句（文法步驟） */
 function cardGramOwn(n){const g=L[n].gram;return '<section class="card" id="gown"><h2 class="sec-h">用今日文法講 8 句 <span class="tag">Your sentences</span></h2><p class="small muted" style="margin:0 0 6px">用「'+esc(g.t)+'」講或者寫 8 句關於你自己、工作或者香港嘅句子。每句最少 3 個字，用句號分開（講嘅時候停一停）。</p>'+freeBox('gs'+n,'Use today\'s grammar ('+g.t+') to make 8 sentences about yourself, work or Hong Kong.','')+'</section>'}
 /* 話題自由講（口語步驟） */
@@ -8593,7 +8573,7 @@ function lpwPhrase(T,g){
 }
 
 /* ---------- 收藏資料 ---------- */
-function favDue(){const t=dnum();return favKeys().filter(function(k){const c=S.srs[k];return !c||c.d<=t})}
+function favDue(today=dnum()){return favKeys().filter(k=>wordReady(k,today))}
 function favSyncBtns(k){const on=!!(S.fav&&S.fav[k]);
   document.querySelectorAll('button.fav').forEach(function(b){if(favKey(b.getAttribute('data-en'))!==k)return;b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'取消收藏':'收藏');b.setAttribute('title',on?'取消收藏':'收藏')})}
 function favAdd(o){
@@ -8829,7 +8809,7 @@ function lpwAct(a,ds){
   case 'lpw-ai':if(LPW.cur)lpwAsk(LPW.cur,true);return true;
   case 'lpw-zh':lpwSaveZh();return true;
   case 'lpw-claude':{const o=LPW.cur;if(o)aiOpenClaude(lpwPrompt(o.w||o.en,o.ex).replace(/\n\n只回覆[\s\S]*$/,'\n\n請用香港粵語簡單講：中文意思、詞性、喺呢句點用，再畀一句金融例句。'));return true}
-  case 'fav-cards':case 'fav-all-cards':{PR.tab='cards';PR.src=a==='fav-cards'?'fav':'favall';FC=null;try{UIM.d.pt='cards';UIM.save()}catch(e){}lpwClose();stopMedia();
+  case 'fav-cards':{PR.tab='cards';PR.src='fav';FC=null;try{UIM.d.pt='cards';UIM.save()}catch(e){}lpwClose();stopMedia();
     if(view!=='practice')go('practice');else{render();try{window.scrollTo(0,0)}catch(e){}}return true}
   case 'fav-edit':{const k=ds.k;lpwClose();openSheet(function(){return favEditHTML(k)});return true}
   case 'fav-save':{const k=ds.k,f=S.fav&&S.fav[k];if(!f){closeSheet();return true}
