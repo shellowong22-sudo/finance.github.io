@@ -22,7 +22,7 @@ const COURSE_TRANSFER_ADVANCED = {
   ],
   63: [
     '財富管理綜合｜把不同期限變成可跟進的記錄',
-    "Two partners want to put aside money for their family and for a small business. They have written down three goals: enough cash for six months of personal expenses, a deposit for new premises within eighteen months, and a longer-term reserve they do not expect to touch for eight years. One partner says they are comfortable with fluctuations because both have invested before. The other agrees but notes that the business deposit may be due earlier if a suitable property becomes available. Their meeting record showed one risk rating for the whole household and no amount next to each goal. The adviser suggests a separate line for each goal, noting the amount, the earliest need date and what could change. The next appointment is booked before they collect any product information.",
+    "Two partners want to put aside money for their family and for a small business. Their goals include enough cash for six months of personal expenses, a deposit for new premises within eighteen months, and a longer-term reserve they do not expect to touch for eight years. One partner says they are comfortable with fluctuations because both have invested before. The other agrees but notes that the business deposit may be due earlier if a suitable property becomes available. Their meeting record showed one risk rating for the whole household and no amount next to each goal. The adviser suggests a separate line for each goal, noting the amount, the earliest need date and what could change. The next appointment is booked before they collect any product information.",
     '將「comfortable with fluctuations」分成「願意接受」和「實際能承受」兩句，保留條件。',
     'They are willing to accept some fluctuation. Their ability to absorb a loss depends on when they will need each part of the money.',
     'What specific weakness in the meeting record does the adviser’s proposal address?',
@@ -38,7 +38,7 @@ const COURSE_TRANSFER_ADVANCED = {
     'Which two details make the junior dealer’s message misleading?',
     '3,000 個單位仍 open，所以 completed 錯誤。at up to 12.40 只提最高價，沒列出實際 2,000 個按 12.38 及 3,000 個按 12.40 成交。',
     '用電話回讀股數、價格、幣別及餘額。再回答「Was my whole order below HK$12.40?」區分 lower than 與 at or below。',
-    'There were two fills in Hong Kong dollars: 2,000 at 12.38 and 3,000 at 12.40. A further 3,000 are still open. The filled units were at or below your limit, but 3,000 traded at the limit itself. Could you read back how many remain and confirm what you would like us to do with them?'
+    'We filled 2,000 at 12.38 and 3,000 at 12.40, both in Hong Kong dollars. A further 3,000 are still open. The filled units were at or below your limit, with 3,000 trading at the limit itself. Could you read back how many remain and confirm what you would like us to do with them?'
   ],
   65: [
     '基金比較｜同口徑比較回報、費用和風險',
@@ -82,7 +82,7 @@ const COURSE_TRANSFER_ADVANCED = {
   ],
   69: [
     '利率與政策｜由上游利率推到實際還款',
-    "In a classroom example, a benchmark rate falls by 0.50 percentage points. Over the following month, a lender reduces the advertised variable rate for new borrowing by just 0.15 points. The lender says its deposit costs remain high because it is still competing for savings. A local firm's borrowing costs do not change at once because its loan resets quarterly. Another firm has a fixed-rate loan and sees no change during its fixed period. A commentator predicts that the benchmark move will quickly encourage all small firms to hire. Business owners in the case study identify one further constraint: they would expand only if orders recovered. The lecturer asks students to distinguish a funding-rate change, a loan-pricing decision and a firm's decision to increase spending.",
+    "In a classroom example, a benchmark rate falls by 0.50 percentage points. Over the following month, a lender reduces the advertised variable rate for new borrowing by just 0.15 points. The lender says its deposit costs remain high because it is still competing for savings. A local firm's borrowing costs do not change at once because its loan resets quarterly. Another firm has a fixed-rate loan and sees no change during its fixed period. A commentator predicts that the benchmark move will quickly encourage all small firms to hire. Business owners in the case study say they would expand only if orders also recovered. The lecturer asks students to distinguish a funding-rate change, a loan-pricing decision and a firm's decision to increase spending.",
     '把「Small firms will hire because rates dropped」改成含 pass through、if 的有條件推論。',
     'If lower benchmark rates pass through to borrowing costs and demand recovers, some firms may be more willing to hire.',
     'Identify two points at which the effect of the benchmark rate can be weakened or delayed.',
@@ -92,7 +92,7 @@ const COURSE_TRANSFER_ADVANCED = {
   ],
   70: [
     '宏觀與利率綜合｜評估「兩地利率必須同幅同時變」',
-    "A fictional briefing asks whether a drop in a major overseas policy rate should be reported as an immediate, equal decline in local household borrowing costs. An economist says the connection between the two financial systems creates a reason for some local rates to move in the same direction. A commercial team provides a counterexample: in a sample month, a local overnight funding rate fell, but some banks kept advertised deposit rates unchanged to retain customers. The same briefing gives two household cases. One variable loan is linked to a rate that resets next week, while the other is fixed through the following year. The moderator allows a directional statement in the briefing but wants the timing and size of household effects described separately.",
+    "A fictional briefing asks whether a drop in a major overseas policy rate should be reported as an immediate, equal decline in local household borrowing costs. An economist says the connection between the two financial systems creates a reason for some local rates to move in the same direction. In a sample month, however, a local overnight funding rate fell while some banks kept advertised deposit rates unchanged to retain customers. The same briefing gives two household cases. One variable loan is linked to a rate that resets next week, while the other is fixed through the following year. The moderator allows a directional statement in the briefing but wants the timing and size of household effects described separately.",
     '將「Local rates mirror overseas rates」改成主管可用的一句。區分 in the same direction 與 one-for-one。',
     'Some local rates may move in the same direction as overseas rates, but the timing and size of changes in household borrowing costs can differ.',
     'Why does the example about deposit rates weaken the draft headline without ruling out a directional link?',
@@ -102,7 +102,7 @@ const COURSE_TRANSFER_ADVANCED = {
   ],
   71: [
     '金融科技｜用全流程數據評估電子開戶',
-    "A bank tests a new online onboarding form. Among completed applications, median staff handling time falls from nineteen minutes to eleven. The digital team calls that an efficiency gain. The service desk records a different pattern: calls about identity checks rise from 12 to 46 per week. Screen-reader users report that an error is announced only after they move to the next field. Of 150 applicants who start the form, 27 leave before the identity check; their cases are excluded from the median. The bank can pilot a revised error message or add a staffed option at the first identity step. The digital team favours fixing the message first. The service desk wants a staffed route immediately, in case some applicants cannot complete the check even with better instructions.",
+    "A bank tests a new online onboarding form. Among completed applications, median staff handling time falls from nineteen minutes to eleven. The digital team calls that an efficiency gain. At the service desk, calls about identity checks rise from 12 to 46 per week. Screen-reader users report that an error is announced only after they move to the next field. Of 150 applicants who start the form, 27 leave before the identity check and their cases are excluded from the median. The bank can pilot a revised error message or add a staffed option at the first identity step. The digital team favours fixing the message first. The service desk wants a staffed route immediately, in case some applicants cannot complete the check even with better instructions.",
     '把「Applications are eight minutes faster」改成研究備註。用 among completed applications 和 excludes 拆開統計母體。',
     'Median staff handling time fell by eight minutes among completed applications. The comparison excludes the 27 applicants who left before the identity check.',
     'Which two observations challenge the claim that the new form made the whole process more efficient?',
@@ -122,7 +122,7 @@ const COURSE_TRANSFER_ADVANCED = {
   ],
   73: [
     '客戶確認｜把誤會更正進會議紀錄',
-    "At a meeting, a client asks for a preliminary budget by Friday and a final scope after the technical team has reviewed it. The account manager repeats, 'We will send the final budget on Friday.' The client corrects her: Friday is for an estimate only, and it should include only implementation costs. Support costs should appear in a separate line once the support team has checked them. The project coordinator wants to leave the original date in a single row marked 'budget'. The account manager suggests splitting the record into two deliverables, each with an owner and a status. At the end of the call, the client confirms the Friday estimate but says she cannot yet commit to a date for approving the full scope.",
+    "At a meeting, a client asks for a preliminary budget by Friday and a final scope after the technical team has reviewed it. The account manager repeats, 'We will send the final budget on Friday.' The client clarifies that Friday is for an estimate covering implementation costs only. Support costs should appear in a separate line once the support team has checked them. The project coordinator wants to leave the original date in a single row marked 'budget'. The account manager suggests splitting the record into two deliverables, each with an owner and a status. At the end of the call, the client confirms the Friday estimate but says she cannot yet commit to a date for approving the full scope.",
     '把「Budget finalised Friday」改成可寄給客戶的兩行。用 indicative 和 subject to review 準確表達。',
     'We will send an indicative implementation budget on Friday. Support costs are subject to review, and the date for approving the full scope is still open.',
     'What would be lost by keeping one line labelled “budget” in the meeting record?',
@@ -152,11 +152,11 @@ const COURSE_TRANSFER_ADVANCED = {
   ],
   76: [
     '向上彙報｜在證據和代價之間先說決定',
-    "A service manager has ten minutes before a scheduling decision. Two branches piloted a staffed help desk for a digital appointment system. Missed appointments fell from 16 percent to 10 percent at those branches over four weeks. Calls from first-time users also fell from 70 to 45 per week. The branches used four extra staff shifts each week, and both had changed their reminder messages shortly before the pilot. A coordinator wants a permanent help desk. A finance colleague asks for another trial at a branch using the old reminder. Staff are available for two more weeks at only one additional branch. The manager asks for a recommendation, the main uncertainty and a decision that can be recorded in the next five minutes.",
+    "A service manager has ten minutes before a scheduling decision. Two branches piloted a staffed help desk for a digital appointment system. Missed appointments fell from 16 percent to 10 percent at those branches over four weeks. Calls from first-time users also fell from 70 to 45 per week. Each branch used four extra staff shifts per week, and both had changed their reminder messages shortly before the pilot. A coordinator wants a permanent help desk. A finance colleague asks for another trial at a branch using the old reminder. Staff are available for two more weeks at only one additional branch. The manager asks for a recommendation, the main uncertainty and a decision that can be recorded in the next five minutes.",
     '把「The help desk reduced no-shows」改成不把時間關聯說成因果的一句。使用 fell during 和 may also have contributed。',
     'Missed appointments fell during the help-desk pilot. The revised reminder messages may also have contributed.',
     'Why would a branch with the old reminder be informative, and what would it still not settle?',
-    '原兩家同時換 reminder，無法把改善單歸助理櫃位。舊提醒分行可降低這項干擾，但分行客群和時段仍可能不同；兩週也不足以保證長期效果。',
+    '原兩家同時更換提示訊息，無法把改善單歸助理櫃位。保留舊提示的分行可降低這項干擾。分行客群和時段仍可能不同，兩週也不足以判斷長期效果。',
     '用六十秒匯報兩個改善、最大代價及你要的批准。再答「What if we have only half the extra shifts?」',
     'Please approve a two-week trial at one branch using the old reminder. At the pilot branches, missed appointments fell by six points and new-user calls fell by 25 per week. The cost was four additional shifts per branch, and reminders may have helped. If we have only two shifts, I would cover the busiest hours and report the trial as a limited test.'
   ],
@@ -192,7 +192,7 @@ const COURSE_TRANSFER_ADVANCED = {
   ],
   80: [
     'ESG｜比較減排總量、排放強度及統計邊界',
-    "In a fictional sustainability report, Company A says its reported emissions fell from 1,000 to 700 tonnes. During the period it sold a plant that contributed 250 tonnes in the baseline year. Its remaining sites produced ten percent more units than in that baseline year. Company B reports that emissions per unit fell by 15 percent, while output increased by 30 percent and no sites were sold. A trade newsletter ranks A above B because 30 percent is greater than 15 percent. An analyst notes that A reports a total and B reports an intensity. She also wants the same reporting boundary in both of A's years. The companies use the same units for emissions, but neither provides a breakdown by the type of energy source on the summary page.",
+    "In a fictional sustainability report, Company A says its reported emissions fell from 1,000 to 700 tonnes. The current total excludes a plant it sold during the period. That plant contributed 250 tonnes in the baseline year. Its remaining sites produced ten percent more units than in that baseline year. Company B reports that emissions per unit fell by 15 percent, while output increased by 30 percent and no sites were sold. A trade newsletter ranks A above B because 30 percent is greater than 15 percent. An analyst notes that A reports a total and B reports an intensity. She also wants the same reporting boundary in both of A's years. The companies use the same units for emissions, but neither provides a breakdown by the type of energy source on the summary page.",
     '把「A cut emissions twice as much as B」改成兩句。準確使用 absolute emissions、emissions intensity 和 reporting boundary。',
     'A reported a 30 percent fall in absolute emissions after selling a plant. B reported a 15 percent fall in emissions intensity. The measures and reporting boundaries must be aligned before ranking the results.',
     'On the stated figures, what happens to B’s total emissions, and how does A’s plant sale affect its comparison?',
