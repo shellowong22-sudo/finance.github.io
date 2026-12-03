@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c901412602">
+<meta name="app-ver" content="c901512603">
 <link rel="stylesheet" href="usage/styles.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -353,6 +353,21 @@ details.dd>summary .small{font-weight:500}
 .wrow .en{font-weight:700;overflow-wrap:anywhere}
 .wrow .zh{font-size:13.5px;color:var(--muted)}
 .wrow .acts{padding-top:2px}
+.vocab-tools{margin:8px 0 12px}
+.vocab-topics{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;scroll-margin-top:130px}
+.vocab-topics>summary{display:flex;align-items:center;gap:8px;list-style:none;min-height:44px;padding:8px 12px;border-radius:inherit;background:var(--surface-2);cursor:pointer;font-weight:700}
+.vocab-topics>summary::-webkit-details-marker{display:none}
+.vocab-topics>summary .small{margin-left:auto;font-weight:600;white-space:nowrap}
+.vocab-topics>summary::after{content:"";flex:none;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin:0 2px 0 4px}
+.vocab-topics[open]>summary{border-radius:9px 9px 0 0}
+.vocab-topics[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.vocab-topic-body{padding:0 12px 6px}
+.vocab-topic-body>details.dd{border-top:1px solid var(--line)}
+.vocab-topic-body .ipa{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:420px){
+  .vocab-tools .btn{padding-inline:10px}
+  .vocab-topic-body .wrow .acts{display:grid;grid-template-columns:repeat(2,36px);gap:4px}
+}
 .ipa{font-family:"Lucida Sans Unicode","Arial Unicode MS","Segoe UI","Noto Sans",sans-serif;font-weight:400;font-size:14px;color:var(--jade);white-space:nowrap}
 .ex{font-size:14px;margin-top:3px;line-height:1.45;color:var(--ink)}
 .ex .zh{display:block;font-size:13px}
@@ -5873,7 +5888,7 @@ function stepCards(n,k){
   const t=typeOf(n),transfer=cardTransfer(n,k);
   if(t==='lesson'){const l=L[n];
     if(k==='pron')return cardPronFocus(n)+cardSents(n)+cardSpaced(n);
-    if(k==='vocab')return cardDailyWords(n)+transfer+cardWords(n,l.words,'本課主題詞與搭配',l.words.length+' 詞',false)+(typeof cardParts==='function'?cardParts(n):'')+cardWordUse(n)+cardDue();
+    if(k==='vocab')return cardDailyWords(n)+transfer+(typeof cardParts==='function'?cardParts(n):'')+cardWordUse(n)+cardDue();
     if(k==='gram')return cardGram(n)+(l.gx&&l.gx.length?cardGx('g'+n,l.gx,'文法練習','先自己選，再看解析'):'')+(l.pt&&l.pt.length?cardPt(n):'')+cardGramOwn(n);
     if(k==='listen')return transfer+cardLq('d'+n)+cardListenPlay(n)+cardListen(n);
     if(k==='speak')return transfer+(n>=61?cardTask(n):'')+cardDlg(n,0)+(l.dlg2&&l.dlg2.length?cardDlg(n,1):'')+(l.tr&&l.tr.length?cardTr('t'+n,l.tr,'中譯英口頭翻譯','看中文，先大聲說出英文，再看答案'):'')+(n<61?cardTask(n):'')+cardTopic(n)+cardChartSay(n)+(typeof cardCbLink==='function'?cardCbLink(n):'');
@@ -5882,7 +5897,7 @@ function stepCards(n,k){
   }
   const days=srcDays(n),test=t==='test',scope=test?'本階段':'本週';
   if(k==='pron')return cardReviewOverview(n)+cardPronFocus(n)+cardShadowWeek(n)+cardWeekSents(n);
-  if(k==='vocab')return cardDailyWords(n)+transfer+(test?cardQuiz('t'+n,wordsOf(days),20,'階段詞彙測驗'):'')+cardWords(n,wordsOf(days),test?'本階段主題複習':'本週主題複習','Review',true)+cardWeekEx(n)+cardDue();
+  if(k==='vocab')return cardDailyWords(n)+transfer+(test?cardQuiz('t'+n,wordsOf(days),20,'階段詞彙測驗'):'')+cardWeekEx(n)+cardDue();
   if(k==='gram'){const gx=gatherGx(n,test?15:10);return (gx.length?cardGx('rg'+n,gx,'綜合文法練習','從'+scope+'隨機抽題'):'<section class="card"><p class="muted" style="margin:0">'+scope+'暫無文法題。</p></section>')+cardRvGramOwn(n)}
   if(k==='listen')return transfer+cardLq('w'+n)+cardListenPlay(n)+cardDictReview(n);
   if(k==='speak'){const tr=gatherTr(n,test?15:10);return transfer+(test?cardReviewSpeak(n):'')+(tr.length?cardTr('rt'+n,tr,'綜合中譯英','從'+scope+'隨機抽題'):'')+cardWeekDlg(n)+(test?'':cardReviewSpeak(n))}
@@ -6000,16 +6015,20 @@ function wordRow(w,compact,n){
    (ex?'<div class="ex">'+esc(w.ex)+' <span class="zh">'+esc(w.exzh)+'</span></div>':'')+'</div><div class="acts">'+sayBtn(w.en)+
    (ex?'<button class="ic" data-say="'+esc(w.ex)+'" aria-label="朗讀例句" title="朗讀例句">例</button>'+micBtn(w.ex,w.exzh):'')+favBtn(w.en,w.zh)+'</div></div>';
 }
-function cardWords(n,words,title,tag,compact){
-  const hz=S.set.hidezh,hasEx=words.some(function(w){return w.ex}),extension=compact?[]:words.filter(w=>w.extension);
-  const list=function(items){return '<div class="wlist'+(hz?' hidezh':'')+'">'+items.map(function(w){return wordRow(w,compact,compact?0:n)}).join('')+'</div>'};
+const vocabDetailsOpen=new Set();
+function vocabDetailsAttrs(key){return ' data-vocab-details="'+key+'"'+(vocabDetailsOpen.has(key)?' open':'')}
+function dailyTopicWords(n){
+  const type=typeOf(n),compact=type!=='lesson';
+  const words=compact?wordsOf(srcDays(n)):L[n].words;
+  const title=compact?(type==='test'?'本階段主題複習':'本週主題複習'):'本課主題詞與搭配';
+  const extension=compact?[]:words.filter(w=>w.extension);
   const core=extension.length?words.filter(w=>!w.extension):words;
-  return '<section class="card" id="topic-words"><h2 class="sec-h">'+esc(title)+' <span class="tag">'+esc(tag)+(compact?' · '+words.length:'')+'</span></h2>'+
-   (compact?'':'<p class="small muted" style="margin:0 0 8px">英式音標 · 點'+ICON.spk.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')+'聽單詞'+(hasEx?'，點“例”聽例句':'')+'。</p>')+
-   '<div class="btns" style="margin:0 0 10px"><button class="btn jade" data-act="cards-day" data-day="'+n+'">主題詞閃卡</button><button class="btn" data-act="say-all" data-day="'+n+'">'+ICON.play+' 朗讀主題詞</button><button class="btn ghost" data-act="hidezh" aria-pressed="'+hz+'">'+(hz?'顯示中文':'遮住中文自測')+'</button>'+
-   (!compact&&typeof COURSE_VOCABULARY!=='undefined'&&COURSE_VOCABULARY.contrast(n)?'<button class="btn" data-act="vocab-use">去辨詞與換句</button>':'')+'</div>'+
-   (extension.length?'<details class="dd" style="margin:0 0 12px"><summary>延伸詞彙 · '+extension.length+' 個詞與搭配</summary><p class="small muted" style="margin:8px 0">先聽例句，再選兩個詞，換一個人、情況或數字說一次。</p>'+list(extension)+'</details>':'')+
-   (compact?'<details class="more"><summary>查看全部 '+words.length+' 個單詞</summary>'+list(words)+'</details>':list(core))+'</section>';
+  const list=items=>'<div class="wlist'+(S.set.hidezh?' hidezh':'')+'">'+items.map(w=>wordRow(w,compact,compact?0:n)).join('')+'</div>';
+  return '<details class="vocab-topics" id="topic-words"'+vocabDetailsAttrs('topic-'+n)+'><summary>'+title+' <span class="small muted">'+words.length+' 詞</span></summary><div class="vocab-topic-body">'+
+    '<div class="btns vocab-tools"><button class="btn" data-act="cards-day" data-day="'+n+'">主題詞閃卡</button><button class="btn" data-act="say-all" data-day="'+n+'">'+ICON.play+' 朗讀主題詞</button>'+
+    (!compact&&typeof COURSE_VOCABULARY!=='undefined'&&COURSE_VOCABULARY.contrast(n)?'<button class="btn ghost" data-act="vocab-use">辨詞與換句</button>':'')+'</div>'+
+    list(core)+(extension.length?'<details class="dd"'+vocabDetailsAttrs('extension-'+n)+'><summary>延伸詞彙 · '+extension.length+' 詞</summary><p class="small muted" style="margin:8px 0">先聽例句，再選兩個詞，換一個人、情況或數字說一次。</p>'+list(extension)+'</details>':'')+
+    '</div></details>';
 }
 const LEX_VIEW=new Map();
 let lexiconTarget=null;
@@ -6031,14 +6050,15 @@ function dailyLexiconList(day){
   return '<div id="lexicon-'+day+'">'+lexiconWordRows(COURSE_LEXICON.words(day),day,true)+'</div>';
 }
 function cardDailyWords(day){
-  if(typeof COURSE_LEXICON==='undefined'||!COURSE_LEXICON.total)return '<section class="card" id="words"><h2 class="sec-h">今日單詞</h2><p class="small muted">今日分配的詞未能載入。</p><button class="btn" data-act="reload">重新載入詞表</button></section>';
-  const words=COURSE_LEXICON.words(day),[start,end]=COURSE_LEXICON.bounds(day),hidden=S.set.hidezh;
+  const topics=dailyTopicWords(day),hidden=S.set.hidezh;
+  const hide='<button class="btn ghost" data-act="hidezh" aria-pressed="'+hidden+'">'+(hidden?'顯示中文':'遮住中文')+'</button>';
+  if(typeof COURSE_LEXICON==='undefined'||!COURSE_LEXICON.total)return '<section class="card" id="words"><h2 class="sec-h">今日單詞</h2><p class="small muted">今日分配的詞未能載入。</p><div class="btns vocab-tools"><button class="btn" data-act="reload">重新載入詞表</button>'+hide+'</div>'+topics+'</section>';
+  const words=COURSE_LEXICON.words(day),[start,end]=COURSE_LEXICON.bounds(day);
   return '<section class="card" id="words"><h2 class="sec-h">今日單詞 <span class="tag">'+words.length+' 詞</span></h2>'+
-    '<p class="small muted">第 '+day+' 天 · 全課程第 '+(start+1).toLocaleString('en-HK')+'–'+end.toLocaleString('en-HK')+' 詞 · 已練 '+words.filter(w=>S.srs[w.k]).length+' / '+words.length+'</p>'+
-    '<div class="btns" style="margin-bottom:10px"><button class="btn jade" data-act="lex-cards" data-day="'+day+'">用閃卡練今日詞</button>'+
-    '<button class="btn" data-act="lex-say-day" data-day="'+day+'">'+ICON.play+' 朗讀本批</button>'+
-    '<button class="btn ghost" data-act="hidezh" aria-pressed="'+hidden+'">'+(hidden?'顯示中文':'遮住中文自測')+'</button></div>'+
-    dailyLexiconList(day)+'</section>';
+    '<p class="small muted">全課程第 '+(start+1).toLocaleString('en-HK')+'–'+end.toLocaleString('en-HK')+' 詞 · 已練 '+words.filter(w=>S.srs[w.k]).length+' / '+words.length+'</p>'+
+    '<div class="btns vocab-tools"><button class="btn jade" data-act="lex-cards" data-day="'+day+'">今日詞閃卡</button>'+
+    '<button class="btn" data-act="lex-say-day" data-day="'+day+'">'+ICON.play+' 朗讀本批</button>'+hide+'</div>'+
+    topics+dailyLexiconList(day)+'</section>';
 }
 function cardLexicon(day){
   const id='lexicon-library';
@@ -6789,8 +6809,12 @@ function boot(){
     if(t.id==='spIn'||(t.classList&&t.classList.contains('ftIn')))coInput(t);
   });
   document.addEventListener('toggle',function(e){
-    const el=e.target,n=Number(el.getAttribute&&el.getAttribute('data-day-notes'));
-    if(!n||!el.isConnected)return;
+    const el=e.target;
+    if(!el.isConnected)return;
+    const vocab=el.dataset?.vocabDetails;
+    if(vocab){if(el.open)vocabDetailsOpen.add(vocab);else vocabDetailsOpen.delete(vocab);return}
+    const n=Number(el.getAttribute&&el.getAttribute('data-day-notes'));
+    if(!n)return;
     if(el.open)dayNotesOpen.add(n);else dayNotesOpen.delete(n);
   },true);
   document.addEventListener('change',function(e){
