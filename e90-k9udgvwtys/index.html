@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c901612603">
+<meta name="app-ver" content="c901712603">
 <link rel="stylesheet" href="usage/styles.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -469,6 +469,14 @@ details.bksum p{margin:6px 0 2px;font-size:14.5px;color:var(--on-navy);line-heig
 .bkrow{text-decoration:none;color:inherit}
 .bkn{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;background:var(--accent-soft);color:var(--accent-text);flex-shrink:0}
 .bkgo{color:var(--muted);font-size:20px;padding:0 4px}
+.bkpart,.bklab{scroll-margin-top:82px}
+.bkpart h2{flex-wrap:wrap}
+.bklab h3{margin:12px 0 8px}
+.bklab ol{margin:8px 0 14px;padding-left:24px}
+.bklab li{padding-left:3px;margin:6px 0;overflow-wrap:anywhere}
+.bklab .vztw{margin:10px 0 14px}
+.bklab table{table-layout:fixed}
+.bklab table :is(th,td){overflow-wrap:anywhere}
 article.bk{padding:18px 18px 8px}
 .bh{font-family:var(--font-display);font-size:20px;margin:22px 0 8px;color:var(--ink)}
 .bh:first-child{margin-top:4px}
@@ -3762,8 +3770,8 @@ BKFIG_MORE.push(
 );
 
 /* 金融英文讀本 Finance in English — 第 1-6 章 */
-const BOOK_TITLE={en:"Finance in English",sub:"A Practical Guide to Markets, Products and the Hong Kong Industry",zh:"金融英文讀本：市場、產品與香港金融業實用指南"};
-const BOOK_PARTS=[["Part 1 · Foundations","第一部分 · 金融基礎"],["Part 2 · Markets and Products","第二部分 · 市場與產品"],["Part 3 · Derivatives","第三部分 · 衍生產品"],["Part 4 · Analysis","第四部分 · 分析方法"],["Part 5 · Risk, Portfolios and Wealth","第五部分 · 風險、組合與財富管理"],["Part 6 · The Industry","第六部分 · 金融行業"]];
+const BOOK_TITLE={en:"Finance in English",sub:"Markets, Institutions and Financial Practice",zh:"金融英文讀本：市場、機構與工作實務"};
+const BOOK_PARTS=[["Part 1 · Foundations","第一部分 · 金融基礎"],["Part 2 · Markets and Products","第二部分 · 市場與產品"],["Part 3 · Derivatives","第三部分 · 衍生產品"],["Part 4 · Analysis","第四部分 · 分析方法"],["Part 5 · Risk, Portfolios and Wealth","第五部分 · 風險、組合與財富管理"],["Part 6 · The Industry","第六部分 · 金融行業"],["Part 7 · Funding and Execution","第七部分 · 資金市場與交易技術"],["Part 8 · Financial Institutions and Treasury","第八部分 · 金融機構與財資"],["Part 9 · Investing, Risk and Operations","第九部分 · 投資、風控與營運"],["Part 10 · Specialist Applications","第十部分 · 專業實務專題"]];
 const BOOK=[];
 BOOK.push({id:"c1",part:0,t:"Money, Interest and the Time Value of Money",zh:"貨幣、利息與貨幣的時間價值",lv:"B1",
 sum:"金融最核心的概念：錢有時間價值。本章講利息、單利與複利、通脹與實際回報，以及現值和終值——幾乎所有金融產品和分析（存款、按揭、債券、公司估值）都建立在這些概念之上。",
@@ -5327,11 +5335,26 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/book-cases-foundation.js"></script>
 <script src="course/book-cases-markets.js"></script>
 <script src="course/book-cases-professional.js"></script>
+<script src="course/book-expansion-markets.js"></script>
+<script src="course/book-expansion-institutions.js"></script>
+<script src="course/book-expansion-practice.js"></script>
+<script src="course/book-expansion-specialist.js"></script>
 <script>
 'use strict';
 /* =========================================================
    90 天香港金融英文 —— 主程式（單檔案、離線可用、全部功能可降級）
    ========================================================= */
+
+const BOOK_EXPANSION=[
+  ...(typeof BOOK_EXPANSION_MARKETS==='undefined'?[]:BOOK_EXPANSION_MARKETS),
+  ...(typeof BOOK_EXPANSION_INSTITUTIONS==='undefined'?[]:BOOK_EXPANSION_INSTITUTIONS),
+  ...(typeof BOOK_EXPANSION_PRACTICE==='undefined'?[]:BOOK_EXPANSION_PRACTICE),
+  ...(typeof BOOK_EXPANSION_SPECIALIST==='undefined'?[]:BOOK_EXPANSION_SPECIALIST)
+];
+BOOK_EXPANSION.forEach(function(ch){
+  const s=ch.sec.flatMap(([heading,body])=>[['h',heading],...body.split(/\n\n+/).map(paragraph=>['p',paragraph])]);
+  BOOK.push({id:ch.id,part:ch.part-1,t:ch.t,zh:ch.zh,lv:'B2–C1',sum:ch.sub,kw:ch.kw,s,lab:ch.lab});
+});
 
 /* ---------- 基礎工具 ---------- */
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
@@ -6809,6 +6832,10 @@ function boot(){
       const cid=t.dataset.bkCaseDraft;
       if(BOOK_CASES[cid]&&bkById(cid)){bookCaseState(cid,true).draft=t.value.slice(0,1800);scheduleCaseSave()}
     }
+    if(t.matches('textarea[data-bk-lab-draft]')){
+      const cid=t.dataset.bkLabDraft;
+      if(bkById(cid)?.lab){bookCaseState(cid,true).labDraft=t.value.slice(0,2400);scheduleCaseSave()}
+    }
     if(t.matches('textarea[data-transfer-answer]')&&/^transfer-(?:[1-9]|[1-8]\d|90)-(?:vocab|listen|read)-answer$/.test(t.id)){
       if(t.value)S.note[t.id]=t.value.slice(0,1600);else delete S.note[t.id];
       clearTimeout(transferSaveTimer);transferSaveTimer=setTimeout(saveTransferDraft,350);
@@ -7984,7 +8011,7 @@ function libHome(){
   h+='<div class="tiles">'+
    '<a class="tile" href="#lib-pron"><span class="n">48</span><div class="k">Pronunciation</div><h3>發音系統課</h3><p>48 個音標 · 拼讀規律 · 18 組易混音聽辨 · 廣東話母語者十大難點 · 節奏與語調。已完成 '+doneP+' / '+totalP+' 個模塊。</p></a>'+
    '<a class="tile" href="#lib-logic"><span class="n">12</span><div class="k">Thinking in English</div><h3>英文邏輯思維訓練</h3><p>結論先行、抓主幹、連接詞、因果方向、PREP 結構、語氣分寸；用讀本真句子出題：選連接詞、因果方向、句子功能、搵動詞、排邏輯鏈、開口講。</p></a>'+
-   '<a class="tile" href="#lib-book"><span class="n">'+BOOK.length+'</span><div class="k">Finance in English</div><h3>金融英文讀本</h3><p>從金融基礎到香港市場實務。讀圖表、分析案例、核對答案依據，再用英文寫匯報或客戶回覆。</p></a>'+
+   '<a class="tile" href="#lib-book"><span class="n">'+BOOK.length+'</span><div class="k">Finance in English</div><h3>金融英文讀本</h3><p>涵蓋市場交易、銀行保險、企業財資、資產管理、風控與營運。讀英文理論、做實務案例，用工作表算數並寫英文匯報。</p></a>'+
    '<a class="tile" href="#lib-roots"><span class="n">'+(PREFIX.length+SUFFIX.length+ROOT.length)+'</span><div class="k">Word Parts</div><h3>詞根詞綴</h3><p>'+PREFIX.length+' 個前綴 · '+SUFFIX.length+' 個後綴 · '+ROOT.length+' 個詞根 · '+FAMILY.length+' 組詞族 · 熟詞生義 · 拆詞測驗。</p></a>'+
    '<a class="tile" href="#lib-usage"><div class="k">English Usage</div><h3>介詞、冠詞與搭配</h3><p>用記憶方法、例句拆解和易混對照，練習選對自然的英文表達。</p></a>'+
    '<a class="tile" href="#lib-gram"><span class="n">'+(75+GEX.length)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>90 天的 75 個語法點，加上 '+GEX.length+' 個補充語法點，按 8 大類整理，每一點都能直接練習。</p></a>'+
@@ -8293,7 +8320,8 @@ const BKQ={};
 const BOOK_CASES={
   ...(typeof BOOK_CASES_FOUNDATION==='undefined'?{}:BOOK_CASES_FOUNDATION),
   ...(typeof BOOK_CASES_MARKETS==='undefined'?{}:BOOK_CASES_MARKETS),
-  ...(typeof BOOK_CASES_PROFESSIONAL==='undefined'?{}:BOOK_CASES_PROFESSIONAL)
+  ...(typeof BOOK_CASES_PROFESSIONAL==='undefined'?{}:BOOK_CASES_PROFESSIONAL),
+  ...Object.fromEntries(BOOK_EXPANSION.map(ch=>[ch.id,ch.case]))
 };
 const BOOK_CASE_SOURCES={
   c2:[['香港金管局 · 存款與存款保障','https://www.hkma.gov.hk/eng/smart-consumers/deposits/']],
@@ -8313,7 +8341,30 @@ const BOOK_CASE_SOURCES={
     ['港交所 · 香港現貨市場 T+1 路線','https://www.hkex.com.hk/Services/Settlement-and-Depository/T1-Settlement-for-the-Hong-Kong-Cash-Market?sc_lang=en']
   ],
   c38:[['港交所 · 證券交易流程常見問題','https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/Securities-Market-Operations?sc_lang=en']],
-  c42:[['香港證監會 · 認識及評估客戶適合性','https://www.sfc.hk/en/faqs/intermediaries/supervision/Compliance-with-Suitability-Obligations/Compliance-with-Suitability-Obligations']]
+  c42:[['香港證監會 · 認識及評估客戶適合性','https://www.sfc.hk/en/faqs/intermediaries/supervision/Compliance-with-Suitability-Obligations/Compliance-with-Suitability-Obligations']],
+  c43:[['香港金管局 · 回購協議與金融詞彙','https://www.hkma.gov.hk/eng/data-publications-and-research/guide-to-monetary-banking-and-financial-terms/int_mon_fund%28sdds%29/'],['美國財政部 · 國庫券定價','https://treasurydirect.gov/marketable-securities/understanding-pricing/']],
+  c44:[['芝商所 · 國債的 DV01 與利率敏感度','https://www.cmegroup.com/education/courses/introduction-to-treasuries/how-can-you-measure-risk-in-treasuries']],
+  c45:[['國際清算銀行 · 利率平價與跨幣種基差','https://www.bis.org/publications/qr-201609/covered-interest-parity-lost-understanding-cross-currency-basis']],
+  c46:[['美國證監會 · 按揭抵押證券市場披露','https://www.sec.gov/reports/staff-report-enhancing-disclosure-mortgage-backed-securities-markets']],
+  c47:[['芝商所 · 用期貨對沖價格上升','https://www.cmegroup.com/education/lessons/buying-futures-for-protection-against-rising-prices']],
+  c48:[['港交所 · 證券收市競價交易時段','https://www.hkex.com.hk/Global/Exchange/FAQ/Securities-Market/Trading/CAS?sc_lang=en']],
+  c49:[['巴塞爾委員會 · 銀行賬簿利率風險','https://www.bis.org/committees/bcbs/basel-framework/standard/srp/31/inforce/2026-01-01/published/2024-07-16']],
+  c50:[['IFRS Foundation · IFRS 9 金融工具','https://www.ifrs.org/issued-standards/list-of-standards/ifrs-9-financial-instruments/']],
+  c51:[['國際保險監督官協會 · 再保險原則','https://www.iaisweb.org/uploads/2024/12/IAIS-ICPs-and-ComFrame-adopted-in-December-2024.pdf#page=146'],['IFRS Foundation · IFRS 17 保險合約','https://www.ifrs.org/issued-standards/list-of-standards/ifrs-17-insurance-contracts/']],
+  c52:[['英國退休金監管局 · 負債驅動投資','https://www.thepensionsregulator.gov.uk/en/document-library/scheme-management-detailed-guidance/funding-and-investment-detailed-guidance/liability-driven-investment']],
+  c53:[['國際商會 · 信用證統一慣例 UCP 600','https://library.iccwbo.org/content/tfb/RULES/tfb-ucp600-rules.htm?AGENT=ICC_HQ']],
+  c54:[['全球外匯委員會 · 全球外匯市場準則','https://www.globalfxc.org/fx-global-code/']],
+  c55:[['Kenneth R. French Data Library · 因子數據與定義','https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library/f-f_factors.html']],
+  c56:[['ILPA · 私募基金表現報告範本','https://ilpa.org/industry-guidance/templates-standards-model-documents/ilpa-templates-hub/ilpa-performance-template/']],
+  c57:[['世界銀行 · 項目融資交易','https://ppp.worldbank.org/financing/issues-in-project-financed-transactions']],
+  c58:[['聖路易斯聯儲銀行 · 數據歷史版本','https://fred.stlouisfed.org/docs/api/fred/realtime_period.html']],
+  c59:[['CPMI-IOSCO · 金融市場基礎設施原則','https://www.bis.org/committees/cpmi/pfmi/overview']],
+  c60:[['香港金管局 · 交易監察、篩查與可疑交易報告','https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2023/20230209e2a2.pdf']],
+  c61:[['香港證監會 · 基金經理操守準則常見問題','https://www.sfc.hk/en/faqs/intermediaries/supervision/Fund-Manager-Code-of-Conduct/Fund-Manager-Code-of-Conduct']],
+  c62:[['IFRS Foundation · IFRS 3 企業合併會計','https://www.ifrs.org/issued-standards/list-of-standards/ifrs-3-business-combinations/']],
+  c63:[['香港金管局 · Project Ensemble 代幣化交收試點','https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261102-5/']],
+  c64:[['IFRS Foundation · IFRS S2 氣候相關披露','https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/ifrs-s2-climate-related-disclosures/']],
+  c65:[['國際貨幣基金組織 · 以本幣及外幣建模公共債務','https://www.elibrary.imf.org/view/journals/005/2021/005/article-A001-en.xml']]
 };
 function bookCaseState(id,create){
   const state=S.bkc[id];
@@ -8365,20 +8416,38 @@ function bookCase(ch){
   h+='<h3 style="margin-top:16px">工作情境回覆</h3><p>'+esc(item.task)+'</p>'+
     '<label class="f" for="bk-case-draft-'+id+'">用英文作答（自動儲存）</label><textarea id="bk-case-draft-'+id+'" data-bk-case-draft="'+id+'" rows="4" maxlength="1800" lang="en">'+esc(bookCaseState(id).draft)+'</textarea>'+
     '<details class="dd"><summary>看英文示範</summary><p class="passage" lang="en">'+esc(item.model)+'</p><div class="btns">'+sayBtn(item.model)+'</div></details>';
-  if(sources.length)h+='<details class="dd"><summary>核對真實市場資料</summary><ul>'+sources.map(function([title,url]){return '<li><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a></li>'}).join('')+'</ul></details>';
+  if(sources.length)h+='<details class="dd"><summary>原始資料與延伸閱讀</summary><ul>'+sources.map(function([title,url]){return '<li><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a></li>'}).join('')+'</ul></details>';
   return h+'</section>';
+}
+function bookLab(ch){
+  const lab=ch.lab,id=ch.id;
+  const list=items=>'<ol lang="en">'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ol>';
+  return '<section class="card bk bklab" id="bk-lab-'+id+'" tabindex="-1"><h2 class="sec-h">技術實作 <span class="tag">Technical Lab</span></h2>'+
+    '<h3 lang="en">'+esc(lab.title)+'</h3><p class="passage" lang="en">'+esc(lab.scenario)+'</p>'+
+    '<div class="vztw"><table class="vztable" lang="en"><caption class="small muted" lang="zh-Hant">工作表輸入 · 模擬數據</caption><thead><tr>'+lab.columns.map(cell=>'<th scope="col">'+esc(cell)+'</th>').join('')+'</tr></thead><tbody>'+
+    lab.rows.map(row=>'<tr><th scope="row">'+esc(row[0])+'</th>'+row.slice(1).map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+    '<button class="btn" data-act="bk-lab-csv" data-c="'+id+'">下載工作表數據（CSV）</button>'+
+    '<h3>計算與核對</h3>'+list(lab.tasks)+'<p class="passage" lang="en">'+esc(lab.deliverable)+'</p>'+
+    '<label class="f" for="bk-lab-draft-'+id+'">寫下計算過程和英文結論（自動儲存）</label><textarea id="bk-lab-draft-'+id+'" data-bk-lab-draft="'+id+'" rows="5" maxlength="2400" lang="en">'+esc(bookCaseState(id).labDraft||'')+'</textarea>'+
+    '<details class="dd"><summary>核對公式與操作步驟</summary>'+list(lab.solution)+'</details>'+
+    '<details class="dd"><summary>看英文工作示範</summary><p class="passage" lang="en">'+esc(lab.model)+'</p><div class="btns">'+sayBtn(lab.model)+'</div></details></section>';
+}
+function bookLabCsv(lab){
+  const quote=cell=>'"'+String(cell).replace(/"/g,'""')+'"';
+  return '\uFEFF'+[lab.columns,...lab.rows].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
 }
 function bkStats(){let f=0;BOOK.forEach(function(c){c.s.forEach(function(it){if(it[0]==='f')f++})});return {f:f,k:bkGloss().length}}
 function bookHome(){
   const done=BOOK.filter(function(c){return S.book[c.id]}).length,next=BOOK.filter(function(c){return !S.book[c.id]})[0]||BOOK[0],st=bkStats();
-  const cases=BOOK.filter(c=>BOOK_CASES[c.id]),caseDone=cases.filter(c=>S.quiz['bk-case-'+c.id]!=null).length;
+  const cases=BOOK.filter(c=>BOOK_CASES[c.id]),caseDone=cases.filter(c=>S.quiz['bk-case-'+c.id]!=null).length,labs=BOOK.filter(c=>c.lab).length;
+  const parts=BOOK_PARTS.map((labels,pi)=>({labels,pi,chapters:BOOK.filter(c=>c.part===pi)})).filter(part=>part.chapters.length);
   let h=crumb([['金融英文讀本']]);
-  h+='<section class="bkcover"><div class="k">Finance in English</div><h1>'+esc(BOOK_TITLE.sub)+'</h1><p class="bzh">'+esc(BOOK_TITLE.zh)+'</p><div class="bkmeta"><span>'+BOOK.length+' 章</span><span>'+st.f+' 幅圖表</span><span>'+st.k+' 個關鍵詞</span>'+(cases.length?'<span>案例已做 '+caseDone+' / '+cases.length+'</span>':'')+'</div>'+
+  h+='<section class="bkcover"><div class="k">Finance in English</div><h1>'+esc(BOOK_TITLE.sub)+'</h1><p class="bzh">'+esc(BOOK_TITLE.zh)+'</p><div class="bkmeta"><span>'+BOOK.length+' 章</span><span>'+st.f+' 幅圖表</span><span>'+st.k+' 個關鍵詞</span>'+(cases.length?'<span>案例已做 '+caseDone+' / '+cases.length+'</span>':'')+(labs?'<span>'+labs+' 份技術工作表</span>':'')+'</div>'+
    '<div class="dprog"><div class="bar"><i style="width:'+Math.round(done/BOOK.length*100)+'%"></i></div><span>已讀 '+done+' / '+BOOK.length+' 章</span></div><div class="btns"><a class="btn gold" href="#lib-book-'+next.id+'">'+(done?'繼續閱讀：第 '+bkNum(next)+' 章':'從第 1 章開始')+'</a></div></section>';
-  h+='<p class="tip" style="margin:14px 0">先看中文導讀和英文正文，再打開「實務案例」，用數字或原文依據作答。最後用英文交代你的判斷、限制和下一步。正文的<span class="kw">金色下劃線</span>可查看詞義和音標。</p>';
-  BOOK_PARTS.forEach(function(p,pi){const chs=BOOK.filter(function(c){return c.part===pi});if(!chs.length)return;
-    h+='<section class="card"><h2 class="sec-h">'+esc(p[0])+' <span class="tag">'+esc(p[1])+'</span></h2><div class="rows">'+chs.map(function(c){const n=bkNum(c),q=S.quiz['bk-'+c.id],result=S.quiz['bk-case-'+c.id];
-      const summary=BOOK_CASES[c.id]?'<div class="zh">案例 · '+esc(BOOK_CASES[c.id].title)+(result!=null?' · 最佳 '+result+'%':'')+'</div>':'';
+  h+='<nav class="btns" aria-label="按金融領域跳轉">'+parts.map(({labels,pi})=>'<button class="btn" data-act="jump" data-to="bk-part-'+pi+'">'+esc(labels[1].split(' · ')[1])+'</button>').join('')+'</nav>';
+  parts.forEach(function({labels:p,pi,chapters:chs}){
+    h+='<section class="card bkpart" id="bk-part-'+pi+'"><h2 class="sec-h">'+esc(p[1])+'</h2><div class="rows">'+chs.map(function(c){const n=bkNum(c),q=S.quiz['bk-'+c.id],result=S.quiz['bk-case-'+c.id];
+      const summary=BOOK_CASES[c.id]?'<div class="zh">案例 · '+esc(BOOK_CASES[c.id].title)+(result!=null?' · 最佳 '+result+'%':'')+(c.lab?' · 技術工作表':'')+'</div>':'';
       return '<a class="row bkrow" href="#lib-book-'+c.id+'"><span class="bkn">'+n+'</span><div class="txt"><div class="en">'+esc(c.t)+'</div><div class="zh">'+esc(c.zh)+' · '+esc(c.lv)+' · 正文約 '+bkMins(c)+' 分鐘'+(q!=null?' · 練習 '+q+'%':'')+'</div>'+summary+'</div>'+(S.book[c.id]?'<span class="pill ok">已讀</span>':'<span class="bkgo">›</span>')+'</a>'}).join('')+'</div></section>'});
   h+='<section class="card"><h2 class="sec-h">附錄 <span class="tag">Appendix</span></h2><div class="rows"><a class="row bkrow" href="#lib-book-glossary"><span class="bkn">A</span><div class="txt"><div class="en">Glossary of key terms</div><div class="zh">全書 '+st.k+' 個關鍵詞，中英對照，按字母排序</div></div><span class="bkgo">›</span></a><a class="row bkrow" href="#lib-book-talk"><span class="bkn">D</span><div class="txt"><div class="en">Talking about charts</div><div class="zh">Phrases, model answers and speaking practice for all '+Object.keys(FIG).length+' figures</div></div><span class="bkgo">›</span></a></div></section>';
   return h;
@@ -8395,12 +8464,14 @@ function bookChapter(id){
   let h=crumb([['金融讀本','lib-book'],['第 '+n+' 章']]);
   h+='<section class="bkhead"><div class="k">Chapter '+n+' · '+esc(BOOK_PARTS[ch.part][0])+'</div><h1>'+esc(ch.t)+'</h1><p class="bzh">'+esc(ch.zh)+'</p><div class="bkmeta"><span class="pill">'+esc(ch.lv)+'</span><span>約 '+bkMins(ch)+' 分鐘</span><span>'+bkWords(ch)+' 詞</span></div>'+
    '<div class="btns"><button class="btn pri" data-act="bk-all" data-c="'+ch.id+'">'+ICON.play+' 朗讀正文</button><button class="btn" data-act="bk-all" data-c="'+ch.id+'" data-slow="1">慢速</button><button class="btn ghost" data-act="tts-stop">停止</button>'+
-   (BOOK_CASES[id]?'<button class="btn jade" data-act="bk-case-go" data-c="'+id+'">做實務案例</button>':'')+'</div>'+
+   (BOOK_CASES[id]?'<button class="btn jade" data-act="bk-case-go" data-c="'+id+'">做實務案例</button>':'')+
+   (ch.lab?'<button class="btn" data-act="bk-lab-go" data-c="'+id+'">做技術實作</button>':'')+'</div>'+
    '<details class="bksum" open><summary>中文導讀</summary><p>'+esc(ch.sum)+'</p></details></section>';
   h+='<article class="card bk">'+lpwHintHTML()+bkBody(ch,'app')+'</article>';
-  h+=bookCase(ch);
+  h+=bookCase(ch)+(ch.lab?bookLab(ch):'');
   h+='<section class="card"><h2 class="sec-h">本章關鍵詞 <span class="tag">Key Words · '+ch.kw.length+'</span></h2><div class="rows">'+ch.kw.map(function(k){const base=k[0].replace(/\s*\([^)]*\)/g,'').trim(),ip=ipaOf(base);return '<div class="row"><div class="txt"><div class="en">'+esc(k[0])+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div><div class="zh">'+esc(k[1])+'</div></div><div class="acts">'+sayBtn(base)+favBtn(base,k[1])+'</div></div>'}).join('')+'</div>'+(S.bkw&&S.bkw[ch.id]?'<div class="btns"><span class="pill ok" style="align-self:center">已加入單詞卡</span><button class="btn" data-act="bk-cards-go">去溫習</button></div>':'<div class="btns"><button class="btn jade" data-act="bk-cards" data-c="'+ch.id+'">加入單詞卡（'+ch.kw.length+' 個詞）</button></div>')+'</section>';
-  h+='<section class="card"><h2 class="sec-h">本章要點 <span class="tag">Key Points</span></h2>'+bkKeyPoints(ch)+'</section>'+(typeof snChapterLogic==='function'?snChapterLogic(ch.id)+snChapterSaved(ch.id):'')+bkSpeak(ch)+bkQuiz(ch);
+  if(ch.kp)h+='<section class="card"><h2 class="sec-h">本章要點 <span class="tag">Key Points</span></h2>'+bkKeyPoints(ch)+'</section>';
+  h+=(typeof snChapterLogic==='function'?snChapterLogic(ch.id)+snChapterSaved(ch.id):'')+bkSpeak(ch)+(ch.q?bkQuiz(ch):'');
   h+='<div class="stepfoot">'+(prev?'<a class="btn" href="#lib-book-'+prev.id+'">‹ 第 '+(n-1)+' 章</a>':'<a class="btn" href="#lib-book">目錄</a>')+'<button class="btn'+(S.book[ch.id]?'':' gold')+'" data-act="bk-done" data-c="'+ch.id+'">'+(S.book[ch.id]?'✓ 已讀（點此取消）':'標記為已讀')+'</button>'+(next?'<a class="btn" href="#lib-book-'+next.id+'">第 '+(n+1)+' 章 ›</a>':'<a class="btn" href="#lib-book-glossary">詞彙表 ›</a>')+'</div>';
   return h;
 }
@@ -8429,9 +8500,14 @@ function bookAct(a,ds){
   switch(a){
   case 'kw':{const ch=bkById(ds.c),k=ch&&ch.kw[+ds.i];if(!k)return true;const base=k[0].replace(/\s*\([^)]*\)/g,'').trim(),ip=ipaOf(base);TTS.speak(base,{quiet:true});toast(k[0]+(ip?'  /'+ip+'/':'')+'  ·  '+k[1]);return true}
   case 'bk-all':{const ch=bkById(ds.c);if(!ch)return true;const list=[];ch.s.forEach(function(it){if(it[0]==='h'||it[0]==='p')list.push(it[1]);if(it[0]==='b')list.push(it[1]+'. '+it[2])});TTS.chain(list,{slow:ds.slow==='1'});return true}
-  case 'bk-case-go':{
-    const el=$('bk-case-'+ds.c);
+  case 'bk-case-go':case 'bk-lab-go':{
+    const el=$((a==='bk-case-go'?'bk-case-':'bk-lab-')+ds.c);
     if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
+    return true;
+  }
+  case 'bk-lab-csv':{
+    const ch=bkById(ds.c);
+    if(ch?.lab)saveFile('finance-chapter-'+bkNum(ch)+'-worksheet.csv',bookLabCsv(ch.lab),'text/csv;charset=utf-8').then(function(result){if(result==='fail')toast('未能下載工作表')});
     return true;
   }
   case 'bk-case-listen':{

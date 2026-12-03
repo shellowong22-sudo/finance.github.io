@@ -1,5 +1,5 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-card-schedule-20261203';
+const CACHE = 'hkfe90-finance-workbooks-20261203';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
@@ -14,6 +14,10 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/book-cases-foundation.js',
   './course/book-cases-markets.js',
   './course/book-cases-professional.js',
+  './course/book-expansion-markets.js',
+  './course/book-expansion-institutions.js',
+  './course/book-expansion-practice.js',
+  './course/book-expansion-specialist.js',
   './usage/styles.css', './usage/prepositions.js', './usage/content.js?v=c900912602', './usage/app.js'];
 
 self.addEventListener('install', (e) => {
