@@ -1,13 +1,16 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-ten-thousand-20261202';
+const CACHE = 'hkfe90-applied-20261202';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
   './course/feedback.js',
   './course/vocabulary.js',
   './course/lexicon-data.js',
-  './course/lexicon.js',
+  './course/lexicon.js?v=c901212602',
   './course/lexicon-LICENSE.txt',
+  './course/transfer-foundation.js',
+  './course/transfer-intermediate.js',
+  './course/transfer-advanced.js',
   './usage/styles.css', './usage/prepositions.js', './usage/content.js?v=c900912602', './usage/app.js'];
 
 self.addEventListener('install', (e) => {

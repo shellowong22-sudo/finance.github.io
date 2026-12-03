@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c901112602">
+<meta name="app-ver" content="c901212602">
 <link rel="stylesheet" href="usage/styles.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -5308,7 +5308,10 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/feedback.js"></script>
 <script src="course/vocabulary.js"></script>
 <script src="course/lexicon-data.js"></script>
-<script src="course/lexicon.js"></script>
+<script src="course/lexicon.js?v=c901212602"></script>
+<script src="course/transfer-foundation.js"></script>
+<script src="course/transfer-intermediate.js"></script>
+<script src="course/transfer-advanced.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -5862,27 +5865,66 @@ function stepFoot(n,idx){const b=BLOCKS[idx],on=!!((S.done[n]||{})[b.k]),last=id
   else h+='<button class="btn gold" data-act="step-done" data-day="'+n+'" data-k="'+b.k+'">'+(last?'完成最後一步 ✓':'完成本步 · 下一步 ›')+'</button>';
   return h+'</div>'}
 function stepCards(n,k){
-  const t=typeOf(n);
+  const t=typeOf(n),transfer=cardTransfer(n,k);
   if(t==='lesson'){const l=L[n];
     if(k==='pron')return cardPronFocus(n)+cardSents(n)+cardSpaced(n);
-    if(k==='vocab')return cardLexicon(n)+cardWords(n,l.words,'今日單詞',l.words.length+' Words',false)+(typeof cardParts==='function'?cardParts(n):'')+cardWordUse(n)+cardDue();
+    if(k==='vocab')return cardLexicon(n)+transfer+cardWords(n,l.words,'今日單詞',l.words.length+' Words',false)+(typeof cardParts==='function'?cardParts(n):'')+cardWordUse(n)+cardDue();
     if(k==='gram')return cardGram(n)+(l.gx&&l.gx.length?cardGx('g'+n,l.gx,'文法練習','先自己選，再看解析'):'')+(l.pt&&l.pt.length?cardPt(n):'')+cardGramOwn(n);
-    if(k==='listen')return cardLq('d'+n)+cardListenPlay(n)+cardListen(n);
-    if(k==='speak')return (n>=61?cardTask(n):'')+cardDlg(n,0)+(l.dlg2&&l.dlg2.length?cardDlg(n,1):'')+(l.tr&&l.tr.length?cardTr('t'+n,l.tr,'中譯英口頭翻譯','看中文，先大聲說出英文，再看答案'):'')+(n<61?cardTask(n):'')+cardTopic(n)+cardChartSay(n)+(typeof cardCbLink==='function'?cardCbLink(n):'');
-    if(k==='read')return (l.read?readCard('d'+n,l.read,'今日閱讀')+cardReadAloud(l.read):cardRead(n))+(typeof cardBookLink==='function'?cardBookLink(n):'')+(typeof cardDocLink==='function'?cardDocLink(n):'');
+    if(k==='listen')return transfer+cardLq('d'+n)+cardListenPlay(n)+cardListen(n);
+    if(k==='speak')return transfer+(n>=61?cardTask(n):'')+cardDlg(n,0)+(l.dlg2&&l.dlg2.length?cardDlg(n,1):'')+(l.tr&&l.tr.length?cardTr('t'+n,l.tr,'中譯英口頭翻譯','看中文，先大聲說出英文，再看答案'):'')+(n<61?cardTask(n):'')+cardTopic(n)+cardChartSay(n)+(typeof cardCbLink==='function'?cardCbLink(n):'');
+    if(k==='read')return transfer+(l.read?readCard('d'+n,l.read,'今日閱讀')+cardReadAloud(l.read):cardRead(n))+(typeof cardBookLink==='function'?cardBookLink(n):'')+(typeof cardDocLink==='function'?cardDocLink(n):'');
     return '';
   }
   const days=srcDays(n),test=t==='test',scope=test?'本階段':'本週';
   if(k==='pron')return cardReviewOverview(n)+cardPronFocus(n)+cardShadowWeek(n)+cardWeekSents(n);
-  if(k==='vocab')return cardLexicon(n)+(test?cardQuiz('t'+n,wordsOf(days),20,'階段詞彙測驗'):'')+cardWords(n,wordsOf(days),test?'本階段單詞':'本週單詞','Review',true)+cardWeekEx(n)+cardDue();
+  if(k==='vocab')return cardLexicon(n)+transfer+(test?cardQuiz('t'+n,wordsOf(days),20,'階段詞彙測驗'):'')+cardWords(n,wordsOf(days),test?'本階段單詞':'本週單詞','Review',true)+cardWeekEx(n)+cardDue();
   if(k==='gram'){const gx=gatherGx(n,test?15:10);return (gx.length?cardGx('rg'+n,gx,'綜合文法練習','從'+scope+'隨機抽題'):'<section class="card"><p class="muted" style="margin:0">'+scope+'暫無文法題。</p></section>')+cardRvGramOwn(n)}
-  if(k==='listen')return cardLq('w'+n)+cardListenPlay(n)+cardDictReview(n);
-  if(k==='speak'){const tr=gatherTr(n,test?15:10);return (test?cardReviewSpeak(n):'')+(tr.length?cardTr('rt'+n,tr,'綜合中譯英','從'+scope+'隨機抽題'):'')+cardWeekDlg(n)+(test?'':cardReviewSpeak(n))}
-  if(k==='read')return (READ[n]?readCard(String(n),READ[n],test?'階段閱讀':'本週閱讀')+cardReadAloud(READ[n]):'');
+  if(k==='listen')return transfer+cardLq('w'+n)+cardListenPlay(n)+cardDictReview(n);
+  if(k==='speak'){const tr=gatherTr(n,test?15:10);return transfer+(test?cardReviewSpeak(n):'')+(tr.length?cardTr('rt'+n,tr,'綜合中譯英','從'+scope+'隨機抽題'):'')+cardWeekDlg(n)+(test?'':cardReviewSpeak(n))}
+  if(k==='read')return transfer+(READ[n]?readCard(String(n),READ[n],test?'階段閱讀':'本週閱讀')+cardReadAloud(READ[n]):'');
   return '';
 }
 function vDayAll(n){
   return BLOCKS.map(function(b,i){return '<h2 class="allh" id="all-'+b.k+'"><span class="no">'+(i+1)+'</span>'+esc(b.t)+'</h2>'+pgGoalsHTML(n,b.k)+stepCards(n,b.k)}).join('');
+}
+const COURSE_TRANSFER={
+  ...(typeof COURSE_TRANSFER_FOUNDATION==='undefined'?{}:COURSE_TRANSFER_FOUNDATION),
+  ...(typeof COURSE_TRANSFER_INTERMEDIATE==='undefined'?{}:COURSE_TRANSFER_INTERMEDIATE),
+  ...(typeof COURSE_TRANSFER_ADVANCED==='undefined'?{}:COURSE_TRANSFER_ADVANCED)
+};
+const TRANSFER_TITLES={vocab:'用詞改寫',listen:'情境精聽',speak:'情境口語與追問',read:'閱讀推論與證據'};
+function transferInput(id,label){
+  return '<label class="f" for="'+id+'">'+esc(label)+'</label><textarea id="'+id+'" data-transfer-answer rows="3" maxlength="1600" lang="en">'+esc(S.note[id]||'')+'</textarea>';
+}
+function transferReveal(label,answer,english){
+  return '<details class="dd" style="margin-top:10px"><summary>'+esc(label)+'</summary><p '+(english?'lang="en"':'class="small"')+'>'+esc(answer)+(english?' '+sayBtn(answer):'')+'</p></details>';
+}
+function cardTransfer(n,k){
+  const exercise=COURSE_TRANSFER[n],title=Object.hasOwn(TRANSFER_TITLES,k)?TRANSFER_TITLES[k]:'';
+  if(!exercise||!title)return '';
+  const [scene,source,vocab,vocabModel,question,evidence,speaking,speechModel]=exercise;
+  const id='transfer-'+n+'-'+k,passage='<p class="passage" lang="en">'+esc(source)+'</p>';
+  let h='<section class="card" id="'+id+'"><h2 class="sec-h">'+title+'</h2>';
+  if(k!=='listen')h+='<p>'+esc(scene)+'</p>';
+  if(k==='vocab')h+='<p>'+esc(vocab)+'</p>'+transferInput(id+'-answer','用英文改寫（自動儲存）')+transferReveal('對照參考說法',vocabModel,true);
+  if(k==='listen'){
+    const focus=n<=30?'先聽一遍，記下誰要做甚麼。再聽一遍，補上一項時間、地點、姓名或要求。':
+      n<=60?'先聽清楚講話目的，再寫下兩項細節。分辨哪些是已確認的事，哪些是提議、推測或有待核實。':
+      '先記低講者的結論。再聽一次，寫下所用證據及限制，並標明哪些話只表示可能性。';
+    h+='<p>'+focus+'</p><div class="btns"><button class="btn jade" data-act="transfer-listen" data-day="'+n+'">'+ICON.play+' 先聽情境</button><button class="btn" data-act="transfer-listen" data-day="'+n+'" data-slow="1">慢速播放</button><button class="btn ghost" data-act="tts-stop">停止</button></div>'+
+      transferInput(id+'-answer','記下你聽到的英文（自動儲存）')+
+      '<details class="dd" style="margin-top:10px"><summary>聽完再核對逐字稿</summary>'+passage+'</details>';
+  }
+  if(k==='read')h+=passage+'<p lang="en"><strong>'+esc(question)+'</strong></p>'+
+    transferInput(id+'-answer','用英文作答，指出原文依據（自動儲存）')+transferReveal('核對答案與依據',evidence,false);
+  if(k==='speak')h+='<p>'+esc(speaking)+'</p><details class="dd"><summary>查看本日情境材料</summary>'+passage+'</details>'+
+    freeBox(id,scene+' '+speaking,speechModel)+transferReveal('講完再聽參考答法',speechModel,true);
+  return h+'</section>';
+}
+let transferSaveTimer=0;
+function saveTransferDraft(){
+  if(!transferSaveTimer)return;
+  clearTimeout(transferSaveTimer);transferSaveTimer=0;save();
 }
 function cardPronFocus(n){
   const w=weekOf(n),link=(typeof PRON_LINK!=='undefined'&&PRON_LINK[w-1])||'',m=link?pronModule(link):null;
@@ -5966,22 +6008,32 @@ function cardWords(n,words,title,tag,compact){
 }
 const LEX_VIEW=new Map();
 let lexiconTarget=null;
-function cardLexicon(day){
-  if(typeof COURSE_LEXICON==='undefined'||!COURSE_LEXICON.total)return '';
+let libraryLexDay=1;
+function cardLexicon(day,library){
+  const id=library?'lexicon-library':'lexicon-'+day;
+  if(typeof COURSE_LEXICON==='undefined'||!COURSE_LEXICON.total)return '<section class="card" id="'+id+'"><h2 class="sec-h">萬詞詞庫</h2><p class="small muted">詞庫未能載入。</p><button class="btn" data-act="reload">重新載入詞庫</button></section>';
   const words=COURSE_LEXICON.words(day),[start,end]=COURSE_LEXICON.bounds(day);
   const current=LEX_VIEW.get(day),open=!!current?.open,offset=current?.offset||0;
   const done=words.filter(w=>S.srs[w.k]).length,mastered=words.filter(w=>S.srs[w.k]?.b>=3).length;
   const limit=COURSE_LEXICON.pageSize,next=Math.min(offset+limit,words.length);
-  let html='<section class="card" id="lexicon-'+day+'"><h2 class="sec-h">萬詞詞庫 <span class="tag">'+COURSE_LEXICON.total.toLocaleString('en-HK')+' 個詞目</span></h2>'+
-    '<p class="small muted" style="margin:0">第 '+day+' 組 · 詞頻序 '+(start+1)+'–'+end+' · 本組練過 '+done+' / '+words.length+' · 已掌握 '+mastered+'</p>'+
+  let html='<section class="card" id="'+id+'"><h2 class="sec-h">萬詞詞庫 <span class="tag">'+COURSE_LEXICON.total.toLocaleString('en-HK')+' 個英文詞目</span></h2>'+
+    '<p class="small muted" style="margin:0">第 '+day+' / 90 組 · 第 '+(start+1).toLocaleString('en-HK')+'–'+end.toLocaleString('en-HK')+' 詞 · 本組練過 '+done+' / '+words.length+' · 已掌握 '+mastered+'</p>'+
     '<p class="small muted" style="margin:4px 0 0">全庫已掌握 '+COURSE_LEXICON.mastered(S.srs).toLocaleString('en-HK')+' 詞</p>'+
     '<div class="btns"><button class="btn jade" data-act="lex-cards" data-day="'+day+'">閃卡練 15 詞</button>'+
     '<button class="btn" data-act="lex-toggle" data-day="'+day+'" aria-controls="lex-list-'+day+'" aria-expanded="'+open+'">'+(open?'收起本組詞表':'展開本組詞表')+'</button>'+
-    '<a class="btn ghost" href="#lib-search">搜尋整個詞庫</a></div>';
+    (library?'<a class="btn ghost" href="#lib-search">用中英文搜尋</a>':'<button class="btn ghost" data-act="lex-all" data-day="'+day+'">瀏覽全部 '+COURSE_LEXICON.total.toLocaleString('en-HK')+' 詞</button>')+'</div>';
+  if(library)html+='<form id="lex-rank-form" style="margin-top:10px"><label class="f" for="lex-rank">按編號查看詞目</label>'+
+    '<div class="btns" style="align-items:center;margin-top:4px"><input id="lex-rank" type="number" inputmode="numeric" min="1" max="'+COURSE_LEXICON.total+'" step="1" required placeholder="例如 10000" style="width:min(100%,180px)">'+
+    '<button type="submit" class="btn">跳到這一詞</button></div></form>';
   html+='<div id="lex-list-'+day+'"'+(open?'':' hidden')+'>';
   if(open){
+    if(library)html+='<label class="f" for="lex-group">瀏覽組別</label><select id="lex-group" style="max-width:100%;margin-bottom:8px">'+
+      Array.from({length:90},function(_,i){
+        const group=i+1,[first,last]=COURSE_LEXICON.bounds(group);
+        return '<option value="'+group+'"'+(group===day?' selected':'')+'>第 '+group+' 組 · '+(first+1).toLocaleString('en-HK')+'–'+last.toLocaleString('en-HK')+'</option>';
+      }).join('')+'</select>';
     html+='<div class="wlist'+(S.set.hidezh?' hidezh':'')+'">'+words.slice(offset,next).map(function(w){
-      return '<div class="wrow" id="lex-word-'+esc(w.k)+'"><div class="txt"><div class="en" lang="en">'+esc(w.en)+
+      return '<div class="wrow" id="lex-word-'+esc(w.k)+'" tabindex="-1"><div class="txt"><div class="en"><span class="small muted">#'+w.rank.toLocaleString('en-HK')+'</span> <span lang="en">'+esc(w.en)+'</span>'+
         (w.ipa?' <span class="ipa">/'+esc(w.ipa)+'/</span>':'')+'</div><div class="zh">'+esc(w.zh)+
         (w.alias?'<div class="small muted">亦見拼寫 <span lang="en">'+esc(w.alias)+'</span></div>':'')+'</div></div><div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh)+'</div></div>';
     }).join('')+'</div><div class="btns">'+
@@ -6503,7 +6555,7 @@ function route(){
   stopMedia();RP.active=false;RP.i=-1;clearInterval(TM.iv);TM.left=0;
   view=v;viewArg=arg;Cloud.deferred=false;render();
   UIM.restoreScroll();UIM.note();
-  if(v==='day'&&lexiconTarget?.day===arg){
+  if(lexiconTarget&&((v==='day'&&lexiconTarget.day===arg)||(v==='lib'&&!arg&&lexiconTarget.library))){
     const target=lexiconTarget.id;lexiconTarget=null;
     requestAnimationFrame(function(){$(target)?.scrollIntoView({block:'center'})});
   }
@@ -6523,9 +6575,21 @@ function rpStep(){
 function rerenderDlg(){const w=RP.w===1?1:0,el=$('dlgCard'+w);if(!el||!L[RP.day])return;const tmp=document.createElement('div');tmp.innerHTML=cardDlg(RP.day,w);el.parentNode.replaceChild(tmp.firstChild,el)}
 
 function rerenderCard(id,fn){const el=$(id);if(!el){renderKeep();return}const tmp=document.createElement('div');tmp.innerHTML=fn();if(tmp.firstChild)el.parentNode.replaceChild(tmp.firstChild,el)}
-function openLexicon(day,word){
+function openLexicon(day,word,library){
   const offset=word?Math.floor((word.rank-1-COURSE_LEXICON.bounds(day)[0])/COURSE_LEXICON.pageSize)*COURSE_LEXICON.pageSize:LEX_VIEW.get(day)?.offset||0;
   LEX_VIEW.set(day,{open:true,offset});
+  if(library){
+    libraryLexDay=day;
+    const target=word?'lex-word-'+word.k:'lexicon-library';
+    if(view==='lib'&&!viewArg){
+      rerenderCard('lexicon-library',function(){return cardLexicon(day,true)});
+      if(word){$(target)?.focus({preventScroll:true});$(target)?.scrollIntoView({block:'center'})}
+    }else{
+      lexiconTarget={library:true,id:target};
+      go('lib');
+    }
+    return;
+  }
   lexiconTarget={day,id:word?'lex-word-'+word.k:'lexicon-'+day};
   S.step[day]='vocab';save();
   go('day-'+day);
@@ -6590,13 +6654,20 @@ function act(a,ds,el){
   case 'rw-stop':rwStop(ds.id);break;
   case 'rw-save':{const st=RW[ds.id];if(!st||!st.blob)break;const ext=/mp4|m4a|aac/.test(st.type||'')?'mp4':'webm';saveFile('english-recording-'+dkey()+'-'+Date.now().toString().slice(-5)+'.'+ext,st.blob,st.type).then(function(r){if(r==='fail')toast('儲存失敗：可以長按或右鍵音訊選擇“下載”')});break}
   case 'cards-day':PR.tab='cards';PR.src='day';PR.day=n;FC=null;go('practice');break;
+  case 'transfer-listen':if(COURSE_TRANSFER[n])TTS.chain(splitSentences(COURSE_TRANSFER[n][1]),{slow:!!ds.slow});break;
+  case 'lex-all':LEX_VIEW.set(n,{open:true,offset:0});openLexicon(n,null,true);break;
   case 'lex-cards':PR.tab='cards';PR.src='lexicon';PR.day=n;FC=null;go('practice');break;
   case 'lex-return':openLexicon(n);break;
   case 'lex-open-term':{const w=COURSE_LEXICON.find(ds.word);if(w)openLexicon(w.day,w);break}
   case 'lex-toggle':case 'lex-page':{
+    const library=view==='lib'&&!viewArg;
     const prev=LEX_VIEW.get(n)||{open:false,offset:0};
     LEX_VIEW.set(n,a==='lex-toggle'?{open:!prev.open,offset:prev.offset}:{open:true,offset:+ds.target});
-    rerenderCard('lexicon-'+n,function(){return cardLexicon(n)});
+    const id=library?'lexicon-library':'lexicon-'+n;
+    rerenderCard(id,function(){return cardLexicon(n,library)});
+    const target=$(id)?.querySelector(a==='lex-page'?'.wrow':'[data-act=lex-toggle]');
+    target?.focus({preventScroll:true});
+    if(a==='lex-page')target?.scrollIntoView({block:'center'});
     break;
   }
   case 'vocab-use':$('wuse')?.scrollIntoView();break;
@@ -6676,6 +6747,10 @@ function boot(){
     if(t.id==='rate'){S.set.rate=Math.max(0.5,Math.min(1.5,parseFloat(t.value)||0.9));const v=$('rateV');if(v)v.textContent=S.set.rate.toFixed(2);clearTimeout(window.__rt);window.__rt=setTimeout(save,400)}
     if(t.id==='dictIn'&&DT)DT.input=t.value;
     if(t.id==='diary'){const d=clampDay(t.getAttribute('data-day'));S.note[d]=String(t.value).slice(0,4000);clearTimeout(window.__dt);window.__dt=setTimeout(function(){save();pgChanged()},600)}
+    if(t.matches('textarea[data-transfer-answer]')&&/^transfer-(?:[1-9]|[1-8]\d|90)-(?:vocab|listen|read)-answer$/.test(t.id)){
+      if(t.value)S.note[t.id]=t.value.slice(0,1600);else delete S.note[t.id];
+      clearTimeout(transferSaveTimer);transferSaveTimer=setTimeout(saveTransferDraft,350);
+    }
     if(t.id==='srchIn'&&typeof libSearchInput==='function')libSearchInput(t.value);
     if(t.id==='spIn'||(t.classList&&t.classList.contains('ftIn')))coInput(t);
   });
@@ -6686,8 +6761,20 @@ function boot(){
   },true);
   document.addEventListener('change',function(e){
     const t=e.target;if(!t)return;
+    if(t.id==='lex-group'){
+      const day=clampDay(t.value);
+      LEX_VIEW.set(day,{open:true,offset:0});
+      openLexicon(day,null,true);
+      $('lex-group')?.focus({preventScroll:true});
+    }
     if(t.id==='voiceSel'){S.set.voice=t.value;save();TTS.speak('Hello, this is the voice you selected.')}
     if(t.id==='importFile'&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=function(){importData(fr.result)};fr.onerror=function(){toast('檔案讀取失敗')};try{fr.readAsText(t.files[0])}catch(x){toast('檔案讀取失敗')}t.value=''}
+  });
+  document.addEventListener('submit',function(e){
+    if(e.target?.id!=='lex-rank-form')return;
+    e.preventDefault();
+    const rank=$('lex-rank').valueAsNumber,word=Number.isInteger(rank)?COURSE_LEXICON.at(rank):null;
+    if(word)openLexicon(word.day,word,true);
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&SHEET){closeSheet();return}
@@ -6697,7 +6784,7 @@ function boot(){
   window.addEventListener('hashchange',function(){safe(route,'route')});
   window.addEventListener('error',function(e){console.warn('[runtime]',e&&e.message)});
   window.addEventListener('unhandledrejection',function(e){console.warn('[unhandled]',e&&e.reason);try{e.preventDefault()}catch(x){}});
-  window.addEventListener('pagehide',function(){stopMedia();if(Cloud.ref)Cloud.flush()});
+  window.addEventListener('pagehide',function(){saveTransferDraft();stopMedia();if(Cloud.ref)Cloud.flush()});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')safe(function(){Cloud.refresh()},'cloud');else{ASR.abort();MIC.abort();if(Cloud.ref)Cloud.flush()}});
   document.addEventListener('focusout',function(){setTimeout(flushDeferred,300)});
   setInterval(flushDeferred,4000);
@@ -7854,6 +7941,7 @@ function vLib(arg){
 function libHome(){
   const doneP=Object.keys(S.pr||{}).filter(function(k){return S.pr[k]}).length,totalP=HKERR.length+RHYTHM.length;
   let h=pageHero('資料庫','Library · Reference · Methods');
+  h+=cardLexicon(libraryLexDay,true);
   h+='<div class="srch" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="srchGo" placeholder="搜尋單詞、句子、語法…" aria-label="搜尋" data-act="go-search" readonly></div>';
   h+='<div class="tiles">'+
    '<a class="tile" href="#lib-pron"><span class="n">48</span><div class="k">Pronunciation</div><h3>發音系統課</h3><p>48 個音標 · 拼讀規律 · 18 組易混音聽辨 · 廣東話母語者十大難點 · 節奏與語調。已完成 '+doneP+' / '+totalP+' 個模塊。</p></a>'+

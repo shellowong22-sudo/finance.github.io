@@ -25,6 +25,10 @@ const COURSE_LEXICON = (() => {
     return keys.get(en.toLowerCase());
   }
 
+  function at(rank) {
+    return entries[rank - 1];
+  }
+
   function search(query, limit) {
     const needle = query.toLowerCase();
     const zh = Array.from(needle, char => chars[char] || char).join('');
@@ -56,5 +60,5 @@ const COURSE_LEXICON = (() => {
     return Object.keys(reviews).filter(k => keys.get(k)?.k === k && reviews[k]?.b >= 3).length;
   }
 
-  return { total, pageSize, bounds, words, find, search, deck, mastered };
+  return { total, pageSize, bounds, words, find, at, search, deck, mastered };
 })();
