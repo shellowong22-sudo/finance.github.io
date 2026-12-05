@@ -34,7 +34,7 @@ const BOOK_EXPANSION_CONTROLS = [
       deliverable:'Write a two-sentence English credit note stating what binds in the stress test and what would need to be confirmed.',
       model:'The proposed HK$5.6m advance is 70% of the lending valuation, but the stressed DSR is 54.37%, above the exercise ceiling. On the stated assumptions, affordability limits the principal to approximately HK$5.09m, subject to verification and the other underwriting conditions.'
     },
-    sources:[['香港金管局 · 物業按揭基本概念','https://www.hkma.gov.hk/eng/smart-consumers/mortgages/']]
+    sources:[['HKMA · Property Mortgage Basics','https://www.hkma.gov.hk/eng/smart-consumers/mortgages/']]
   },
   {
     id:'c67',part:11,lv:3,t:'Card Acquiring, Disputes and Fraud Operations',zh:'銀行卡收單、爭議款與防詐作業',
@@ -71,7 +71,7 @@ const BOOK_EXPANSION_CONTROLS = [
       deliverable:'Write a short settlement enquiry with the exact amount and the document needed from the acquirer.',
       model:'Our HKD payout was HK$300 below the net amount expected from the disclosed batch items. Please provide the adjustment detail for the payout and confirm whether it relates to the merchant reserve. We have left the difference open pending reconciliation.'
     },
-    sources:[['Visa · 商戶爭議處理流程','https://www.visa.com/en-us/support/business/dispute-resolution']]
+    sources:[['Visa · Merchant Dispute Resolution','https://www.visa.com/en-us/support/business/dispute-resolution']]
   },
   {
     id:'c68',part:11,lv:3,t:'Trust Governance and Wealth Succession Operations',zh:'信託管治與財富傳承作業',
@@ -108,7 +108,7 @@ const BOOK_EXPANSION_CONTROLS = [
       deliverable:'Prepare a three-sentence trustee memo separating liquidity facts, uncertainty about next week and payment authority.',
       model:'Indicative available cash is HK$1.53m, HK$0.17m below the combined requests. Confirmed receipt of the sale proceeds would raise that figure to HK$2.13m if commitments remain unchanged. Payment remains pending the applicable trustee decision, consent checks and recipient verification.'
     },
-    sources:[['香港金管局 · TB-1 信託業務的規管與監管','https://brdr.hkma.gov.hk/eng/doc-ldg/docId/getPdf/20220527-2-EN/TB-1.pdf']]
+    sources:[['HKMA · TB-1 Regulation and Supervision of Trust Business','https://brdr.hkma.gov.hk/eng/doc-ldg/docId/getPdf/20220527-2-EN/TB-1.pdf']]
   },
   {
     id:'c69',part:11,lv:3,t:'Hedge Fund Leverage and Prime Brokerage',zh:'對沖基金槓桿與主經紀業務',
@@ -145,7 +145,7 @@ const BOOK_EXPANSION_CONTROLS = [
       deliverable:'Draft an English risk message explaining the rise in gross leverage and giving one explicit next action.',
       model:'Gross leverage rose from 2.55× to about 3.26× as the HK$23.4m combined losses reduced NAV more rapidly than gross positions. Please confirm the broker-specific margin requirements and reconcile the cash we can deliver before each cut-off.'
     },
-    sources:[['國際清算銀行 · 主經紀商和對沖基金的槓桿與風險','https://www.bis.org/publications/prime-broker-hedge-fund-nexus-recent-evolution-and-implications-bank-risks']]
+    sources:[['Bank for International Settlements · Prime Brokers, Hedge Fund Leverage and Bank Risk','https://www.bis.org/publications/prime-broker-hedge-fund-nexus-recent-evolution-and-implications-bank-risks']]
   },
   {
     id:'c70',part:11,lv:3,t:'Bank Capital, Risk-Weighted Assets and Headroom',zh:'銀行資本、風險加權資產與緩衝空間',
@@ -182,7 +182,7 @@ const BOOK_EXPANSION_CONTROLS = [
       deliverable:'Write an English risk committee note giving the base and stressed capital position, one caveat and one follow-up.',
       model:'CET1 falls from 13.33% to 10.40% under the stated scenario. The resulting HK$1.20m shortfall is relative to the assumed management threshold only. Please reconcile the capital adjustments and RWA increase before assessing remediation options.'
     },
-    sources:[['巴塞爾銀行監管委員會 · 風險資本要求與 RWA 計算','https://www.bis.org/committees/bcbs/basel-framework/standard/rbc/20/inforce/2023-01-01/published/2020-11-26']]
+    sources:[['Basel Committee on Banking Supervision · Risk-Based Capital Requirements and RWA Calculation','https://www.bis.org/committees/bcbs/basel-framework/standard/rbc/20/inforce/2023-01-01/published/2020-11-26']]
   },
   {
     id:'c71',part:11,lv:3,t:'Product Control, Independent Pricing and Daily P&L Explain',zh:'產品控制、獨立驗價與每日損益歸因',
@@ -219,6 +219,6 @@ const BOOK_EXPANSION_CONTROLS = [
       deliverable:'Submit an English P&L comment stating the explained total, the reason the desk differs and one action for the controller.',
       model:'Independent marks explain HK$119,000 of daily P&L, leaving a positive HK$50,000 residual against the desk result. The difference is consistent with a 0.20 clean-price gap applied to HK$25m closing face value. Please validate both quote bases and refer the mark exception for approval.'
     },
-    sources:[['巴塞爾銀行監管委員會 · 審慎估值與獨立驗價','https://www.bis.org/committees/bcbs/basel-framework/standard/cap/50/inforce/2019-12-15/published/2019-12-15']]
+    sources:[['Basel Committee on Banking Supervision · Prudent Valuation and Independent Price Verification','https://www.bis.org/committees/bcbs/basel-framework/standard/cap/50/inforce/2019-12-15/published/2019-12-15']]
   }
 ];

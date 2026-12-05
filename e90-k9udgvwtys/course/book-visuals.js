@@ -91,7 +91,7 @@ const BOOK_VISUALS_UI = (() => {
         '<input type="range" id="'+controlId+'" name="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-bk-sim-input aria-valuetext="'+esc(amount(value,unit))+'"></div>';
     }).join('');
     const defaults = Object.fromEntries(simulation.controls.map(([key,,,,,,value])=>[key,value]));
-    return '<details class="dd bk-sim" data-bk-sim="'+id+'"><summary lang="zh-Hant">調整假設，看結果怎樣變</summary><p>'+esc(simulation.text)+'</p>' +
+    return '<details class="dd bk-sim" data-bk-sim="'+id+'"><summary>Change the assumptions</summary><p>'+esc(simulation.text)+'</p>' +
       '<div class="bk-sim-controls">'+controls+'</div><div data-bk-sim-results>'+simulationResult(simulation,defaults)+'</div></details>';
   }
 
@@ -114,7 +114,7 @@ const BOOK_VISUALS_UI = (() => {
     const {type,title,context,points,unit,takeaway} = visual;
     const chart = type === 'flow' ? flow(points) : type === 'line' ? line(points,unit) : bars(points,unit,type==='bridge');
     return '<figure class="vzf bk-visual" id="bk-visual-'+id+'" tabindex="-1" aria-labelledby="bk-visual-title-'+id+'" lang="en">' +
-      '<figcaption id="bk-visual-title-'+id+'" class="vzt"><span lang="zh-Hant">金融圖解</span> '+esc(title)+'</figcaption>' +
+      '<figcaption id="bk-visual-title-'+id+'" class="vzt"><span>Visual guide</span> '+esc(title)+'</figcaption>' +
       '<p class="bk-visual-context">'+esc(context)+'</p>'+chart+'<p class="bk-visual-takeaway">'+esc(takeaway)+'</p>'+simulator(id)+'</figure>';
   }
 

@@ -1,5 +1,6 @@
 const COURSE_LEXICON = (() => {
   const data = typeof COURSE_LEXICON_DATA === 'undefined' ? [] : COURSE_LEXICON_DATA;
+  const examples = typeof COURSE_LEXICON_EXAMPLES === 'undefined' ? {} : COURSE_LEXICON_EXAMPLES;
   const chars = typeof COURSE_LEXICON_SEARCH_CHARS === 'undefined' ? {} : COURSE_LEXICON_SEARCH_CHARS;
   const total = data.length;
   const days = 90;
@@ -7,7 +8,8 @@ const COURSE_LEXICON = (() => {
   const keys = new Map();
   const entries = data.map(([en, zh, ipa, alias], i) => {
     const k = en.toLowerCase();
-    const word = { en, zh, ipa, alias, k, rank: i + 1, day: Math.ceil((i + 1) * days / total) };
+    const [ex, exzh, exId, exAuthor] = Object.hasOwn(examples, k) ? examples[k] : [];
+    const word = { en, zh, ipa, alias, k, ex, exzh, exId, exAuthor, rank: i + 1, day: Math.ceil((i + 1) * days / total) };
     keys.set(k, word);
     if (alias) keys.set(alias, word);
     return word;
