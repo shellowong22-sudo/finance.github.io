@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c902012607">
+<meta name="app-ver" content="c902112607">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -6801,6 +6801,7 @@ function act(a,ds,el){
   if(coAct(a,ds))return;
   if(pgAct(a,ds))return;
   if(abcAct(a))return;
+  if(bkZhAct(a))return;
   if(lpwAct(a,ds))return;
   if(typeof snAct==='function'&&snAct(a,ds))return;
   if(typeof lgAct==='function'&&lgAct(a,ds))return;
@@ -8552,7 +8553,7 @@ function bookCaseQuestions(ch){
     html+='</div>';
     if(judged){
       count++;if(picked===answer)right++;
-      html+='<p class="small" id="bk-case-feedback-'+ch.id+'-'+i+'" role="status" tabindex="-1" style="margin:8px 0 0"><b>'+(picked===answer?'Correct.':'Answer '+String.fromCharCode(65+order.indexOf(answer))+'.')+'</b> '+esc(why)+'</p>';
+      html+='<p class="small" id="bk-case-feedback-'+ch.id+'-'+i+'" role="status" tabindex="-1" style="margin:8px 0 0"><b>'+(picked===answer?'Correct.':'Answer '+String.fromCharCode(65+order.indexOf(answer))+'.')+'</b> '+esc(why)+(bkZh()&&BOOK_CASE_RAW[ch.id]&&BOOK_CASE_RAW[ch.id].questions[i]&&BOOK_CASE_RAW[ch.id].questions[i][3]?'<br><span lang="zh-HK">中文解析：'+esc(BOOK_CASE_RAW[ch.id].questions[i][3])+'</span>':'')+'</p>';
     }
     html+='</div>';
   });
@@ -8562,11 +8563,11 @@ function bookCaseQuestions(ch){
 function bookCase(ch){
   const item=BOOK_CASES[ch.id];if(!item)return '';
   const id=ch.id,terms=item.vocabulary,sources=BOOK_CASE_SOURCES[id]||[];
-  let h='<section class="card bk" id="bk-case-'+id+'" tabindex="-1" style="scroll-margin-top:82px"><h2 class="sec-h">Applied case</h2><h3>'+esc(item.title)+'</h3>'+
+  let h='<section class="card bk" id="bk-case-'+id+'" tabindex="-1" style="scroll-margin-top:82px"><h2 class="sec-h">Applied case</h2><h3>'+esc(item.title)+'</h3>'+(bkZh()&&BOOK_CASE_RAW[id]?'<p class="bzh" lang="zh-HK" style="margin:0 0 8px">'+esc(BOOK_CASE_RAW[id].title)+'</p>':'')+
     '<div class="btns"><button class="btn jade" data-act="bk-case-listen" data-c="'+id+'">'+ICON.play+' Play case</button><button class="btn" data-act="bk-case-listen" data-c="'+id+'" data-slow="1">Slow playback</button><button class="btn ghost" data-act="tts-stop">Stop</button></div>';
   h+=item.setup.split(/\n\n+/).map(function(paragraph){return '<p class="passage" lang="en">'+esc(paragraph)+'</p>'}).join('');
-  h+='<details class="dd"><summary>Expressions and usage</summary><div class="rows">'+terms.map(function([term,use]){
-    return '<div class="row"><div class="txt"><strong lang="en">'+esc(term)+'</strong><div class="zh">'+esc(use)+'</div></div><div class="acts">'+sayBtn(term)+favBtn(term,use)+'</div></div>';
+  h+='<details class="dd"><summary>Expressions and usage</summary><div class="rows">'+terms.map(function([term,use],ti){const rz=bkZh()&&BOOK_CASE_RAW[id]&&BOOK_CASE_RAW[id].vocabulary[ti]?BOOK_CASE_RAW[id].vocabulary[ti][1]:'';
+    return '<div class="row"><div class="txt"><strong lang="en">'+esc(term)+'</strong>'+(rz?'<div class="zh" lang="zh-HK"><b>'+esc(rz)+'</b></div>':'')+'<div class="zh">'+esc(use)+'</div></div><div class="acts">'+sayBtn(term)+favBtn(term,rz||use)+'</div></div>';
   }).join('')+'</div></details>'+bookCaseQuestions(ch);
   h+='<h3 style="margin-top:16px">Workplace response</h3><p>'+esc(item.task)+'</p>'+
     '<label class="f" for="bk-case-draft-'+id+'">Your response (saved automatically)</label><textarea id="bk-case-draft-'+id+'" data-bk-case-draft="'+id+'" rows="4" maxlength="1800" lang="en">'+esc(bookCaseState(id).draft)+'</textarea>'+
@@ -8599,12 +8600,12 @@ function bookHome(){
   const parts=BOOK_PARTS.map((labels,pi)=>({labels,pi,chapters:BOOK.filter(c=>c.part===pi)})).filter(part=>part.chapters.length);
   let h=crumb([['Finance in English']]);
   h+='<section class="bkcover"><div class="k">Finance in English</div><h1>'+esc(BOOK_TITLE.sub)+'</h1><div class="bkmeta"><span>'+BOOK.length+' chapters</span><span>'+(st.f+visuals)+' figures</span><span>'+st.k+' key terms</span>'+(cases.length?'<span>'+caseDone+' / '+cases.length+' cases completed</span>':'')+(labs?'<span>'+labs+' technical worksheets</span>':'')+'</div>'+
-   '<div class="dprog"><div class="bar"><i style="width:'+Math.round(done/BOOK.length*100)+'%"></i></div><span>'+done+' / '+BOOK.length+' chapters read</span></div><div class="btns"><a class="btn gold" href="#lib-book-'+next.id+'">'+(done?'Continue with Chapter '+bkNum(next):'Start reading')+'</a></div></section>';
+   '<div class="dprog"><div class="bar"><i style="width:'+Math.round(done/BOOK.length*100)+'%"></i></div><span>'+done+' / '+BOOK.length+' chapters read</span></div><div class="btns"><a class="btn gold" href="#lib-book-'+next.id+'">'+(done?'Continue with Chapter '+bkNum(next):'Start reading')+'</a>'+bkZhBtn()+'</div></section>';
   h+='<nav class="btns" aria-label="Jump to a finance topic">'+parts.map(({labels,pi})=>'<button class="btn" data-act="jump" data-to="bk-part-'+pi+'">'+esc(labels[0].split(' · ')[1])+'</button>').join('')+'</nav>';
   parts.forEach(function({labels:p,pi,chapters:chs}){
     h+='<section class="card bkpart" id="bk-part-'+pi+'"><h2 class="sec-h">'+esc(p[0])+'</h2><div class="rows">'+chs.map(function(c){const n=bkNum(c),q=S.quiz['bk-'+c.id],result=S.quiz['bk-case-'+c.id];
-      const summary=BOOK_CASES[c.id]?'<div class="zh">Case · '+esc(BOOK_CASES[c.id].title)+(result!=null?' · Best score '+result+'%':'')+(c.visual?' · Visual guide':'')+(c.lab?' · Technical worksheet':'')+'</div>':'';
-      return '<a class="row bkrow" href="#lib-book-'+c.id+'"><span class="bkn">'+n+'</span><div class="txt"><div class="en">'+esc(c.t)+'</div><div class="zh">'+esc(c.lv)+' · About '+bkMins(c)+' min'+(q!=null?' · Quiz '+q+'%':'')+'</div>'+summary+'</div>'+(S.book[c.id]?'<span class="pill ok">Read</span>':'<span class="bkgo">›</span>')+'</a>'}).join('')+'</div></section>'});
+      const summary=BOOK_CASES[c.id]?'<div class="zh">Case · '+esc(BOOK_CASES[c.id].title)+(bkZh()&&BOOK_CASE_RAW[c.id]?'（'+esc(BOOK_CASE_RAW[c.id].title)+'）':'')+(result!=null?' · Best score '+result+'%':'')+(c.visual?' · Visual guide':'')+(c.lab?' · Technical worksheet':'')+'</div>':'';
+      return '<a class="row bkrow" href="#lib-book-'+c.id+'"><span class="bkn">'+n+'</span><div class="txt"><div class="en">'+esc(c.t)+'</div>'+(bkZh()&&c.zh?'<div class="zh" lang="zh-HK">'+esc(c.zh)+'</div>':'')+'<div class="zh">'+esc(c.lv)+' · About '+bkMins(c)+' min'+(q!=null?' · Quiz '+q+'%':'')+'</div>'+summary+'</div>'+(S.book[c.id]?'<span class="pill ok">Read</span>':'<span class="bkgo">›</span>')+'</a>'}).join('')+'</div></section>'});
   h+='<section class="card"><h2 class="sec-h">Appendices</h2><div class="rows"><a class="row bkrow" href="#lib-book-glossary"><span class="bkn">A</span><div class="txt"><div class="en">Glossary of key terms</div><div class="zh">'+st.k+' terms in alphabetical order</div></div><span class="bkgo">›</span></a><a class="row bkrow" href="#lib-book-talk"><span class="bkn">D</span><div class="txt"><div class="en">Talking about charts</div><div class="zh">Phrases, model answers and speaking practice for '+Object.keys(FIG).length+' figures</div></div><span class="bkgo">›</span></a></div></section>';
   return h;
 }
@@ -8615,6 +8616,10 @@ function bkQuiz(ch){const st=BKQ[ch.id]||(BKQ[ch.id]={});let right=0,done=0;
     h+='</div></div>';if(pick!==undefined){done++;if(pick===q[4])right++}});
   if(done===ch.q.length)h+='<p class="note" style="margin-top:12px">Score '+right+' / '+ch.q.length+'. '+(right===ch.q.length?'Explain one chapter concept in your own words.':'Revisit the paragraphs that support the answers.')+'</p>';
   return h+'</section>'}
+/* 讀本中文輔助（預設開）：章節中文名、關鍵詞中文、案例詞彙同解析、查字中文 */
+function bkZh(){return !(S.set&&S.set.bkzh===false)}
+function bkZhBtn(){const on=bkZh();return '<button class="btn ghost" data-act="bk-zh" aria-pressed="'+on+'" lang="zh-HK">中文輔助：'+(on?'開':'關')+'</button>'}
+function bkZhAct(a){if(a!=='bk-zh')return false;S.set.bkzh=!bkZh();save();renderKeep();toast(bkZh()?'已顯示中文輔助':'已隱藏中文輔助');return true}
 function bookWordMeaning(word,id){
   const key=String(word).toLowerCase(),ch=bkById(id);
   const applied=BOOK_CASES[id]?.vocabulary.find(([term])=>term.toLowerCase()===key);
@@ -8631,15 +8636,15 @@ function bookChapter(id){
   const ch=bkById(id);if(!ch)return bookHome();const n=bkNum(ch),prev=BOOK[n-2],next=BOOK[n];
   const headings=ch.s.filter(([type])=>type==='h');
   let h=crumb([['Finance in English','lib-book'],['Chapter '+n]]);
-  h+='<section class="bkhead"><div class="k">Chapter '+n+' · '+esc(BOOK_PARTS[ch.part][0].split(' · ')[1])+'</div><h1>'+esc(ch.t)+'</h1><div class="bkmeta"><span class="pill">'+esc(ch.lv)+'</span><span>About '+bkMins(ch)+' min</span><span>'+bkWords(ch)+' words</span></div>'+
-   '<div class="btns"><button class="btn pri" data-act="bk-all" data-c="'+ch.id+'">'+ICON.play+' Play chapter</button><button class="btn" data-act="bk-all" data-c="'+ch.id+'" data-slow="1">Slow</button><button class="btn ghost" data-act="tts-stop">Stop</button>'+
+  h+='<section class="bkhead"><div class="k">Chapter '+n+' · '+esc(BOOK_PARTS[ch.part][0].split(' · ')[1])+'</div><h1>'+esc(ch.t)+'</h1>'+(bkZh()&&ch.zh?'<p class="bzh" lang="zh-HK">'+esc(ch.zh)+'</p>':'')+'<div class="bkmeta"><span class="pill">'+esc(ch.lv)+'</span><span>About '+bkMins(ch)+' min</span><span>'+bkWords(ch)+' words</span></div>'+
+   '<div class="btns"><button class="btn pri" data-act="bk-all" data-c="'+ch.id+'">'+ICON.play+' Play chapter</button><button class="btn" data-act="bk-all" data-c="'+ch.id+'" data-slow="1">Slow</button><button class="btn ghost" data-act="tts-stop">Stop</button>'+bkZhBtn()+
    (ch.visual?'<button class="btn" data-act="bk-visual-go" data-c="'+id+'">View chart</button>':'')+
    (BOOK_CASES[id]?'<button class="btn jade" data-act="bk-case-go" data-c="'+id+'">Try the case</button>':'')+
    (ch.lab?'<button class="btn" data-act="bk-lab-go" data-c="'+id+'">Open technical lab</button>':'')+'</div>'+
    (headings.length?'<details class="bksum"><summary>In this chapter</summary><ul>'+headings.map(([,heading])=>'<li>'+esc(heading)+'</li>').join('')+'</ul></details>':'')+'</section>';
   h+='<article class="card bk">'+lpwHintHTML()+bkBody(ch,'app')+'</article>';
   h+=bookCase(ch)+(ch.lab?bookLab(ch):'');
-  h+='<section class="card"><h2 class="sec-h">Key terms <span class="tag">'+ch.kw.length+'</span></h2><div class="rows">'+ch.kw.map(function(k){const base=k[0].replace(/\s*\([^)]*\)/g,'').trim(),ip=ipaOf(base),meaning=bookWordMeaning(k[0],id);return '<div class="row"><div class="txt"><div class="en">'+esc(k[0])+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div>'+(meaning?'<div class="zh">'+esc(meaning)+'</div>':'')+'</div><div class="acts">'+sayBtn(base)+favBtn(base,meaning)+'</div></div>'}).join('')+'</div>'+(S.bkw&&S.bkw[ch.id]?'<div class="btns"><span class="pill ok" style="align-self:center">Added to flashcards</span><button class="btn" data-act="bk-cards-go">Review flashcards</button></div>':'<div class="btns"><button class="btn jade" data-act="bk-cards" data-c="'+ch.id+'">Add '+ch.kw.length+' terms to flashcards</button></div>')+'</section>';
+  h+='<section class="card"><h2 class="sec-h">Key terms <span class="tag">'+ch.kw.length+'</span></h2><div class="rows">'+ch.kw.map(function(k){const base=k[0].replace(/\s*\([^)]*\)/g,'').trim(),ip=ipaOf(base),meaning=bookWordMeaning(k[0],id);return '<div class="row"><div class="txt"><div class="en">'+esc(k[0])+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div>'+(bkZh()&&k[1]?'<div class="zh" lang="zh-HK"><b>'+esc(k[1])+'</b></div>':'')+(meaning?'<div class="zh">'+esc(meaning)+'</div>':'')+'</div><div class="acts">'+sayBtn(base)+favBtn(base,bkZh()&&k[1]?k[1]:meaning)+'</div></div>'}).join('')+'</div>'+(S.bkw&&S.bkw[ch.id]?'<div class="btns"><span class="pill ok" style="align-self:center">Added to flashcards</span><button class="btn" data-act="bk-cards-go">Review flashcards</button></div>':'<div class="btns"><button class="btn jade" data-act="bk-cards" data-c="'+ch.id+'">Add '+ch.kw.length+' terms to flashcards</button></div>')+'</section>';
   if(ch.kp)h+='<section class="card"><h2 class="sec-h">Key points</h2>'+bkKeyPoints(ch)+'</section>';
   h+=(typeof snChapterLogic==='function'?snChapterLogic(ch.id)+snChapterSaved(ch.id):'')+bkSpeak(ch)+(ch.q?bkQuiz(ch):'');
   h+='<div class="stepfoot">'+(prev?'<a class="btn" href="#lib-book-'+prev.id+'">‹ Chapter '+(n-1)+'</a>':'<a class="btn" href="#lib-book">Contents</a>')+'<button class="btn'+(S.book[ch.id]?'':' gold')+'" data-act="bk-done" data-c="'+ch.id+'">'+(S.book[ch.id]?'✓ Read · Undo':'Mark as read')+'</button>'+(next?'<a class="btn" href="#lib-book-'+next.id+'">Chapter '+(n+1)+' ›</a>':'<a class="btn" href="#lib-book-glossary">Glossary ›</a>')+'</div>';
@@ -8650,7 +8655,8 @@ function bookGlossary(){
   let h=crumb([['Finance in English','lib-book'],['Glossary']])+pageHero('Glossary',all.length+' key terms')+'<section class="card"><div class="rows">';let L0='';
   all.forEach(function(x){const l=x.t.charAt(0).toUpperCase();if(l!==L0){L0=l;h+='<div class="grp">'+esc(l)+'</div>'}const ip=ipaOf(x.base);
     const chapters=[...new Set(x.z.flatMap(sense=>sense.ch))],meaning=chapters.map(ch=>bookWordMeaning(x.t,ch.id)).find(Boolean)||'';
-    h+='<div class="row"><div class="txt"><div class="en">'+esc(x.t)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div><div class="zh">'+(meaning?esc(meaning)+'<br>':'')+chapters.map(ch=>'<a href="#lib-book-'+ch.id+'">Chapter '+bkNum(ch)+'</a>').join(' · ')+'</div></div><div class="acts">'+sayBtn(x.base)+favBtn(x.base,meaning)+'</div></div>'});
+    const zh=bkZh()?x.z.map(function(s){return s.zh}).filter(Boolean).join('；'):'';
+    h+='<div class="row"><div class="txt"><div class="en">'+esc(x.t)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div><div class="zh">'+(zh?'<b lang="zh-HK">'+esc(zh)+'</b><br>':'')+(meaning?esc(meaning)+'<br>':'')+chapters.map(ch=>'<a href="#lib-book-'+ch.id+'">Chapter '+bkNum(ch)+'</a>').join(' · ')+'</div></div><div class="acts">'+sayBtn(x.base)+favBtn(x.base,zh||meaning)+'</div></div>'});
   return h+'</div></section>';
 }
 function cardBookLink(n){const id=BOOK_DAY[n],ch=id&&bkById(id);if(!ch)return '';const num=bkNum(ch);
@@ -8732,7 +8738,7 @@ const LPW_EXTRA={"the":"定冠詞（嗰個／呢個）","is":"be|be 的第三人
 /* ---------- 長按收藏生詞：讀本、閱讀文章、對話、例句 ---------- */
 /* 長按（手機）或右鍵 / 撳住滑鼠（電腦）任何英文單詞 → 即刻收藏，彈出生詞卡（意思、音標、原句）。
    收藏咗嘅詞會喺文章入面用金色底線標出，撳一下就睇返意思；同時排入記憶曲線複習。 */
-const LPW={SEL:'.bp,.bbox p,.bh,.passage,.txt .en,.ex',FW:'.bp,.bbox p,.passage,.ln .en',
+const LPW={SEL:'.bp,.bbox p,.bh,.passage,.txt .en,.ex,.word-example-copy>span[lang="en"],.lpw-tap',FW:'.bp,.bbox p,.passage,.ln .en,.word-example-copy>span[lang="en"]',
   t:null,x:0,y:0,pt:'',firedAt:0,swallow:false,cur:null,rect:null,sy:0,ctl:null,dict:null};
 let FWV=1;
 const FAVAI={busy:false};
@@ -8908,17 +8914,24 @@ function lpwBookText(value){
 function lpwBookChapter(src){
   return (/^book-(c\d+)$/.exec(viewArg||'')||[])[1]||(/^c\d+$/.test(src||'')?src:'');
 }
+function bkZhOf(word,id){const key=String(word||'').toLowerCase(),ch=bkById(id);if(!key)return '';
+  const raw=BOOK_CASE_RAW[id]&&BOOK_CASE_RAW[id].vocabulary.find(function(v){return v[0].toLowerCase()===key});if(raw)return raw[1];
+  const kw=ch&&ch.kw.find(function(k){return k[0].replace(/\s*\([^)]*\)/g,'').trim().toLowerCase()===key||k[0].toLowerCase()===key});if(kw)return kw[1];
+  const d=lpwLookup(word);return d?d.zh:''}
 function lpwBookHTML(o){
   const k=favKey(o.en),on=!!S.fav?.[k],word=lpwBookText(o.en)||lpwBookText(o.w),original=lpwBookText(o.w);
   const ip=lpwBookText(o.ipa||ipaOf(word)),example=lpwBookText(o.ex),phrase=lpwBookText(o.ph?.en),chapter=lpwBookChapter(o.src);
   const meaning=lpwBookText(bookWordMeaning(word,chapter)),phraseMeaning=phrase?lpwBookText(bookWordMeaning(phrase,chapter)):'';
   let h='<div class="lpw-top"><div class="lpw-wd"><b>'+esc(word)+'</b>'+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div>'+sayBtn(word)+'<button class="ic" data-act="lpw-close" aria-label="Close word card">✕</button></div>';
   if(original&&favKey(original)!==k)h+='<div class="small muted">In the text: '+esc(original)+'</div>';
-  if(meaning&&meaning!==example)h+='<p class="lpw-zh">'+esc(meaning)+'</p>';
+  const zh=bkZh()?String(bkZhOf(word,chapter)||o.zh||'').trim():'';
+  if(zh)h+='<p class="lpw-zh" lang="zh-HK">'+esc(zh)+'</p>';
+  if(meaning&&meaning!==example)h+=zh?'<p class="lpw-note">'+esc(meaning)+'</p>':'<p class="lpw-zh">'+esc(meaning)+'</p>';
   if(example)h+='<div class="lpw-ex">'+favExHTML(example,o)+'</div>';
   if(phrase&&favKey(phrase)!==k){
     const saved=!!S.fav?.[favKey(phrase)];
-    h+='<div class="lpw-ph"><span class="pill grey xs">Phrase</span><div class="lpw-pht"><b>'+esc(phrase)+'</b>'+
+    const phz=bkZh()?String(bkZhOf(phrase,chapter)||'').trim():'';
+    h+='<div class="lpw-ph"><span class="pill grey xs">Phrase</span><div class="lpw-pht"><b>'+esc(phrase)+'</b>'+(phz?' <span lang="zh-HK">'+esc(phz)+'</span>':'')+
       (phraseMeaning&&phraseMeaning!==meaning&&phraseMeaning!==example?' <span class="muted">'+esc(phraseMeaning)+'</span>':'')+
       '</div><button class="ic fav'+(saved?' on':'')+'" data-act="lpw-fav-ph" data-en="'+esc(phrase)+'" aria-pressed="'+saved+'" aria-label="'+(saved?'Remove saved phrase':'Save phrase')+'">'+(saved?'★':'☆')+'</button></div>';
   }
@@ -8985,7 +8998,7 @@ function lpwFire(host,x,y,saveWord){
   LPW.rect=hit.rect;lpwShow(o);
   if(!saveWord){try{TTS.speak(o.en,{quiet:true})}catch(e){}}
   /* 讀本關鍵詞完全吻合就信詞典；其餘交畀 AI 按句子語境核對（例如 asks 唔係「賣出價」） */
-  if(!book&&AI.ns&&(fk?!o.zh:!o.sure))lpwAsk(o,!fk&&!!o.zh);
+  if(!book&&AI.ns&&(typeof DS!=='object'||DS.ok())&&(fk?!o.zh:!o.sure))lpwAsk(o,!fk&&!!o.zh);
   return true;
 }
 /* 撳文章入面已收藏（金色底線）嘅字 */
