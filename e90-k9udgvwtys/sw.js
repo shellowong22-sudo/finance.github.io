@@ -1,5 +1,5 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-deep-bonds-20261207';
+const CACHE = 'hkfe90-deep-core-20261207';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
@@ -27,7 +27,19 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/book-visuals-markets.js',
   './course/book-visuals-practice.js',
   './course/book-visuals.js?v=c901912603',
-  './course/book-deep-bonds.js?v=c902312607',
+  './course/book-deep-bonds.js?v=c902412607',
+  './course/book-deep-tvm.js?v=c902412607',
+  './course/book-deep-statements.js?v=c902412607',
+  './course/book-deep-valuation.js?v=c902412607',
+  './course/book-deep-futures.js?v=c902412607',
+  './course/book-deep-options.js?v=c902412607',
+  './course/book-deep-credit.js?v=c902412607',
+  './course/book-deep-wealth.js?v=c902412607',
+  './course/book-deep-risk.js?v=c902412607',
+  './course/book-deep-regulation.js?v=c902412607',
+  './course/book-deep-hkstocks.js?v=c902412607',
+  './course/book-deep-hkd.js?v=c902412607',
+  './course/book-deep-common.js?v=c902412607',
   './course/book-visuals.css',
   './usage/styles.css', './usage/prepositions.js', './usage/content.js?v=c900912602', './usage/app.js'];
 
