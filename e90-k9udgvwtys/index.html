@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c902112607">
+<meta name="app-ver" content="c902212607">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -699,6 +699,8 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 .lpw-src{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;vertical-align:2px;margin-left:4px;white-space:nowrap}
 .lpw-note{font-size:13.5px;color:var(--muted);margin:2px 0 4px;line-height:1.5}
 .lpw-note.warn{color:var(--warn)}
+.lpw-def{font-size:14px;line-height:1.55;margin:6px 0 2px;padding:6px 10px;border-inline-start:2px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0}
+.lpw-def .k{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.5px}
 .lpw-ex{font-family:var(--font-display);font-size:14.5px;line-height:1.55;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin:8px 0 0}
 .lpw-ex b{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
 .lpw-edit{display:flex;gap:6px;margin-top:8px}
@@ -8155,7 +8157,7 @@ function libHome(){
   h+='<div class="tiles">'+
    '<a class="tile" href="#lib-pron"><span class="n">48</span><div class="k">Pronunciation</div><h3>發音系統課</h3><p>48 個音標 · 拼讀規律 · 18 組易混音聽辨 · 廣東話母語者十大難點 · 節奏與語調。已完成 '+doneP+' / '+totalP+' 個模塊。</p></a>'+
    '<a class="tile" href="#lib-logic"><span class="n">12</span><div class="k">Thinking in English</div><h3>英文邏輯思維訓練</h3><p>結論先行、抓主幹、連接詞、因果方向、PREP 結構、語氣分寸；用讀本真句子出題：選連接詞、因果方向、句子功能、搵動詞、排邏輯鏈、開口講。</p></a>'+
-   '<a class="tile" href="#lib-book"><span class="n">'+BOOK.length+'</span><div class="k">Illustrated reader</div><h3>Finance in English</h3><p>Explore markets, banking and risk through charts, cases, technical worksheets and workplace English.</p></a>'+
+   '<a class="tile" href="#lib-book"><span class="n">'+BOOK.length+'</span><div class="k">Illustrated reader</div><h3>Finance in English'+(bkZh()?' <span style="font-size:.8em;font-weight:600">金融英文讀本</span>':'')+'</h3><p>'+(bkZh()?'用圖表、案例、技術練習同職場英文學市場、銀行同風險。全英文內容，撳任何字都有中文解釋。':'Explore markets, banking and risk through charts, cases, technical worksheets and workplace English.')+'</p></a>'+
    '<a class="tile" href="#lib-roots"><span class="n">'+(PREFIX.length+SUFFIX.length+ROOT.length)+'</span><div class="k">Word Parts</div><h3>詞根詞綴</h3><p>'+PREFIX.length+' 個前綴 · '+SUFFIX.length+' 個後綴 · '+ROOT.length+' 個詞根 · '+FAMILY.length+' 組詞族 · 熟詞生義 · 拆詞測驗。</p></a>'+
    '<a class="tile" href="#lib-usage"><div class="k">English Usage</div><h3>介詞、冠詞與搭配</h3><p>用記憶方法、例句拆解和易混對照，練習選對自然的英文表達。</p></a>'+
    '<a class="tile" href="#lib-gram"><span class="n">'+(75+GEX.length)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>90 天的 75 個語法點，加上 '+GEX.length+' 個補充語法點，按 8 大類整理，每一點都能直接練習。</p></a>'+
@@ -8914,18 +8916,26 @@ function lpwBookText(value){
 function lpwBookChapter(src){
   return (/^book-(c\d+)$/.exec(viewArg||'')||[])[1]||(/^c\d+$/.test(src||'')?src:'');
 }
-function bkZhOf(word,id){const key=String(word||'').toLowerCase(),ch=bkById(id);if(!key)return '';
+function bkZhOf(word,id,noDict){const key=String(word||'').toLowerCase(),ch=bkById(id);if(!key)return '';
   const raw=BOOK_CASE_RAW[id]&&BOOK_CASE_RAW[id].vocabulary.find(function(v){return v[0].toLowerCase()===key});if(raw)return raw[1];
   const kw=ch&&ch.kw.find(function(k){return k[0].replace(/\s*\([^)]*\)/g,'').trim().toLowerCase()===key||k[0].toLowerCase()===key});if(kw)return kw[1];
-  const d=lpwLookup(word);return d?d.zh:''}
+  if(noDict)return '';const d=lpwLookup(word);return d?d.zh:''}
+function lpwFull(w){if(typeof COURSE_LEXICON==='undefined'||!w)return null;const fs=lpwForms(w);for(let i=0;i<fs.length;i++){const x=COURSE_LEXICON.find(fs[i]);if(x&&x.zh)return x}return null}
+function lpwDefHTML(head,w){const x=lpwFull(w);if(!x)return '';const parts=String(x.zh).split(/\s+\/\s+/).map(function(p){return p.trim()}).filter(Boolean);
+  const norm=function(s){return String(s||'').replace(/^[a-z]+\.\s*/i,'').replace(/\s+/g,'')};if(parts.length===1&&norm(parts[0])===norm(head))return '';
+  return '<div class="lpw-def" lang="zh-HK"><div class="k">詞典解釋'+(favKey(x.en)!==favKey(w)?' · <span lang="en">'+esc(x.en)+'</span>':'')+'</div>'+parts.map(function(p){return '<div>'+esc(p)+'</div>'}).join('')+'</div>'}
+function lpwAiHTML(o){let h='';if(o.busy)h+='<div class="lpw-aibox busy"><span class="lpw-spin" aria-hidden="true"></span>AI 按呢句語境分析緊…</div>';
+  else if(o.ai)h+='<div class="lpw-aibox" lang="zh-HK"><div class="small muted">🤖 AI 按語境解釋</div><b>'+esc(o.ai.zh||'')+'</b>'+(o.ai.note?'<div>'+esc(o.ai.note)+'</div>':'')+'</div>';
+  if(o.err&&!o.busy)h+='<div class="lpw-aibox err">'+esc(o.err)+'<div class="lpw-acts" style="margin-top:6px"><button class="btn" data-act="lpw-ai">重試</button>'+(/Key/.test(o.err)?'<a class="btn ghost" href="#me">去設定 Key</a>':'')+'</div></div>';return h}
 function lpwBookHTML(o){
   const k=favKey(o.en),on=!!S.fav?.[k],word=lpwBookText(o.en)||lpwBookText(o.w),original=lpwBookText(o.w);
   const ip=lpwBookText(o.ipa||ipaOf(word)),example=lpwBookText(o.ex),phrase=lpwBookText(o.ph?.en),chapter=lpwBookChapter(o.src);
   const meaning=lpwBookText(bookWordMeaning(word,chapter)),phraseMeaning=phrase?lpwBookText(bookWordMeaning(phrase,chapter)):'';
   let h='<div class="lpw-top"><div class="lpw-wd"><b>'+esc(word)+'</b>'+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div>'+sayBtn(word)+'<button class="ic" data-act="lpw-close" aria-label="Close word card">✕</button></div>';
   if(original&&favKey(original)!==k)h+='<div class="small muted">In the text: '+esc(original)+'</div>';
-  const zh=bkZh()?String(bkZhOf(word,chapter)||o.zh||'').trim():'';
+  const zh=bkZh()?String(bkZhOf(word,chapter,1)||(o.ai&&o.ai.zh)||bkZhOf(word,chapter)||o.zh||'').trim():'';
   if(zh)h+='<p class="lpw-zh" lang="zh-HK">'+esc(zh)+'</p>';
+  if(bkZh())h+=lpwDefHTML(zh,word)+lpwAiHTML(o);
   if(meaning&&meaning!==example)h+=zh?'<p class="lpw-note">'+esc(meaning)+'</p>':'<p class="lpw-zh">'+esc(meaning)+'</p>';
   if(example)h+='<div class="lpw-ex">'+favExHTML(example,o)+'</div>';
   if(phrase&&favKey(phrase)!==k){
@@ -8936,7 +8946,7 @@ function lpwBookHTML(o){
       '</div><button class="ic fav'+(saved?' on':'')+'" data-act="lpw-fav-ph" data-en="'+esc(phrase)+'" aria-pressed="'+saved+'" aria-label="'+(saved?'Remove saved phrase':'Save phrase')+'">'+(saved?'★':'☆')+'</button></div>';
   }
   return h+'<div class="lpw-acts"><button class="btn '+(on?'gold':'pri')+'" data-act="lpw-fav" aria-pressed="'+on+'">'+(on?'★ Saved':'☆ Save word')+'</button>'+
-    (example?'<button class="btn ghost" data-act="sn-save-ex">Save sentence</button>':'')+'</div>';
+    (example?'<button class="btn ghost" data-act="sn-save-ex">Save sentence</button>':'')+(bkZh()&&AI.ns?'<button class="btn ghost" data-act="lpw-ai" lang="zh-HK"'+(o.busy?' disabled':'')+'>'+(o.busy?'AI 分析緊…':(o.ai?'AI 再解釋一次':'AI 中文詳解'))+'</button>':'')+'</div>';
 }
 function lpwHTML(o){
   if(isBookView())return lpwBookHTML(o);
@@ -8944,6 +8954,7 @@ function lpwHTML(o){
   let h='<div class="lpw-top"><div class="lpw-wd"><b lang="en">'+esc(o.en)+'</b>'+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div>'+sayBtn(o.en)+'<button class="ic" data-act="lpw-close" aria-label="關閉">✕</button></div>';
   if(o.w&&favKey(o.w)!==k)h+='<div class="small muted">原文：<span lang="en">'+esc(o.w)+'</span></div>';
   h+='<div class="lpw-zh">'+(o.zh?esc(o.zh)+(o.from?' <span class="lpw-src">'+(o.from==='ai'?'AI 按語境':'詞典')+'</span>':''):(o.busy?'<span class="muted">AI 查緊意思…</span>':'<span class="muted">未有中文解釋</span>'))+'</div>';
+  h+=lpwDefHTML(o.zh,o.en);
   if(o.busy)h+='<div class="lpw-aibox busy"><span class="lpw-spin" aria-hidden="true"></span>AI（DeepSeek）按呢句語境分析緊…</div>';
   else if(o.ai)h+='<div class="lpw-aibox"><div class="small muted">🤖 AI 按語境解釋'+(o.ai.same?'（同詞典一致）':'')+'</div><b>'+esc(o.ai.zh||'')+'</b>'+(o.ai.note?'<div>'+esc(o.ai.note)+'</div>':'')+'</div>';
   else if(o.note)h+='<div class="lpw-note">'+esc(o.note)+'</div>';
@@ -8998,7 +9009,7 @@ function lpwFire(host,x,y,saveWord){
   LPW.rect=hit.rect;lpwShow(o);
   if(!saveWord){try{TTS.speak(o.en,{quiet:true})}catch(e){}}
   /* 讀本關鍵詞完全吻合就信詞典；其餘交畀 AI 按句子語境核對（例如 asks 唔係「賣出價」） */
-  if(!book&&AI.ns&&(typeof DS!=='object'||DS.ok())&&(fk?!o.zh:!o.sure))lpwAsk(o,!fk&&!!o.zh);
+  if((!book||bkZh())&&AI.ns&&(typeof DS!=='object'||DS.ok())&&(book||(fk?!o.zh:!o.sure)))lpwAsk(o,!book&&!fk&&!!o.zh);
   return true;
 }
 /* 撳文章入面已收藏（金色底線）嘅字 */
@@ -9022,7 +9033,7 @@ function lpwErr(e){const c=e&&e.code;if(c==='cancelled')return '';if(e&&e.ds)ret
   if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].indexOf(c)>=0){AI.ns=null;return '未有授權使用 AI，可以自己寫中文意思。'}
   if(c==='rate_limited')return 'AI 用得太密，等一陣再試。';if(c==='invalid_json')return 'AI 回覆格式有誤，可以再撳一次。';return 'AI 暫時用唔到，可以自己寫中文意思。'}
 function lpwPrompt(word,ex){return '你係香港金融英文老師。香港學生（母語粵語）讀金融英文時唔識呢個詞，請按句子語境解釋。\n\n詞：'+word+'\n句子：'+(ex||'（冇）')+
-  '\n\n只回覆一個 JSON 物件：{"base":"呢個詞嘅原形（英文，例如 hedged → hedge；本身係原形就照寫）","ipa":"英式國際音標，唔使斜線","pos":"詞性，例如 n. / v. / adj. / adv.","zh":"喺呢句入面嘅中文意思（繁體中文，最多 12 個字）","note":"用香港粵語口語一句講清楚喺金融語境點用（最多 30 個字）"}'}
+  '\n\n只回覆一個 JSON 物件：{"base":"呢個詞嘅原形（英文，例如 hedged → hedge；本身係原形就照寫）","ipa":"英式國際音標，唔使斜線","pos":"詞性，例如 n. / v. / adj. / adv.","zh":"喺呢句入面嘅中文意思（繁體中文，最多 12 個字）","note":"用香港粵語口語講清楚喺呢句同金融語境點用，可以舉一個常見搭配（最多 50 個字）"}'}
 function lpwPlausible(base,w){base=String(base||'').trim();w=String(w||'').toLowerCase();return /^[A-Za-z][A-Za-z '\-]{0,40}$/.test(base)&&base.toLowerCase().slice(0,3)===w.slice(0,3)}
 function lpwAsk(o,force){
   if(!AI.ns){o.err='呢度用唔到內置 AI。';lpwRefresh();return}
@@ -9032,7 +9043,7 @@ function lpwAsk(o,force){
   const opt={modelTier:'quick'};if(ctl)opt.signal=ctl.signal;
   lpwJson(lpwPrompt(o.w||o.en,o.ex),opt).then(function(r){
     o.busy=false;if(!r||typeof r!=='object'||Array.isArray(r))throw {code:'invalid_json'};
-    const zh=String(r.zh||'').trim().slice(0,40),pos=String(r.pos||'').trim().slice(0,8),ipa=String(r.ipa||'').replace(/\//g,'').trim().slice(0,60),note=String(r.note||'').trim().slice(0,90),base=String(r.base||'').trim();
+    const zh=String(r.zh||'').trim().slice(0,40),pos=String(r.pos||'').trim().slice(0,8),ipa=String(r.ipa||'').replace(/\//g,'').trim().slice(0,60),note=String(r.note||'').trim().slice(0,140),base=String(r.base||'').trim();
     let k=favKey(o.en);const saved=!!(S.fav&&S.fav[k]);
     if(!o.dict&&base&&favKey(base)!==k&&lpwPlausible(base,o.w||o.en)){if(saved){k=favRekey(k,base);o.en=S.fav[k].en}else o.en=base}
     const zz=zh?((pos&&zh.indexOf(pos)!==0?pos+' ':'')+zh):'';
