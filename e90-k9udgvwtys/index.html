@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c901912603">
+<meta name="app-ver" content="c902012607">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -656,6 +656,14 @@ button.row.bkrow .en{font-weight:600}
 .pgr span{white-space:nowrap}
 .pg.ok .pgb>i{background:var(--ok)}
 .pg.ok .pgt{color:var(--muted)}
+.pgopt{border-top:1px dashed var(--line);padding-top:8px}
+.pgopt>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pgopt>summary span{font-weight:500;font-size:12px}
+.pgol{display:grid;gap:12px;margin-top:10px}
+.abc-g{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:8px;margin:6px 0}
+.abc-g>b{font-size:12px;color:var(--muted);font-weight:600;padding-top:11px}
+.abc-ls{display:flex;flex-wrap:wrap;gap:6px}
+.abc-k{min-width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-family:var(--font-display);font-size:19px;font-weight:700}
 .pg>.pga{grid-column:2;grid-row:1/span 2;min-height:34px;padding:5px 12px;font-size:13.5px}
 .dprog{flex-wrap:wrap;row-gap:8px}
 .dprog .bar{flex:1 1 100%}
@@ -1982,8 +1990,8 @@ const IPA_MAP={"hello":"həˈləʊ","hi":"haɪ","good morning":"gʊd ˈmɔːnɪ�
 /* 階段信息、每週發音重點、外部資源、每週閱讀文章 */
 const PHASES=[
  {n:1,from:1,to:30,t:"零基礎築基",e:"Foundation",d:"用簡短英文講清楚人、時間、地點和要求。聽到修正時，以最後確認的資料為準。"},
- {n:2,from:31,to:60,t:"職場進階",e:"Workplace",d:"能用英文交代結論、理由、負責人和期限，並從會議和短文分辨已確認事項與待決事項。"},
- {n:3,from:61,to:90,t:"金融實戰",e:"Finance in Practice",d:"能理解陌生材料的複雜論證，分辨事實、推論及未決問題。用準確搭配比較證據、回應追問，並說清結論的適用條件。"}
+ {n:2,from:31,to:60,t:"職場進階",e:"Workplace",d:"能用簡單英文寫電郵、開會表達意見、交代負責人和期限，聽懂會議裏已確認和未決定的事項。"},
+ {n:3,from:61,to:90,t:"金融實戰（進階選修）",e:"Finance in Practice",d:"接觸真實金融材料：讀懂重點、分辨事實和推論、回應追問。內容較深，零基礎學員跟唔上很正常，可以放慢、重做前兩階段，或者把這階段當作第二輪的目標。"}
 ];
 
 const PRON=[
@@ -5484,12 +5492,12 @@ function blockDesc(n,k){
   const assigned=k==='vocab'&&typeof COURSE_LEXICON!=='undefined'&&COURSE_LEXICON.total?COURSE_LEXICON.words(n).length:0;
   const vocabStart=assigned?'先分批學今日 '+assigned+' 個單詞，並用閃卡複習。':'';
   if(t==='lesson'){const l=L[n];return ({
-    pron:'本週發音重點：'+pron+'。核心句型先聽，再按意群跟讀；遮住英文，試用自己的話說一次。最後溫故 1、3、7、14、30 日前的句子。'+(l.pronCue?' '+l.pronCue:''),
-    vocab:vocabStart+'再聽讀本課 '+l.words.length+' 個主題詞與搭配的例句。',
-    gram:'理解今日文法，做完練習題並看懂解析；例句每句講 2 次（85 分以上）、句型替換每句講到 80 分；最後用這個文法自己講或寫 8 句，睇糾正。',
-    listen:'先做聽力理解題；再用「App 內精聽」：今日對話同文章每段盲聽一次、跟字聽一次；然後聽寫今日句子（90% 以上）同溫故句子（85% 以上）。',
-    speak:'① 對話每句台詞講到 80 分以上，再做角色扮演（唔睇稿，每個角色各演一次）② 中譯英 '+(l.tr||[]).length+' 句：未睇答案先講 ③ 口語任務講 2 次、話題自由講累計 5 分鐘'+(bk?'、講讀本圖表 2 分鐘':'')+'；每次睇完糾正再講。',
-    read:'完成今日閱讀和理解題，再逐句朗讀文章（80 分以上）'+(bk?'；最後讀今日讀本章節並做練習題':'')+'。'
+    pron:'本週發音重點：'+pron+'。'+(n===1?'先認 26 個字母的讀法，再聽拼寫寫出姓氏。':'')+'必做：核心句型每句跟讀 3 次，再遮住英文講一次。'+(spacedDays(n).length?'再溫故 '+spacedDays(n).map(function(x){return x.o}).join('、')+' 日前的句子（揀 8 句）。':'')+(l.pronCue?' '+l.pronCue:''),
+    vocab:'必做：'+(assigned?'用閃卡分批學今日 '+assigned+' 個單詞。':'用閃卡練本日單詞。')+'選做：聽讀本課 '+l.words.length+' 個主題詞的例句。',
+    gram:'必做：理解今日文法，做完練習題並看懂解析。選做：例句跟讀、句型替換，以及用這個文法自己講或寫 8 句。',
+    listen:'必做：聽力理解題。選做：「App 內精聽」盲聽及跟字聽，以及聽寫今日句子和溫故句子。',
+    speak:'必做：對話每句台詞講到 80 分以上。選做：角色扮演、中譯英 '+(l.tr||[]).length+' 句、口語任務、話題自由講'+(bk?'、講讀本圖表':'')+'；每次睇完糾正再講。',
+    read:'必做：完成今日閱讀和理解題。選做：逐句朗讀文章'+(bk?'，以及讀今日讀本章節並做練習題':'')+'。'
   })[k]}
   return ({
     pron:sc+'發音重點複習：'+pron+'。影子跟讀 10 句（85 分以上），再遮住英文，睇中文講出'+sc+'核心句型。',
@@ -5958,7 +5966,7 @@ function stepFoot(n,idx){const b=BLOCKS[idx],on=!!((S.done[n]||{})[b.k]),last=id
 function stepCards(n,k){
   const t=typeOf(n),transfer=cardTransfer(n,k);
   if(t==='lesson'){const l=L[n];
-    if(k==='pron')return cardPronFocus(n)+cardSents(n)+cardSpaced(n);
+    if(k==='pron')return (n===1?cardAbc():'')+cardPronFocus(n)+cardSents(n)+cardSpaced(n);
     if(k==='vocab')return cardDailyWords(n)+transfer+(typeof cardParts==='function'?cardParts(n):'')+cardDue();
     if(k==='gram')return cardGram(n)+(l.gx&&l.gx.length?cardGx('g'+n,l.gx,'文法練習','先自己選，再看解析'):'')+(l.pt&&l.pt.length?cardPt(n):'')+cardGramOwn(n);
     if(k==='listen')return transfer+cardLq('d'+n)+cardListenPlay(n)+cardListen(n);
@@ -6017,6 +6025,28 @@ function saveTransferDraft(){
   if(!transferSaveTimer)return;
   clearTimeout(transferSaveTimer);transferSaveTimer=0;save();
 }
+/* 第 1 天：字母（按讀音分組點讀 + 聽拼寫姓氏） */
+const ABC_NAME={A:'ay',B:'bee',C:'see',D:'dee',E:'ee',F:'eff',G:'jee',H:'aitch',I:'eye',J:'jay',K:'kay',L:'el',M:'em',N:'en',O:'oh',P:'pee',Q:'cue',R:'ar',S:'ess',T:'tee',U:'you',V:'vee',W:'double you',X:'ex',Y:'why',Z:'zed'};
+const ABC_GROUPS=[['/eɪ/','AHJK'],['/iː/','BCDEGPTV'],['/e/','FLMNSXZ'],['/aɪ/','IY'],['/əʊ/','O'],['/juː/','QUW'],['/ɑː/','R']];
+const ABC_WORDS=['CHAN','WONG','LEE','LAU','CHEUNG','HO','NG','LAM','TSANG','YEUNG','KWOK','CHOW','LEUNG','TAM','FUNG','YIP','SZETO','MAK'];
+let ABC={i:0,input:'',checked:false,ok:false,right:0};
+function abcSpell(w){return w.split('').map(function(c){return ABC_NAME[c]||c}).join(', ')}
+function abcSay(w){const out=[];let i=0;while(i<w.length){if(w[i+1]===w[i]){out.push('double '+ABC_NAME[w[i]]);i+=2}else{out.push(ABC_NAME[w[i]]);i++}}return out.join(', ')}
+function cardAbc(){const w=ABC_WORDS[ABC.i%ABC_WORDS.length];
+  let h='<section class="card" id="abc"><h2 class="sec-h">英文字母 <span class="tag">The Alphabet</span></h2><p class="small muted" style="margin:0 0 6px">按讀音分組記最快。點字母聽讀法；同一行嘅字母元音一樣。</p>';
+  ABC_GROUPS.forEach(function(g){h+='<div class="abc-g"><b>'+g[0]+'</b><span class="abc-ls">'+g[1].split('').map(function(c){return '<button class="abc-k" data-say="'+ABC_NAME[c]+'" aria-label="'+c+'">'+c+'</button>'}).join('')+'</span></div>'});
+  h+='<div class="note" style="margin:8px 0">香港人易錯：<b>G</b>（jee）同 <b>J</b>（jay）；<b>E</b>（ee）同 <b>I</b>（eye）；<b>H</b> 讀 aitch，唔係 haitch；<b>Z</b> 喺香港通常讀 zed；兩個相同字母連住講 double，例如 LL = double L。</div>';
+  h+='<h3 style="font-size:15px;margin:12px 0 4px">聽拼寫：寫出姓氏</h3><p class="small muted" style="margin:0 0 6px">電話同櫃枱成日要 spell your surname。聽讀音，寫低字母。已答對 '+Math.min(5,S.pg&&S.pg.ab||0)+' / 5。</p>';
+  h+='<div class="btns" style="margin-top:0"><button class="btn jade" data-act="abc-play">'+ICON.spk+' 播放拼寫</button></div>';
+  h+='<label class="f" for="abcIn" style="margin-top:8px">寫低你聽到的字母</label><input type="text" id="abcIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 CHAN" value="'+esc(ABC.input)+'"'+(ABC.checked?' disabled':'')+'>';
+  if(ABC.checked)h+='<p style="margin:8px 0 0"><span class="pill '+(ABC.ok?'ok':'warn')+'">'+(ABC.ok?'啱':'答案')+'</span> <b>'+w+'</b> · '+esc(abcSpell(w))+'</p><div class="btns"><button class="btn pri" data-act="abc-next">下一個 ›</button></div>';
+  else h+='<div class="btns"><button class="btn pri" data-act="abc-check">檢查</button></div>';
+  return h+'</section>'}
+function abcAct(a){
+  if(a==='abc-play'){TTS.speak(abcSay(ABC_WORDS[ABC.i%ABC_WORDS.length]),{slow:true});return true}
+  if(a==='abc-check'){const inp=$('abcIn'),w=ABC_WORDS[ABC.i%ABC_WORDS.length];ABC.input=inp?inp.value:'';ABC.ok=ABC.input.replace(/[^a-z]/gi,'').toUpperCase()===w;ABC.checked=true;if(ABC.ok){pgInit();S.pg.ab=(S.pg.ab||0)+1;S.log[dkey()]=1;save();pgChanged()}renderKeep();return true}
+  if(a==='abc-next'){ABC={i:ABC.i+1,input:'',checked:false,ok:false};renderKeep();setTimeout(function(){const x=$('abcIn');if(x)try{x.focus({preventScroll:true})}catch(e){}},50);TTS.speak(abcSay(ABC_WORDS[ABC.i%ABC_WORDS.length]),{slow:true});return true}
+  return false}
 function cardPronFocus(n){
   const w=weekOf(n),link=(typeof PRON_LINK!=='undefined'&&PRON_LINK[w-1])||'',m=link?pronModule(link):null;
   return '<section class="card" id="pfocus"><h2 class="sec-h">本週發音課 <span class="tag">Week '+w+'</span></h2>'+(S.set.allInOne||typeOf(n)!=='lesson'?'<p style="margin:0 0 8px">'+esc(PRON[w-1]||PRON[PRON.length-1])+'</p>':'')+
@@ -6075,9 +6105,9 @@ function cardOut(n){
 }
 function cardTimetable(n){
   const d=S.done[n]||{},G=dayGoals(n),tot=pgDay(n);
-  return '<section class="card" id="tt"><h2 class="sec-h">今日時間表 <span class="tag">全部做完約 '+pgFmt(tot.min)+'</span></h2><p class="small muted" style="margin:0 0 8px">時間係建議；每一步嘅分鐘數係按今日目標估計（實際練咗幾耐見頂部）。做夠目標會自動打勾。</p><ul class="tt">'+BLOCKS.map(function(b){
+  return '<section class="card" id="tt"><h2 class="sec-h">今日時間表 <span class="tag">必做約 '+pgFmt(tot.min)+'</span></h2><p class="small muted" style="margin:0 0 8px">每一步分「必做」同「選做加練」。做完必做就算完成今日；選做有時間先做，唔影響進度。做夠必做目標會自動打勾。</p><ul class="tt">'+BLOCKS.map(function(b){
     const on=!!d[b.k],g=G[b.k]||[];
-    return '<li class="'+(on?'done':'')+'"><button class="chk" data-act="blk" data-day="'+n+'" data-k="'+b.k+'" aria-pressed="'+on+'" aria-label="完成：'+esc(b.t)+'">'+ICON.check+'</button><div><div class="time">'+b.time+' · 任務約 '+pgFmt(pgStepMin(g)||b.min)+(g.length?' · 完成 '+pgStepPct(g)+'%':'')+'</div><div class="bt">'+esc(b.t)+'</div><div class="bd">'+esc(blockDesc(n,b.k))+'</div></div></li>';
+    return '<li class="'+(on?'done':'')+'"><button class="chk" data-act="blk" data-day="'+n+'" data-k="'+b.k+'" aria-pressed="'+on+'" aria-label="完成：'+esc(b.t)+'">'+ICON.check+'</button><div><div class="time">必做約 '+pgFmt(pgStepMin(g)||b.min)+(g.length?' · 完成 '+pgStepPct(g)+'%':'')+'</div><div class="bt">'+esc(b.t)+'</div><div class="bd">'+esc(blockDesc(n,b.k))+'</div></div></li>';
   }).join('')+'</ul></section>';
 }
 function wordExample(w,record){
@@ -6337,10 +6367,21 @@ function cardQuiz(id,words,count,title){
   return h+'</section>';
 }
 
+function cardPlacement(){const a=S.quiz.x30,b=S.quiz.x60;
+  let h='<section class="card" id="place"><h2 class="sec-h">實際目標 <span class="tag">What to expect</span></h2><p style="margin:0 0 8px">零基礎每日做完必做（約 1 小時），90 天後大約可以：自我介紹、講電話、約時間、寫簡單電郵、喺會議表達意見、介紹基本金融產品（約 A2–B1）。第 3 階段係進階選修，唔使勉強一次過做完。</p>';
+  h+='<h3 style="font-size:15px;margin:10px 0 4px">已有基礎？先做分班小測</h3><p class="small muted" style="margin:0 0 6px">每份 20 題詞彙。80 分以上可以直接跳到下一階段開始。</p>';
+  h+='<div class="btns" style="margin-top:0">'+((QZ.x30&&!QZ.x30.done)||(QZ.x60&&!QZ.x60.done)?'':'<button class="btn" data-act="qz-start" data-id="x30" data-count="20">第 1 階段小測'+(a!=null?'（'+a+'%）':'')+'</button><button class="btn" data-act="qz-start" data-id="x60" data-count="20">第 2 階段小測'+(b!=null?'（'+b+'%）':'')+'</button>');
+  if(b!=null&&b>=80&&S.cur<61)h+='<button class="btn pri" data-act="setcur" data-day="61">從第 61 天開始</button>';
+  else if(a!=null&&a>=80&&S.cur<31)h+='<button class="btn pri" data-act="setcur" data-day="31">從第 31 天開始</button>';
+  h+='</div></section>';
+  if(QZ.x30)h+=cardQuiz('x30',wordsOf(srcDays(30)),20,'分班小測：第 1 階段詞彙');
+  if(QZ.x60)h+=cardQuiz('x60',wordsOf(srcDays(60)),20,'分班小測：第 2 階段詞彙');
+  return h}
 /* ---------- 課程總覽 ---------- */
 function vPlan(){
-  let h='<section class="hero" style="grid-template-columns:1fr"><div class="htitle"><h1>90 天課程總覽</h1><div class="en">From zero to finance-ready English</div></div><div class="hmeta"><span class="pill">已完成 '+finCount()+' / 90 天</span><span class="pill red">當前第 '+S.cur+' 天</span></div></section>';
+  let h='<section class="hero" style="grid-template-columns:1fr"><div class="htitle"><h1>90 天課程總覽</h1><div class="en">From zero to workplace English</div></div><div class="hmeta"><span class="pill">已完成 '+finCount()+' / 90 天</span><span class="pill red">當前第 '+S.cur+' 天</span></div></section>';
   h+='<div class="bar"><i style="width:'+Math.round(finCount()/90*100)+'%"></i></div>';
+  h+=cardPlacement();
   PHASES.forEach(function(p){
     h+='<section class="phase"><h2>第 '+p.n+' 階段 · '+esc(p.t)+' <span class="muted" style="font-family:var(--font-display);font-style:italic;font-weight:400;font-size:15px">'+esc(p.e)+'</span></h2><p class="pd">第 '+p.from+'–'+p.to+' 天。'+esc(p.d)+'</p><div class="grid">';
     for(let n=p.from;n<=p.to;n++){
@@ -6557,7 +6598,7 @@ function refreshSpeak(){if(!SP)return;if(SP.host==='sheet')refreshSheet();else r
 function vGuide(){
   let h='<section class="hero" style="grid-template-columns:1fr;padding-top:8px"><div class="htitle"><h1>學習方法與技巧</h1><div class="en">Think, learn and speak like a professional</div></div></section><p class="small muted" style="margin:0 0 6px">點擊帶底色的英文可以聽發音。</p>';
   const gen={
-    schedule:{t:'每日學習安排與任務',h:'<p>每一步上面都有「今日目標」。先聽懂或看懂內容，再試著遮住英文重講。到期閃卡和溫故句子可用來檢查隔幾日還記得多少。</p><p>六步的估計時間在每天頁首，按當天的任務量計算。可以將內容分幾段練，已掌握的部分可跳過。英文筆記、口頭複述和自評在閱讀底部選做。</p><p><b>做完仲有時間點算？</b>可以開始下一課，或者到「練習 → 錯題本」重做失分題。下面的時間表是一個安排例子。</p><table><tr><th>時間</th><th>內容</th><th>安排時長</th></tr>'+BLOCKS.map(function(b){return '<tr><td style="white-space:nowrap">'+b.time+'</td><td>'+esc(b.t)+'</td><td>'+b.min+' 分鐘</td></tr>'}).join('')+'</table>'},
+    schedule:{t:'每日學習安排與任務',h:'<p>每一步都分「今日必做」同「選做加練」。必做係每日最核心嘅練習，平日大約 1 小時，複習日同測試日會長少少；進度條、自動打勾同「完成今日」都只計必做。</p><p>選做加練收埋喺每一步下面，有時間、或者想練得更紮實先做。已掌握嘅部分可以跳過，亦可以將必做分開早晚兩段完成。</p><p><b>做完仲有時間點算？</b>做選做加練，或者到「練習 → 錯題本」重做失分題。</p>'},
     pron:{t:'發音入門：字母、音標與難點',h:'<h4>26 個字母</h4><div class="letters">'+LETTERS.map(function(l){return '<button data-say="'+l+'" aria-label="朗讀字母 '+l+'">'+l+'</button>'}).join('')+'</div><h4>44 個音素（點擊聽例詞）</h4><p class="small muted">國內教材常說 48 個音標，多出的是 tr、dr、ts、dz 四個輔音組合。</p><div class="ipa">'+IPA.map(function(p){return '<button data-say="'+esc(p[2])+'"><b>/'+esc(p[1])+'/</b><span>'+esc(p[2])+'</span><small>'+esc(p[0])+'</small></button>'}).join('')+'</div><h4>中國學習者的 6 個發音難點</h4><table><tr><th>難點</th><th>例詞</th><th>要領</th></tr>'+PRON_TIPS.map(function(t){return '<tr><td><b>'+esc(t[0])+'</b></td><td><i class="say">'+esc(t[1])+'</i></td><td>'+esc(t[2])+'</td></tr>'}).join('')+'</table><h4>13 周發音重點</h4><ol>'+PRON.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ol>'},
     interview:{t:'香港金融面試高頻 30 題',h:'<p>每題用 1-2 分鐘作答：觀點題用 PREP，經歷題用 STAR。先自己說一遍，再點“參考答案”看結構和範例，最後逐句跟讀。點“練習”會把題目帶到自由口語頁，配合計時和錄音。</p><ol class="qlist">'+INTERVIEW.map(function(q,i){return '<li><span class="t">'+esc(q)+'</span>'+sayBtn(q)+'<button class="btn jade" data-act="ans" data-q="'+esc(q)+'">參考答案</button><button class="btn" data-act="iv-go" data-i="'+i+'">練習</button></li>'}).join('')+'</ol>'}
   };
@@ -6759,6 +6800,7 @@ function act(a,ds,el){
   const n=ds.day?clampDay(ds.day):S.cur;
   if(coAct(a,ds))return;
   if(pgAct(a,ds))return;
+  if(abcAct(a))return;
   if(lpwAct(a,ds))return;
   if(typeof snAct==='function'&&snAct(a,ds))return;
   if(typeof lgAct==='function'&&lgAct(a,ds))return;
@@ -6775,7 +6817,7 @@ function act(a,ds,el){
   case 'setcur':S.cur=n;S.max=Math.max(S.max,n);save();toast('已設為當前學習日：第 '+n+' 天');go('today');break;
   case 'finish':{
     const left=BLOCKS.length-blocksDone(n),pd=pgDay(n);
-    if(left>0){openSheet(function(){return '<h3>還有 '+left+' 個步驟未完成</h3><p>今日任務完成 '+pd.pct+'%，已練 '+pgFmt(pgActual(n))+'（全部做完約 '+pgFmt(pd.min)+'）。未做嘅部分會令記憶同口語練習量唔夠。確定要完成第 '+n+' 天嗎？</p><div class="btns"><button class="btn pri" data-act="finish-yes" data-day="'+n+'">確定完成</button><button class="btn" data-act="sheet-close">繼續學習</button></div>'});break}
+    if(left>0){openSheet(function(){return '<h3>還有 '+left+' 個步驟未完成</h3><p>今日必做完成 '+pd.pct+'%，已練 '+pgFmt(pgActual(n))+'（必做約 '+pgFmt(pd.min)+'）。未做嘅部分會令記憶同口語練習量唔夠。確定要完成第 '+n+' 天嗎？</p><div class="btns"><button class="btn pri" data-act="finish-yes" data-day="'+n+'">確定完成</button><button class="btn" data-act="sheet-close">繼續學習</button></div>'});break}
     finishDay(n);break}
   case 'finish-yes':closeSheet();finishDay(n);break;
   case 'unfin':delete S.fin[n];save();renderKeep();break;
@@ -6963,6 +7005,7 @@ function boot(){
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&SHEET){closeSheet();return}
     if(e.key==='Enter'&&e.target&&e.target.id==='dictIn'&&DT&&!DT.checked){e.preventDefault();safe(function(){act('dict-check',{})},'dict')}
+    if(e.key==='Enter'&&e.target&&e.target.id==='abcIn'&&!ABC.checked){e.preventDefault();safe(function(){act('abc-check',{})},'abc')}
     if(e.key==='Enter'&&e.target&&e.target.id==='numIn'&&NUM&&!NUM.checked){e.preventDefault();safe(function(){act('num-check',{})},'num')}
   });
   window.addEventListener('hashchange',function(){safe(route,'route')});
@@ -7845,34 +7888,34 @@ function pgTopic(n){const pool=n<=30?TOPICS.slice(0,16):TOPICS.concat(INTERVIEW)
 function lpReq(n){const tr=lpTracks(n);return typeOf(n)==='lesson'?tr.filter(function(x){return /^[abrs]\d+$/.test(x.id)&&+x.id.slice(1)===n}):tr}
 function lpGoal(n){const req=lpReq(n),pc=S.pg.lpc[n]||{},les=typeOf(n)==='lesson';let need=0,have=0,min=0;
   req.forEach(function(x){const c=pc[x.id]||[0,0],b=+c[0]||0,t=+c[1]||0;min+=lpMin(x.w)*(les?2:1);if(les){need+=2;have+=Math.min(1,b)+Math.min(1,t)}else{need+=1;have+=Math.min(1,b)}});
-  return {t:les?'App 內精聽：今日對話同文章，每段盲聽一次、跟字聽一次':'App 內精聽：'+(typeOf(n)==='test'?'本階段':'本週')+'對話同文章，每段盲聽一次',need:need,have:have,u:'次',m:need?min/need:1,go:'lplay'}}
+  return {opt:1,t:les?'App 內精聽：今日對話同文章，每段盲聽一次、跟字聽一次':'App 內精聽：'+(typeOf(n)==='test'?'本階段':'本週')+'對話同文章，每段盲聽一次',need:need,have:have,u:'次',m:need?min/need:1,go:'lplay'}}
 function dayGoals(n){
   const t=typeOf(n),G={};
   if(t!=='lesson')return reviewGoals(n);
   const l=L[n],sp=spacedItems(n),dlg=pgUniq(l.dlg.concat(l.dlg2||[])),ex=pgUniq(l.words.filter(w=>w.ex&&!w.extension),function(w){return w.ex}),pts=ptSentences(n),rs=l.read?splitSentences(l.read.p):[],fig=pgFigFor(n),bk=typeof BOOK_DAY==='object'&&BOOK_DAY[n]&&bkById(BOOK_DAY[n]);
   const sumN=function(arr,k,fn){let s=0;arr.forEach(function(x){s+=Math.min(k,fn(x.en||x))});return s};
   const offs=spacedDays(n).map(function(x){return x.o}).join('、');
-  G.pron=[{t:'核心句型：每句跟讀 3 次，每次 85 分以上',need:l.sents.length*3,have:sumN(l.sents,3,pgPass85),u:'次',m:0.6,go:'sents'},
+  G.pron=(n===1?[{t:'字母：聽拼寫，寫出 5 個香港姓氏',need:5,have:Math.min(5,S.pg.ab||0),u:'個',m:1.2,go:'abc'}]:[]).concat([{t:'核心句型：每句跟讀 3 次，每次 85 分以上',need:l.sents.length*3,have:sumN(l.sents,3,pgPass85),u:'次',m:0.6,go:'sents'},
     {t:'核心句型：遮住英文，睇中文講出嚟（85 分以上）',need:l.sents.length,have:pgCnt(l.sents,function(x){return pgRecBest(x.en)>=85}),u:'句',m:1,go:'sents'},
-    {t:'溫故：'+offs+' 日前嘅句子，今日睇中文講出英文（80 分以上）',need:sp.length,have:pgCnt(sp,function(x){return pgRecOn(n,x.en)>=80}),u:'句',m:0.9,go:'spaced'}];
-  G.vocab=[{t:'主題詞例句：每句講到 80 分以上',need:ex.length,have:pgCnt(ex,function(w){return pgBest(w.ex)>=80}),u:'句',m:1,go:'topic-words'},
+    {t:'溫故：'+offs+' 日前嘅句子，任揀 '+Math.min(8,sp.length)+' 句睇中文講出英文（80 分以上）',need:Math.min(8,sp.length),have:Math.min(8,pgCnt(sp,function(x){return pgRecOn(n,x.en)>=80})),u:'句',m:0.9,go:'spaced'}]);
+  G.vocab=[{opt:1,t:'主題詞例句：每句講到 80 分以上',need:ex.length,have:pgCnt(ex,function(w){return pgBest(w.ex)>=80}),u:'句',m:1,go:'topic-words'},
     {t:'閃卡：分批練本日單詞',need:pgFcNeed(n),have:S.pg.fc[n]||0,u:'張',m:0.2,act:'lex-cards'}];
   G.gram=[{t:'文法練習題',need:(l.gx||[]).length,have:pgQn('g'+n),u:'題',m:1.2,go:'gram'},
-    {t:'文法例句：每句講 2 次，每次 85 分以上',need:l.gram.x.length*2,have:sumN(l.gram.x,2,pgPass85),u:'次',m:0.7,go:'gram'},
-    {t:'句型替換：每句講到 80 分以上',need:pts.length,have:pgCnt(pts,function(s){return pgBest(s)>=80}),u:'句',m:0.8,go:'pt'},
-    {t:'用今日文法自己講或寫 8 句',need:8,have:Math.min(8,pgFreeSents('gs'+n)),u:'句',m:2,go:'gown'}];
+    {opt:1,t:'文法例句：每句講 2 次，每次 85 分以上',need:l.gram.x.length*2,have:sumN(l.gram.x,2,pgPass85),u:'次',m:0.7,go:'gram'},
+    {opt:1,t:'句型替換：每句講到 80 分以上',need:pts.length,have:pgCnt(pts,function(s){return pgBest(s)>=80}),u:'句',m:0.8,go:'pt'},
+    {opt:1,t:'用今日文法自己講或寫 8 句',need:8,have:Math.min(8,pgFreeSents('gs'+n)),u:'句',m:2,go:'gown'}];
   const dp=pgUniq(sentsOf([n],true)),dn=Math.min(24,dp.length),sd=Math.min(15,sp.length);
   G.listen=[{t:'聽力理解題',need:lqItems('d'+n).length,have:pgQn('l:d'+n),u:'題',m:1.2,go:'lq-d'+n},lpGoal(n),
-    {t:'聽寫今日句子同對話（90% 以上）',need:dn,have:Math.min(dn,pgCnt(dp,function(x){return pgDictBest(x.en)>=90})),u:'句',m:1.4,act:'dict-day'},
-    {t:'聽寫溫故句子（今日聽寫，85% 以上）',need:sd,have:Math.min(sd,pgCnt(sp,function(x){return pgDictOn(n,x.en)>=85})),u:'句',m:1.3,act:'dict-spaced'}];
+    {opt:1,t:'聽寫今日句子同對話（90% 以上）',need:dn,have:Math.min(dn,pgCnt(dp,function(x){return pgDictBest(x.en)>=90})),u:'句',m:1.4,act:'dict-day'},
+    {opt:1,t:'聽寫溫故句子（今日聽寫，85% 以上）',need:sd,have:Math.min(sd,pgCnt(sp,function(x){return pgDictOn(n,x.en)>=85})),u:'句',m:1.3,act:'dict-spaced'}];
   const rk=pgRPKeys(n),rpd=S.pg.rp[n]||{};
   G.speak=[{t:'對話：每句台詞講到 80 分以上',need:dlg.length,have:pgCnt(dlg,function(x){return pgBest(x.en)>=80}),u:'句',m:0.8,go:'dlgCard0'},
-    {t:'角色扮演：每段對話、每個角色各演一次（唔睇稿）',need:rk.length,have:pgCnt(rk,function(k){return !!rpd[k]}),u:'次',m:4,go:'dlgCard0'},
-    {t:'中譯英：未睇答案，講出英文（80 分以上）',need:(l.tr||[]).length,have:pgCnt(l.tr||[],function(x){return pgRecBest(x.en)>=80}),u:'句',m:1.5,go:'tr-t'+n},
-    {t:'口語任務：講 2 次，累計 4 分鐘',need:240,have:Math.min(240,pgFreeSec('task'+n)),u:'秒',m:1/12,go:'task'},
-    {t:'話題自由講：累計 5 分鐘',need:300,have:Math.min(300,pgFreeSec('tp'+n)),u:'秒',m:1/12,go:'topic'}].concat(fig?[{t:'講圖表：累計 2 分鐘',need:120,have:Math.min(120,pgFreeSec('fs-'+fig)),u:'秒',m:1/12,fig:fig}]:[]);
+    {opt:1,t:'角色扮演：每段對話、每個角色各演一次（唔睇稿）',need:rk.length,have:pgCnt(rk,function(k){return !!rpd[k]}),u:'次',m:4,go:'dlgCard0'},
+    {opt:1,t:'中譯英：未睇答案，講出英文（80 分以上）',need:(l.tr||[]).length,have:pgCnt(l.tr||[],function(x){return pgRecBest(x.en)>=80}),u:'句',m:1.5,go:'tr-t'+n},
+    {opt:1,t:'口語任務：講 2 次，累計 4 分鐘',need:240,have:Math.min(240,pgFreeSec('task'+n)),u:'秒',m:1/12,go:'task'},
+    {opt:1,t:'話題自由講：累計 5 分鐘',need:300,have:Math.min(300,pgFreeSec('tp'+n)),u:'秒',m:1/12,go:'topic'}].concat(fig?[{opt:1,t:'講圖表：累計 2 分鐘',need:120,have:Math.min(120,pgFreeSec('fs-'+fig)),u:'秒',m:1/12,fig:fig}]:[]);
   G.read=[{t:'閱讀理解題',need:l.read?l.read.q.length:0,have:pgQn('r:d'+n),u:'題',m:1.5,go:'reading-d'+n},
-    {t:'逐句朗讀文章（80 分以上）',need:rs.length,have:pgCnt(rs,function(s){return pgBest(s)>=80}),u:'句',m:0.8,go:'readaloud'}].concat(bk?[{t:'讀本第 '+bkNum(bk)+' 章：讀完並做練習題',need:1,have:S.quiz['bk-'+bk.id]!=null?1:0,u:'章',m:30,href:'#lib-book-'+bk.id}]:[]);
+    {opt:1,t:'逐句朗讀文章（80 分以上）',need:rs.length,have:pgCnt(rs,function(s){return pgBest(s)>=80}),u:'句',m:0.8,go:'readaloud'}].concat(bk?[{opt:1,t:'讀本第 '+bkNum(bk)+' 章：讀完並做練習題',need:1,have:S.quiz['bk-'+bk.id]!=null?1:0,u:'章',m:30,href:'#lib-book-'+bk.id}]:[]);
   Object.keys(G).forEach(function(k){G[k]=G[k].filter(function(g){return g&&g.need>0})});
   return G;
 }
@@ -7880,30 +7923,35 @@ function reviewGoals(n){
   const t=typeOf(n),test=t==='test',G={},sh=rvShadow(n),ws=rvSents(n),wx=rvEx(n),wd=rvDlg(n),gp=rvGram(n),gx=gatherGx(n,test?15:10),tr=gatherTr(n,test?15:10),rd=READ[n],rs=rd?splitSentences(rd.p):[],sc=test?'本階段':'本週';
   const on=function(arr,min){return pgCnt(arr,function(x){return pgBestOn(n,x.en)>=min})},rec=function(arr,min){return pgCnt(arr,function(x){return pgRecOn(n,x.en)>=min})};
   G.pron=[{t:'影子跟讀 '+sh.length+' 句（今日講，85 分以上）',need:sh.length,have:on(sh,85),u:'句',m:1.2,go:'sents'},
-    {t:sc+'核心句型：今日睇中文講出英文（80 分以上）',need:ws.length,have:rec(ws,80),u:'句',m:0.9,go:'wsents'}];
+    {opt:1,t:sc+'核心句型：今日睇中文講出英文（80 分以上）',need:ws.length,have:rec(ws,80),u:'句',m:0.9,go:'wsents'}];
   G.vocab=(test?[{t:'階段詞彙測驗（20 題）',need:1,have:S.quiz['t'+n]!=null?1:0,u:'次',m:8,go:'qz-t'+n}]:[]).concat([
-    {t:sc+'單詞例句：今日再講（80 分以上）',need:wx.length,have:on(wx,80),u:'句',m:1,go:'wex'},
+    {opt:1,t:sc+'單詞例句：今日再講（80 分以上）',need:wx.length,have:on(wx,80),u:'句',m:1,go:'wex'},
     {t:'閃卡：分批練本日單詞',need:pgFcNeed(n),have:S.pg.fc[n]||0,u:'張',m:0.2,act:'lex-cards'}]);
   G.gram=[{t:'綜合文法練習',need:gx.length,have:pgQn('rg'+n),u:'題',m:1.2,go:'gx-rg'+n},
-    {t:'每個文法點自己講或寫 2 句',need:gp.length*2,have:Math.min(gp.length*2,pgFreeSents('rgs'+n)),u:'句',m:2,go:'rgown'}];
+    {opt:1,t:'每個文法點自己講或寫 2 句',need:gp.length*2,have:Math.min(gp.length*2,pgFreeSents('rgs'+n)),u:'句',m:2,go:'rgown'}];
   G.listen=[{t:'聽力理解題',need:lqItems('w'+n).length,have:pgQn('l:w'+n),u:'題',m:1.2,go:'lq-w'+n},lpGoal(n),
-    {t:'隨機聽寫（今日 85% 以上）',need:20,have:Math.min(20,pgCnt(rvDictPool(n),function(x){return pgDictOn(n,x.en)>=85})),u:'句',m:1.3,act:'dict-review'},
-    {t:'數字聽力：答對 10 題（金額、百分比、日期）',need:10,have:Math.min(10,S.pg.nm[n]||0),u:'題',m:0.5,act:'go-num'}];
+    {opt:1,t:'隨機聽寫（今日 85% 以上）',need:20,have:Math.min(20,pgCnt(rvDictPool(n),function(x){return pgDictOn(n,x.en)>=85})),u:'句',m:1.3,act:'dict-review'},
+    {opt:1,t:'數字聽力：答對 10 題（金額、百分比、日期）',need:10,have:Math.min(10,S.pg.nm[n]||0),u:'題',m:0.5,act:'go-num'}];
    const wdn=Math.min(30,wd.length),need=test?({30:60,60:90,90:120}[n]||120):300;
   G.speak=[{t:'綜合中譯英：今日未睇答案講出英文（80 分以上）',need:tr.length,have:rec(tr,80),u:'句',m:1.5,go:'tr-rt'+n},
-    {t:sc+'對話台詞：任揀 '+wdn+' 句今日再講（80 分以上）',need:wdn,have:Math.min(wdn,on(wd,80)),u:'句',m:0.8,go:'wdlg'},
-     {t:(test?'階段口語任務與追問':'本週總結 + 話題')+'，累計 '+(need/60)+' 分鐘',need:need,have:Math.min(need,pgFreeSec('rv'+n)),u:'秒',m:1/12,go:'rspeak'}];
+    {opt:1,t:sc+'對話台詞：任揀 '+wdn+' 句今日再講（80 分以上）',need:wdn,have:Math.min(wdn,on(wd,80)),u:'句',m:0.8,go:'wdlg'},
+     {opt:!test,t:(test?'階段口語任務與追問':'本週總結 + 話題')+'，累計 '+(need/60)+' 分鐘',need:need,have:Math.min(need,pgFreeSec('rv'+n)),u:'秒',m:1/12,go:'rspeak'}];
   G.read=[{t:'閱讀理解題',need:rd?rd.q.length:0,have:pgQn('r:'+n),u:'題',m:1.5,go:'reading-'+n},
-    {t:'逐句朗讀文章（80 分以上）',need:rs.length,have:pgCnt(rs,function(s){return pgBest(s)>=80}),u:'句',m:0.8,go:'readaloud'}];
+    {opt:1,t:'逐句朗讀文章（80 分以上）',need:rs.length,have:pgCnt(rs,function(s){return pgBest(s)>=80}),u:'句',m:0.8,go:'readaloud'}];
   Object.keys(G).forEach(function(k){G[k]=G[k].filter(function(g){return g&&g.need>0})});
   return G;
 }
 /* 複習日隨機聽寫用嘅句子（同「隨機聽寫」練習一樣嘅來源） */
 function rvDictPool(n){return pgUniq(sentsOf(srcDays(n),true))}
-function pgStepMin(goals){let m=0;goals.forEach(function(g){m+=g.need*g.m});return Math.round(m)}
-function pgStepLeft(goals){return goals.filter(function(g){return g.have<g.need})}
-function pgStepPct(goals){let need=0,have=0;goals.forEach(function(g){need+=g.need*g.m;have+=Math.min(g.have,g.need)*g.m});return need?Math.round(have/need*100):0}
-function pgDay(n){const G=dayGoals(n);let need=0,have=0,min=0;Object.keys(G).forEach(function(k){G[k].forEach(function(g){need+=g.need*g.m;have+=Math.min(g.have,g.need)*g.m});min+=pgStepMin(G[k])});return {pct:need?Math.min(100,Math.round(have/need*100)):0,min:min,G:G}}
+/* 必做 / 選做：進度、時間同自動打勾只計必做；一步冇必做就當全部係必做 */
+function pgReq(goals){const r=goals.filter(function(g){return !g.opt});return r.length?r:goals}
+function pgOpt(goals){return goals.some(function(g){return !g.opt})?goals.filter(function(g){return g.opt}):[]}
+function pgMinOf(goals){let m=0;goals.forEach(function(g){m+=g.need*g.m});return Math.round(m)}
+function pgStepMin(goals){return pgMinOf(pgReq(goals))}
+function pgStepOptMin(goals){return pgMinOf(pgOpt(goals))}
+function pgStepLeft(goals){return pgReq(goals).filter(function(g){return g.have<g.need})}
+function pgStepPct(goals){let need=0,have=0;pgReq(goals).forEach(function(g){need+=g.need*g.m;have+=Math.min(g.have,g.need)*g.m});return need?Math.round(have/need*100):0}
+function pgDay(n){const G=dayGoals(n);let need=0,have=0,min=0,omin=0;Object.keys(G).forEach(function(k){pgReq(G[k]).forEach(function(g){need+=g.need*g.m;have+=Math.min(g.have,g.need)*g.m});min+=pgStepMin(G[k]);omin+=pgStepOptMin(G[k])});return {pct:need?Math.min(100,Math.round(have/need*100)):0,min:min,omin:omin,G:G}}
 function pgFmt(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' 小時'+(r?' '+r+' 分':'')):(r+' 分鐘')}
 function pgSecFmt(s){s=Math.round(s);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function pgExt(n){pgInit();return (S.pg.xl[n]||0)+(S.pg.xr[n]||0)}
@@ -7912,10 +7960,13 @@ function pgActual(n){pgInit();return Math.round((S.tm.n[n]||0)/60)+pgExt(n)}
 function pgToday(){pgInit();return Math.round((S.tm.d[dkey()]||0)/60)}
 function pgTotal(){pgInit();let s=0,x=0;Object.keys(S.tm.n).forEach(function(k){s+=S.tm.n[k]||0});Object.keys(S.pg.xl).forEach(function(k){x+=S.pg.xl[k]||0});Object.keys(S.pg.xr).forEach(function(k){x+=S.pg.xr[k]||0});return Math.round(s/60)+x}
 /* 目標清單（喺每一步上面） */
-function pgGoalsHTML(n,k){const G=dayGoals(n)[k]||[];if(!G.length)return '';
-  return '<div class="pgoals" data-day="'+n+'" data-k="'+k+'"><div class="pgh">今日目標 <span>做夠就自動打勾</span></div>'+G.map(function(g){const ok=g.have>=g.need,pc=Math.min(100,Math.round(g.have/g.need*100)),sec=g.u==='秒';
+const PGO={};
+document.addEventListener('toggle',function(e){const d=e.target;if(d&&d.classList&&d.classList.contains('pgopt'))PGO[d.getAttribute('data-pgo')]=d.open},true);
+function pgGoalRow(n,g){const ok=g.have>=g.need,pc=Math.min(100,Math.round(g.have/g.need*100)),sec=g.u==='秒';
     let act='';if(!ok){if(g.act)act='<button class="btn ghost pga" data-act="'+g.act+'" data-day="'+n+'">去做 ›</button>';else if(g.fig)act='<button class="btn ghost pga" data-act="fig-say" data-fz="'+esc(g.fig)+'">去做 ›</button>';else if(g.href)act='<a class="btn ghost pga" href="'+g.href+'">去讀 ›</a>';else if(g.go)act='<button class="btn ghost pga" data-act="pg-jump" data-id="'+esc(g.go)+'">去做 ›</button>'}
-    return '<div class="pg'+(ok?' ok':'')+'"><div class="pgt">'+(ok?ICON.check:'')+esc(g.t)+'</div><div class="pgr"><div class="pgb"><i style="width:'+pc+'%"></i></div><b>'+(sec?pgSecFmt(Math.min(g.have,g.need))+' / '+pgSecFmt(g.need):Math.min(g.have,g.need)+' / '+g.need+' '+esc(g.u))+'</b><span>約 '+Math.max(1,Math.round(g.need*g.m))+' 分</span></div>'+act+'</div>'}).join('')+'</div>'}
+    return '<div class="pg'+(ok?' ok':'')+'"><div class="pgt">'+(ok?ICON.check:'')+esc(g.t)+'</div><div class="pgr"><div class="pgb"><i style="width:'+pc+'%"></i></div><b>'+(sec?pgSecFmt(Math.min(g.have,g.need))+' / '+pgSecFmt(g.need):Math.min(g.have,g.need)+' / '+g.need+' '+esc(g.u))+'</b><span>約 '+Math.max(1,Math.round(g.need*g.m))+' 分</span></div>'+act+'</div>'}
+function pgGoalsHTML(n,k){const G=dayGoals(n)[k]||[];if(!G.length)return '';const R=pgReq(G),O=pgOpt(G),key=n+':'+k;
+  return '<div class="pgoals" data-day="'+n+'" data-k="'+k+'"><div class="pgh">今日必做 <span>做夠就自動打勾</span></div>'+R.map(function(g){return pgGoalRow(n,g)}).join('')+(O.length?'<details class="pgopt" data-pgo="'+key+'"'+(PGO[key]?' open':'')+'><summary>選做加練 · 約 '+pgFmt(pgMinOf(O))+'<span>有時間先做，唔影響進度</span></summary><div class="pgol">'+O.map(function(g){return pgGoalRow(n,g)}).join('')+'</div></details>':'')+'</div>'}
 function pgPaint(){if(typeof document==='undefined')return;
   Array.prototype.forEach.call(document.querySelectorAll('.pgoals[data-day]'),function(el){const n=+el.getAttribute('data-day'),k=el.getAttribute('data-k');const w=document.createElement('div');w.innerHTML=pgGoalsHTML(n,k);if(w.firstChild)el.innerHTML=w.firstChild.innerHTML});
   Array.prototype.forEach.call(document.querySelectorAll('[data-pgday]'),function(el){const n=+el.getAttribute('data-pgday'),d=pgDay(n);el.innerHTML=pgHeroInner(n,d)})}
@@ -7924,7 +7975,7 @@ function pgPaintSteps(){if(typeof document==='undefined')return;const rep=functi
   const g=document.querySelector('#stephead .pgoals[data-day]');
   if(g){const n=+g.getAttribute('data-day'),k=g.getAttribute('data-k');let idx=0;BLOCKS.forEach(function(b,i){if(b.k===k)idx=i});rep(document.querySelector('nav.steps'),stepsBar(n,k));rep(document.getElementById('stephead'),stepHead(n,idx));rep(document.querySelector('.stepfoot'),stepFoot(n,idx))}
   const tt=document.getElementById('tt'),hp=document.querySelector('[data-pgday]');if(tt&&hp)rep(tt,cardTimetable(+hp.getAttribute('data-pgday')))}
-function pgHeroInner(n,d){d=d||pgDay(n);return '<div class="bar"><i style="width:'+d.pct+'%"></i></div><span>任務完成 '+d.pct+'% · 已練 '+pgFmt(pgActual(n))+' · 全部任務約 '+pgFmt(d.min)+'</span>'}
+function pgHeroInner(n,d){d=d||pgDay(n);return '<div class="bar"><i style="width:'+d.pct+'%"></i></div><span>必做完成 '+d.pct+'% · 已練 '+pgFmt(pgActual(n))+' · 必做約 '+pgFmt(d.min)+(d.omin?' · 選做另約 '+pgFmt(d.omin):'')+'</span>'}
 /* 達標就自動標記完成（用函數屬性存計時器：開機時未行到呢段都唔會出錯） */
 function pgChanged(){clearTimeout(pgChanged.t);pgChanged.t=setTimeout(function(){safe(function(){if(pgAuto(S.cur))pgPaintSteps();pgPaint()},'pg')},250)}
 function pgAuto(n){if(!n||(!L[n]&&typeOf(n)==='lesson'))return false;const G=dayGoals(n),d=S.done[n]||(S.done[n]={});let any=false;
