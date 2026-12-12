@@ -1,11 +1,12 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-study-open-20261211';
+const CACHE = 'hkfe90-study-reading-20261211';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
-  './course/study.js?v=c902612611',
+  './course/study-layout.js?v=c902712611',
+  './course/study.js?v=c902712611',
   './course/handouts/catalog.json',
-  './course/study.css?v=c902612611',
+  './course/study.css?v=c902712611',
   './course/feedback.js',
   './course/vocabulary.js',
   './course/lexicon-data.js',

@@ -63,7 +63,7 @@ const STUDY = (() => {
       '<div class="hs-books">'+Object.entries(data.books).map(([id,b],i)=>{
         const p=Math.min(b.pages.length,Math.max(1,Number(read(progressPrefix+id))||1));
         return '<section class="card hs-book"><a class="hs-cover" href="'+jump(id,p)+'"><span>0'+(i+1)+'</span><div><h2>'+b.title+'</h2><small>'+b.pages.length+' 頁 · '+(p>1?'繼續第 '+p+' 頁':'開始閱讀')+'</small></div><b>›</b></a>'+contents(id,b)+'</section>';
-      }).join('')+'</div><section class="card"><h2 class="sec-h">講義生詞</h2><p>點藍色單詞聽發音、查詞義，按「☆ 收藏」加入複習。收藏後可從詞卡回到原頁。</p>'+review()+'</section>'+
+      }).join('')+'</div><section class="card"><h2 class="sec-h">講義生詞</h2><p>點英文單詞聽發音、查詞義，按「☆ 收藏」加入複習。收藏後可從詞卡回到原頁。</p>'+review()+'</section>'+
       '<div class="hs-actions"><button class="btn" data-act="hs-offline">離線保存全部原頁及 PDF</button></div>'+
       '<p class="small muted" id="hs-status" role="status">共約 24 MB，可在此瀏覽器離線閱讀。</p>';
   }
@@ -88,33 +88,59 @@ const STUDY = (() => {
       '</select>'+link(p+1,'下一頁')+'</div>';
   }
   // Keep phonetic transcriptions intact. Only English text gets word controls.
-  function lineHTML(s,idx){
+  function lineHTML(s,idx,offset=0){
     let h='',start=0;
     for(const m of s.matchAll(/\[[^\]]*\]|(?<![A-Za-z])\/[a-zˈˌːɑʌɔɒʊæɪəʃʒɡθðŋ-]+\/(?![A-Za-z])|well-known|i-mutation|[A-Za-z]+(?:[’'][A-Za-z]+)*/g)){
       const w=m[0];
       h+=esc(s.slice(start,m.index));start=m.index+w.length;
       if(/^[\[/]/.test(w)){h+='<span class="hs-ipa">'+esc(w)+'</span>';continue}
-      h+='<button class="hs-word" lang="en" data-act="hs-word" data-i="'+idx+'" data-at="'+m.index+'" aria-pressed="'+favOn(w.replace(/’/g,"'"))+'">'+esc(w)+'</button>';
+      h+='<button class="hs-word" lang="en" data-act="hs-word" data-i="'+idx+'" data-at="'+(m.index+offset)+'" aria-pressed="'+favOn(w.replace(/’/g,"'"))+'">'+esc(w)+'</button>';
     }
-    return '<div class="hs-line'+(/^➤/.test(s)?' hs-section':'')+'">'+h+esc(s.slice(start))+'</div>';
+    return h+esc(s.slice(start));
+  }
+  const glyphs={
+    prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',
+    list:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',
+    scan:'M5 3h14v18H5z M8 7h8M8 11h8M8 15h5',
+    text:'M4 5h16M4 10h16M4 15h16M4 20h10',
+    back:'M19 12H4m6-6-6 6 6 6'
+  };
+  const icon=id=>'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[id]+'"/></svg>';
+  const prefs='hkfe90.reading.';
+  const size=()=>['small','large'].includes(read(prefs+'size'))?read(prefs+'size'):'medium';
+  const hideZh=()=>read(prefs+'zh')==='hide';
+  function settings(){
+    return '<h2 class="sec-h">閱讀設定</h2><div class="hs-prefs"><b>字體大小</b><div class="seg">'+
+      [['small','小'],['medium','標準'],['large','大']].map(([k,t])=>'<button data-act="hs-size" data-size="'+k+'" aria-pressed="'+(size()===k)+'">'+t+'</button>').join('')+
+      '</div><b>例句與單詞釋義</b><div class="seg">'+['中英對照','隱藏譯文'].map((t,i)=>'<button data-act="hs-zh" data-hide="'+i+'" aria-pressed="'+(hideZh()===!!i)+'">'+t+'</button>').join('')+
+      '</div><p class="small muted">點英文單詞可聽發音、查詞義、收藏。按喇叭可聽整句。</p><button class="btn pri" data-act="sheet-close">完成</button></div>';
+  }
+  function toolbar(id,b,p){
+    const nav=(d,name)=>p+d<1||p+d>b.pages.length?'<span></span>':'<a href="'+jump(id,p+d)+'" aria-label="'+name+'" title="'+name+'">'+icon(d<0?'prev':'next')+'</a>';
+    return '<nav class="hs-tools" aria-label="講義工具"><a href="#lib-study" aria-label="返回英語講義">'+icon('back')+'<span>講義</span></a>'+
+      '<button data-act="hs-toc" aria-label="章節目錄" title="章節目錄">'+icon('list')+'<span>目錄</span></button>'+
+      '<div class="hs-pick">'+nav(-1,'上一頁')+'<select aria-label="跳到指定頁" data-study="'+id+'">'+
+      b.pages.map((_,i)=>'<option value="'+(i+1)+'"'+(i+1===p?' selected':'')+'>'+(i+1)+' / '+b.pages.length+'</option>').join('')+
+      '</select>'+nav(1,'下一頁')+'</div><button data-act="hs-mode" title="'+(original?'切換點詞版':'查看原頁')+'" aria-label="'+(original?'切換點詞版':'查看原頁')+'">'+
+      icon(original?'text':'scan')+'<span>'+(original?'點詞':'原頁')+'</span></button>'+
+      '<button class="hs-aa" data-act="hs-settings" aria-label="閱讀設定" title="閱讀設定">Aa</button></nav>';
   }
   function page(id,b,p){
     write(progressPrefix+id,String(p));
-    const t=heading(b,p),nav=pager(id,b,p);
-    const lines=b.pages[p-1].split('\n');
-    const text=lines.map((s,i)=>{
-      const m=s.match(/^(.+?)\s*\.{3,}\s*(\d+)$/);
-      if(m)return '<a class="hs-index" href="'+jump(id,+m[2])+'">'+esc(m[1])+' <b>'+m[2]+'</b></a>';
-      if(i===0&&s.replace(/\s/g,'')===t.replace(/\s/g,''))return '';
-      return lineHTML(s,i);
-    }).join('');
-    return crumb([['英語講義','lib-study'],[b.title]])+
-      '<section class="card hs-reader"><div class="hs-kicker">'+b.title+'　/　'+p+' · '+b.pages.length+'</div><h1>'+lineHTML(t,-1)+'</h1>'+
-      contents(id,b)+nav+'<div class="hs-actions"><button class="btn" data-act="hs-mode">'+(original?'切換點詞版':'查看原頁')+'</button>'+
-      '<button class="btn" data-act="hs-pdf">下載原 PDF</button></div>'+
-      (original?'<p class="small muted">點圖放大，可左右滑動。切換點詞版可收藏單詞。</p><div class="hs-image" id="hs-image" role="status">正在載入原頁…</div>':
-      '<p class="small muted">點英文聽發音，按 ☆ 收藏。表格及版面請看原頁。</p><article class="hs-text" lang="zh-Hans">'+text+'</article>')+
-      nav+'</section>'+review();
+    const t=heading(b,p),lines=b.pages[p-1].split('\n');
+    const section=id==='grammar'&&t.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
+    const label=section?section[2]:t;
+    const body=original?'<p class="small muted">點圖放大，可左右滑動。切換點詞版可收藏單詞。</p><div class="hs-image" id="hs-image" role="status">正在載入原頁…</div>':
+      '<article class="hs-text" lang="zh-Hans" data-size="'+size()+'" data-hide="'+hideZh()+'">'+STUDY_LAYOUT.render(id,p,lines,t,lineHTML)+'</article>';
+    return toolbar(id,b,p)+'<section class="card hs-reader hs-'+id+'">'+
+      '<header class="hs-heading"><div class="hs-kicker">'+b.title+(section?'　/　'+section[1]:'')+'</div>'+
+      '<h1 lang="zh-Hans">'+lineHTML(label,-1,t.indexOf(label)).replace(/([\u3400-\u9fff])-(?=<button)/,'$1 · ')+'</h1>'+
+      '<svg class="hs-illustration" viewBox="0 0 116 76" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">'+
+      '<circle cx="62" cy="37" r="32" stroke="none" fill="var(--hs-wash)"/><path d="M9 57h96M27 64h43m5 0h9" opacity=".38"/>'+
+      '<path d="M13 26h79v27l-41 4-38-4z" fill="var(--hs-color)"/><path fill="var(--surface)" d="M51 56Q35 47 17 50V19Q34 16 51 26Q70 15 87 19v31Q70 47 51 56Z"/>'+
+      '<path d="M51 26v29M24 27q10-1 20 4m-20 3q10-1 20 4m-20 3q8-1 15 2m19-12 12-4m-12 11 8-3" opacity=".62"/>'+
+      '<path d="M68 42 91 8q2-3 5-1l3 2q2 2 0 5L77 47 66 53Z" fill="#ebc474"/><path d="m69 42 8 5M88 13l8 6M66 53l4-3"/><path d="M27 3v10m-5-5h10m65 29v6m-3-3h6" stroke="#c99940"/></svg></header>'+
+      body+pager(id,b,p)+'</section><div class="hs-end">'+review()+'<button class="btn ghost" data-act="hs-pdf">下載原 PDF</button></div>';
   }
   function renderStudy(arg){
     if(!data)return loading();
@@ -192,6 +218,23 @@ const STUDY = (() => {
   }
   function act(a,el){
     switch(a){
+      case 'hs-toc':{
+        const [id,b,p]=current();
+        openSheet(()=>'<h2 class="sec-h">'+b.title+'</h2>'+contents(id,b).replace('<details','<details open'));
+        const toc=document.querySelector('#sheetRoot .hs-toc');
+        const active=Array.from(toc.querySelectorAll('a')).filter(a=>Number(a.hash.split('-').pop())<=p).pop();
+        if(active){active.setAttribute('aria-current','page');toc.scrollTop=active.offsetTop-toc.offsetTop-54}
+        toc.addEventListener('click',e=>{if(e.target.closest('a'))closeSheet()});
+        break;
+      }
+      case 'hs-settings':openSheet(settings);break;
+      case 'hs-size':case 'hs-zh':{
+        const body=document.querySelector('.hs-text');
+        if(a==='hs-size')write(prefs+'size',el.dataset.size);
+        else write(prefs+'zh',el.dataset.hide==='1'?'hide':'show');
+        if(body){body.dataset.size=size();body.dataset.hide=hideZh()}
+        refreshSheet();break;
+      }
       case 'hs-word':tap(el);break;
       case 'hs-zoom':el.classList.toggle('zoom');break;
       case 'hs-mode':original=!original;renderKeep();break;
