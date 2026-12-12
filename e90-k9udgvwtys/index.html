@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c902912612">
+<meta name="app-ver" content="c903012612">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
-<link rel="stylesheet" href="course/companion.css?v=c902912612">
-<script src="course/companion.js?v=c902912612"></script>
-<script src="course/study.js?v=c902912612"></script>
+<link rel="stylesheet" href="course/companion.css?v=c903012612">
+<script src="course/companion.js?v=c903012612"></script>
+<script src="course/study.js?v=c903012612"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -6484,7 +6484,7 @@ function pCards(){
   const ip=w.ipa||ipaOf(w.en);
   h+='<p class="small muted" style="margin:0">'+(FC.i+1)+' / '+FC.keys.length+(w.rank?' · 第 '+w.day+' 天單詞':w.day?' · 來自第 '+w.day+' 天':(w.bk&&bkById(w.bk)?' · 來自讀本第 '+bkNum(bkById(w.bk))+' 章':''))+(S.fav&&S.fav[k]?' · ★ 收藏':'')+'</p><div class="flash"><div class="big">'+esc(w.en)+'</div>'+(ip?'<div class="ipa">/'+esc(ip)+'/</div>':'')+'<div>'+sayBtn(w.en)+' '+sayBtn(w.en,true)+' '+favBtn(w.en,w.zh)+'</div>';
   if(FC.show)h+='<div class="ans">'+(w.zh?esc(w.zh):'<span class="muted" style="font-size:15px">（未有中文解釋，可以喺「收藏」頁補上）</span>')+'</div>'+(S.fav&&S.fav[k]&&S.fav[k].note?'<div class="small muted" style="max-width:34ch">'+esc(S.fav[k].note)+'</div>':'')+wordExample(w,false);
-  if(FC.show&&w.src?.startsWith('study-'))h+='<div class="small muted">來自'+favSrcLink(w.src)+'</div>';
+  if(FC.show&&typeof STUDY!=='undefined'&&STUDY.source(w.src))h+='<div class="small muted">來自'+favSrcLink(w.src)+'</div>';
   h+='</div>';
   if(!FC.show)h+='<button class="btn pri" style="width:100%" data-act="cards-show">先想中文意思，再點這裏看答案</button>';
   else h+='<div class="grade"><button class="btn b1" data-act="cards-grade" data-g="1">不認識<small>今天再來</small></button><button class="btn b2" data-act="cards-grade" data-g="2">模糊<small>明天複習</small></button><button class="btn b3" data-act="cards-grade" data-g="3">認識<small>延後複習</small></button></div>';
@@ -7829,7 +7829,9 @@ function pFav(){
   h+='<section class="card"><div class="rows">'+ks.map(function(k){return favRowHTML(k,t)}).join('')+'</div></section>';
   return h;
 }
-function favInit(){try{if(!S.fav||typeof S.fav!=='object'||Array.isArray(S.fav))S.fav={};const t=dnum();Object.keys(S.fav).forEach(function(k){const f=S.fav[k];if(!f||typeof f!=='object'||!f.en){delete S.fav[k];return}favWmap(k,f);if(!S.srs[k])S.srs[k]={b:0,d:t}});FWV++}catch(e){}}
+function favInit(){try{if(!S.fav||typeof S.fav!=='object'||Array.isArray(S.fav))S.fav={};const t=dnum();Object.keys(S.fav).forEach(function(k){const f=S.fav[k];if(!f||typeof f!=='object'||!f.en){delete S.fav[k];return}
+    if(/^book-hull-\d+$/.test(f.src)&&typeof COMPANION!=='undefined')f.zh=COMPANION.hullMeaning(f.en,f.zh);
+    favWmap(k,f);if(!S.srs[k])S.srs[k]={b:0,d:t}});FWV++}catch(e){}}
 
 /* ---------- 記住上次去到邊：頁面、捲動位置、練習分頁（只存喺本機） ---------- */
 const UIM={k:'hkfe90.ui',d:{h:'',y:{},t:0,pt:''},tm:null,
@@ -8863,7 +8865,7 @@ function lpwSentence(T,g,len){
   return out;
 }
 /* 單詞有冇組成已知詞組（例如 interest rate、initial public offering） */
-function lpwPhrase(T,g){
+function lpwPhrase(T,g,terms){
   const d=lpwDict(),f=S.fav||{},toks=[],re=/[A-Za-z][A-Za-z'’\-]*[A-Za-z]|[A-Za-z]/g;let m;
   while((m=re.exec(T)))toks.push([m.index,m.index+m[0].length,m[0]]);
   let i=-1;for(let j=0;j<toks.length;j++)if(toks[j][0]<=g&&toks[j][1]>g){i=j;break}
@@ -8871,7 +8873,9 @@ function lpwPhrase(T,g){
   for(let n=4;n>=2;n--)for(let s=Math.max(0,i-n+1);s<=i;s++){const e=s+n-1;if(e>=toks.length)continue;let ok=true;
     for(let j=s;j<e;j++){if(!/^[  ]+$/.test(T.slice(toks[j][1],toks[j+1][0]))){ok=false;break}}if(!ok)continue;
     const ws=toks.slice(s,e+1).map(function(t){return t[2].toLowerCase().replace(/’/g,"'")}),head=ws.slice(0,-1).join(' '),fs=lpwForms(ws[n-1]);
-    for(let q=0;q<fs.length;q++){const k=head+' '+fs[q],hit=f[k]||d[k];if(hit)return {en:hit.en,zh:hit.zh||''}}}
+    for(let q=0;q<fs.length;q++){const k=head+' '+fs[q],hit=f[k]||d[k];
+      if(terms?.[k])return {en:k,zh:f[k]?.zh||terms[k]};
+      if(hit)return {en:hit.en,zh:hit.zh||d[k]?.zh||''}}}
   return null;
 }
 
@@ -8913,7 +8917,8 @@ function favRekey(oldK,newEn){
 }
 function favSrcLink(src){
   src=String(src||'');let m;
-  if(src.startsWith('study-')&&typeof STUDY!=='undefined')return STUDY.source(src);
+  const source=typeof STUDY!=='undefined'&&STUDY.source(src);
+  if(source)return source;
   if(/^c\d+$/.test(src)){const ch=bkById(src);if(ch)return '<a href="#lib-book-'+src+'">'+(isBookView()?'Chapter '+bkNum(ch):'讀本第 '+bkNum(ch)+' 章')+'</a>'}
   if((m=/^d(\d+)$/.exec(src)))return '<a href="#day-'+m[1]+'">'+(isBookView()?'Day '+m[1]:'第 '+m[1]+' 天')+'</a>';
   return '';
@@ -8978,20 +8983,25 @@ function lpwAiHTML(o){let h='';if(o.busy)h+='<div class="lpw-aibox busy"><span c
   else if(o.ai)h+='<div class="lpw-aibox" lang="zh-HK"><div class="small muted">🤖 AI 按語境解釋</div><b>'+esc(o.ai.zh||'')+'</b>'+(o.ai.note?'<div>'+esc(o.ai.note)+'</div>':'')+'</div>';
   if(o.err&&!o.busy)h+='<div class="lpw-aibox err">'+esc(o.err)+'<div class="lpw-acts" style="margin-top:6px"><button class="btn" data-act="lpw-ai">重試</button>'+(/Key/.test(o.err)?'<a class="btn ghost" href="#me">去設定 Key</a>':'')+'</div></div>';return h}
 function lpwBookHTML(o){
-  const showTranslation=!viewArg.startsWith('book-hull-')&&bkZh();
+  const hull=viewArg.startsWith('book-hull-');
+  const showTranslation=hull?COMPANION.hullChinese():bkZh();
   const k=favKey(o.en),on=!!S.fav?.[k],word=lpwBookText(o.en)||lpwBookText(o.w),original=lpwBookText(o.w);
   const ip=lpwBookText(o.ipa||ipaOf(word)),example=lpwBookText(o.ex),phrase=lpwBookText(o.ph?.en),chapter=lpwBookChapter(o.src);
   const meaning=lpwBookText(bookWordMeaning(word,chapter)),phraseMeaning=phrase?lpwBookText(bookWordMeaning(phrase,chapter)):'';
   let h='<div class="lpw-top"><div class="lpw-wd"><b>'+esc(word)+'</b>'+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div>'+sayBtn(word)+'<button class="ic" data-act="lpw-close" aria-label="Close word card">✕</button></div>';
   if(original&&favKey(original)!==k)h+='<div class="small muted">In the text: '+esc(original)+'</div>';
-  const zh=showTranslation?String(bkZhOf(word,chapter,1)||(o.ai&&o.ai.zh)||bkZhOf(word,chapter)||o.zh||'').trim():'';
+  const zh=showTranslation?String((hull&&o.zh)||bkZhOf(word,chapter,1)||o.ai?.zh||bkZhOf(word,chapter)||o.zh||'').trim():'';
   if(zh)h+='<p class="lpw-zh" lang="zh-HK">'+esc(zh)+'</p>';
-  if(showTranslation)h+=lpwDefHTML(zh,word)+lpwAiHTML(o);
+  if(showTranslation){
+    if(hull&&!zh&&!o.busy)h+='<p class="small muted" lang="zh-HK">暫無本地中文釋義</p>';
+    if(!hull)h+=lpwDefHTML(zh,word);
+    h+=lpwAiHTML(o);
+  }
   if(meaning&&meaning!==example)h+=zh?'<p class="lpw-note">'+esc(meaning)+'</p>':'<p class="lpw-zh">'+esc(meaning)+'</p>';
   if(example)h+='<div class="lpw-ex">'+favExHTML(example,o)+'</div>';
   if(phrase&&favKey(phrase)!==k){
     const saved=!!S.fav?.[favKey(phrase)];
-    const phz=showTranslation?String(bkZhOf(phrase,chapter)||'').trim():'';
+    const phz=showTranslation?String((hull&&o.ph.zh)||bkZhOf(phrase,chapter)||o.ph.zh||'').trim():'';
     h+='<div class="lpw-ph"><span class="pill grey xs">Phrase</span><div class="lpw-pht"><b>'+esc(phrase)+'</b>'+(phz?' <span lang="zh-HK">'+esc(phz)+'</span>':'')+
       (phraseMeaning&&phraseMeaning!==meaning&&phraseMeaning!==example?' <span class="muted">'+esc(phraseMeaning)+'</span>':'')+
       '</div><button class="ic fav'+(saved?' on':'')+'" data-act="lpw-fav-ph" data-en="'+esc(phrase)+'" aria-pressed="'+saved+'" aria-label="'+(saved?'Remove saved phrase':'Save phrase')+'">'+(saved?'★':'☆')+'</button></div>';

@@ -1,12 +1,12 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-library-20261212';
+const CACHE = 'hkfe90-hull-zh-20261212';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
   './course/study-layout.js?v=c902712611',
-  './course/study.js?v=c902912612',
-  './course/companion.js?v=c902912612',
-  './course/companion.css?v=c902912612',
+  './course/study.js?v=c903012612',
+  './course/companion.js?v=c903012612',
+  './course/companion.css?v=c903012612',
   './course/handouts/exercises.json',
   './course/handouts/hull-index.json',
   './course/handouts/hull-text.json',

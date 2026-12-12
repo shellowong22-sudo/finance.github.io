@@ -37,6 +37,67 @@ const COMPANION=(()=>{
     }
     return out+esc(s.slice(at));
   }
+  // Finance senses take precedence over the general course dictionary in Hull.
+  const financeTerms={
+    manager:'經理；管理人',managers:'經理；管理人（manager 的複數）',
+    'fund manager':'基金經理，負責管理基金的投資組合',
+    'portfolio manager':'投資組合經理','asset manager':'資產管理人',
+    'risk manager':'風險管理人員','financial institution':'金融機構',
+    'corporate treasurer':'企業司庫，負責公司的資金及財務風險管理',
+    treasurer:'司庫；財資主管',institution:'機構',exchange:'交易所；兌換',
+    derivative:'衍生工具，價值取決於相關資產或其他變量',
+    futures:'期貨',option:'期權',swap:'掉期',contract:'合約',
+    forward:'遠期；遠期合約','forward contract':'遠期合約',
+    'futures contract':'期貨合約','stock option':'股票期權',
+    'call option':'認購期權','put option':'認沽期權',
+    'underlying asset':'相關資產；標的資產',underlying:'相關的；作為定價基礎的',
+    'over-the-counter':'場外交易的','over-the-counter market':'場外交易市場',
+    otc:'場外交易','exchange-traded':'在交易所買賣的',
+    'exchange rate':'匯率','stock exchange':'證券交易所',
+    'tranasaction':'交易（transaction）',payoff:'合約的支付額，未扣除期初成本',
+    clearinghouse:'結算所','clearing house':'結算所',arbitrage:'套戥；套利',
+    'arbitrage-free':'無套利的',swaption:'掉期期權',caplet:'單期利率上限期權',
+    'risk-neutral':'風險中性',riskneutral:'風險中性','risk-free':'無風險的',
+    'zero-coupon':'零息的','non-dividend-paying':'不派息的','dividend-paying':'派息的',
+    'coupon-bearing':'附息的','mortgage-backed':'以按揭貸款作抵押的',
+    'per annum':'每年；按年計',annum:'年',expiration:'到期；屆滿',
+    'expiration date':'到期日','strike price':'行使價','exercise price':'行使價',
+    'european option':'歐式期權，只可在到期日行使','american option':'美式期權，可在到期日或之前行使',
+    european:'歐式的；歐洲的',american:'美式的；美國的',bermudan:'百慕達式的',
+    'monte carlo':'蒙地卡羅模擬法','brownian motion':'布朗運動',
+    'wiener process':'維納過程','mean reversion':'均值回歸',
+    binomial:'二項式的',trinomial:'三項式的',stochastic:'隨機的',numeraire:'計價基準資產',
+    martingale:'鞅（隨機過程）',gaussian:'高斯的；正態的',copula:'聯結函數',
+    covariance:'協方差',reversion:'回歸',riskless:'無風險的',correlation:'相關性',
+    'path-dependent':'路徑依賴的','delta-neutral':'Delta 中性','real-world':'現實世界的',
+    'one-factor':'單因子的','cheapest-to-deliver':'交割成本最低的',
+    'basis point':'基點','basis-point':'基點的',lookback:'回望式的',
+    'value at risk':'風險價值','expected shortfall':'預期尾部損失',
+    'volatility smile':'波幅微笑','credit default swap':'信貸違約掉期',
+    'interest rate swap':'利率掉期','initial margin':'初始保證金','variation margin':'變動保證金',
+    'margin call':'追加保證金通知',repo:'回購協議',securitization:'證券化',
+    collateralized:'有抵押的',mezzanine:'夾層的',subprime:'次級的',
+    semiannual:'每半年一次的',semiannually:'每半年一次',instantaneous:'瞬時的',
+    libor:'倫敦銀行同業拆息',ois:'隔夜指數掉期',cva:'信貸估值調整',dva:'債務估值調整',
+    ccp:'中央交易對手',cds:'信貸違約掉期',cdo:'債務抵押證券',mbs:'按揭抵押證券',
+    abs:'資產抵押證券',fra:'遠期利率協議',var:'風險價值（VaR）',
+    garch:'廣義自迴歸條件異方差模型',ewma:'指數加權移動平均',
+    eurodollar:'歐洲美元',cme:'芝加哥商品交易所',cboe:'芝加哥期權交易所',
+    january:'一月',february:'二月',march:'三月',april:'四月',june:'六月',
+    july:'七月',august:'八月',september:'九月',october:'十月',november:'十一月',december:'十二月'
+  };
+  function hullMeaning(word,saved){
+    const full=lpwFull(word);
+    // Earlier cards sometimes saved the generic lexicon entry, e.g. "future" for futures.
+    if(saved&&saved!==full?.zh)return saved;
+    for(const form of lpwForms(word)){
+      if(Object.hasOwn(financeTerms,form))return financeTerms[form];
+    }
+    return lpwLookup(word)?.zh||saved||full?.zh||'';
+  }
+  function hullChinese(){return S.set.hullChinese!==false}
+
+
   function tap(el){
     const raw=el.textContent.replace(/’/g,"'"),k=favKey(raw),f=S.fav[k];
     const known=lpwLookup(raw),full=lpwFull(raw),en=f?.en||(k==='i'?'I':k);
@@ -44,7 +105,11 @@ const COMPANION=(()=>{
     const context=lpwSentence(line,Number(el.dataset.pos),raw.length);
     const ex=/[a-z]\s+[a-z]/i.test(context)?context:'';
     LPW.rect=el.getBoundingClientRect();
-    lpwShow({en,w:raw,zh:f?.zh||full?.zh||known?.zh||'',ipa:f?.ipa||full?.ipa||ipaOf(en),src:viewArg,ex,ph:lpwPhrase(line,+el.dataset.pos)});
+    const finance=isBookView();
+    const zh=finance?hullMeaning(raw,f?.zh):f?.zh||full?.zh||known?.zh||'';
+    const ph=lpwPhrase(line,+el.dataset.pos,finance?financeTerms:null);
+    const ipa=finance&&k==='managers'?'ˈmænɪdʒəz':f?.ipa||ipaOf(en)||full?.ipa;
+    lpwShow({en,w:raw,zh,ipa,src:viewArg,ex,ph});
     TTS.speak(raw,{quiet:true});
   }
   function sync(){
@@ -190,6 +255,8 @@ const COMPANION=(()=>{
   function bookSettings(){
     return '<h2 class="sec-h">Reading settings</h2><div class="hs-prefs"><b>Text size</b><div class="seg">'+
       ['small','medium','large'].map(k=>'<button data-act="hs-size" data-size="'+k+'" aria-pressed="'+(STUDY.size()===k)+'">'+k[0].toUpperCase()+k.slice(1)+'</button>').join('')+
+      '</div><b>Chinese definitions on tap</b><div class="seg">'+
+      [true,false].map(on=>'<button data-act="xr-chinese" data-on="'+on+'" aria-pressed="'+(hullChinese()===on)+'">'+(on?'On':'Off')+'</button>').join('')+
       '</div><p class="small muted">Tap a word to listen or save it. Use the speaker to hear a paragraph.</p>'+
       '<button class="btn pri" data-act="sheet-close">Done</button></div>';
   }
@@ -198,7 +265,9 @@ const COMPANION=(()=>{
     if(kind==='img')return '<button class="xr-crop" data-act="xr-original" data-block="'+i+'" aria-label="View original page"><canvas></canvas></button>';
     if(kind==='h'&&p<829)return '<h2 class="hs-section">'+words(text)+'</h2>';
     const cls=kind==='b'?'hs-bullet':kind==='q'?'xr-task':'hs-prose';
-    const body=kind==='b'?text.replace(/^•\s*/,''):text;
+    // Restore the compound split at a PDF line break.
+    const paragraph=text.replace(/over-thecounter/gi,'over-the-counter').replace(/tranasaction/g,'transaction');
+    const body=kind==='b'?paragraph.replace(/^•\s*/,''):paragraph;
     return '<p class="'+cls+'"><span>'+words(body)+'</span> '+sayBtn(body)+'</p>';
   }
   function bookPage(p){
@@ -401,6 +470,9 @@ const COMPANION=(()=>{
         break;
       }
       case 'xr-settings':openSheet(bookSettings);break;
+      case 'xr-chinese':
+        S.set.hullChinese=el.dataset.on==='true';
+        save();refreshSheet();break;
       case 'xr-original':case 'xr-text':{
         original=a==='xr-original'||$('xr-viewer').hidden;
         forceText=!original;
@@ -422,5 +494,5 @@ const COMPANION=(()=>{
     if(e.target.id==='xr-answer'){e.preventDefault();submit(e.target.querySelector('input').value.trim())}
     if(e.target.id==='xr-page'){e.preventDefault();location.hash=href(pagePath(isBookView(),Number(e.target.querySelector('input').value)))}
   });
-  return {matches,viewPage,action,mount,origin,sync,grade,shelf,studyCard,getReading};
+  return {matches,viewPage,action,mount,origin,sync,grade,shelf,studyCard,getReading,hullChinese,hullMeaning};
 })();
