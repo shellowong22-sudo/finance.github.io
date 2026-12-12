@@ -147,34 +147,108 @@ const COMPANION=(()=>{
         (sub.length?'<details><summary>Sections · '+sub.length+'</summary>'+sub.map(([t,p])=>link(hull+'-'+p,t+' · '+p,'xr-index-link')).join('')+'</details>':'')+
         (exercise?link(hull+'-'+exercise[1],'Practice questions','xr-practice'):'')+'</div>';
     });
-    const p=savedPos(hull,882),start=groups().find(g=>g.title.startsWith('Chapter 1.')).p;
+    const p=openBook();
     return crumb([['Finance in English','lib-book'],['Derivatives']])+
       '<section class="card xr-intro"><div class="hs-kicker">JOHN C. HULL　/　11th edition</div><h1>Options, Futures, and Other Derivatives</h1><p>37 chapters · 882 PDF pages</p><div class="btns">'+
-      link(hull+'-'+(p===1?start:p),p===1?'Start Chapter 1':'Resume · p. '+p,'btn pri')+link(hull+'-1','Cover')+download(true)+'<button class="btn" data-act="hs-review">Review saved words</button></div></section>'+
+      link(hull+'-'+p,S.papers[hull]?'Resume · p. '+p:'Start Chapter 1','btn pri')+link(hull+'-1','Cover')+download(true)+'<button class="btn" data-act="hs-review">Review saved words</button></div></section>'+
       '<input class="xr-search" id="xr-search" placeholder="Search the textbook…" aria-label="Search the textbook" type="search" maxlength="90"><div id="xr-results"></div>'+
       '<div class="card xr-rows">'+chapters+'</div><details class="card"><summary>Front matter, glossary and indexes</summary>'+other+'</details>';
   }
   function pagePath(en,p){return (en?hull+'-':wb+'-p')+p}
-  function paper(en,p){
-    const max=en?882:227;
-    if(!p||p>max)return en?hullHome():dashboard();
-    const part=en?groups().filter(g=>g.p<=p).pop():null;
-    const title=en?part.title:'練習冊原頁',src=en?hull:wb;
-    if(S.papers?.[src]!==p){S.papers[src]=p;save()}
-    const prev=p===1?'':link(pagePath(en,p-1),'‹','btn');
-    const next=p===max?'':link(pagePath(en,p+1),'›','btn');
-    const start=en?'Contents':'練習冊',label=en?'PDF page':'原頁頁碼';
-    const nav='<div class="xr-paper-nav">'+link(src,start,'xr-return')+prev+
-      '<form id="xr-page"><input type="number" inputmode="numeric" aria-label="'+label+'" value="'+p+'" min="1" max="'+max+'" required> / '+max+'<button aria-label="'+(en?'Go to page':'跳頁')+'">↵</button></form>'+next+'</div>';
-    const chapter=!en&&book.findIndex(b=>b.items.some(q=>q.p===p||q.ap===p));
-    return '<section class="xr-paper">'+nav+'<h1>'+esc(title)+'</h1>'+
-      '<div class="xr-tools"><button class="btn" data-act="xr-zoom">'+(en?'Zoom':'放大')+'</button>'+
-      (en?'<button class="btn" data-act="xr-text">Reading text</button>':chapter>=0?link(path(chapter+1,first(chapter+1,book[chapter])),'線上作答'):'')+
-      download(en)+'</div><p class="small muted">'+(en?'Tap a word to listen or save. Page numbers follow the PDF.':'點英文單詞可朗讀或收藏。')+'</p>'+
-      '<div id="xr-viewer" data-page="'+p+'" data-lang="'+(en?'en':'zh')+'"></div>'+
-      (en?'<article hidden id="xr-prose" class="card"></article>'+
-      '<details class="card xr-draft"><summary>Practice &amp; notes · p. '+p+'</summary><p class="small muted">Work through the questions or record your calculations. Drafts are saved automatically.</p><textarea id="xr-notes" aria-label="Page notes" maxlength="3000" rows="6">'+esc(S.note['hull-'+p]||'')+'</textarea></details>':'')+
-      '<div class="xr-foot">'+prev+link(src,start)+next+'</div></section>';
+  const textbook='Options, Futures, and Other Derivatives';
+  const pageCount=882;
+  const currentPage=()=>savedPos(hull,pageCount);
+  const openBook=()=>S.papers[hull]?currentPage():25;
+  const bookLink=p=>href(pagePath(true,p));
+  function shelf(){
+    const p=openBook();
+    return '<a class="card hs-entry xr-shelf" lang="en" href="'+bookLink(p)+'">'+
+      '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h18v25H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm-3 22a3 3 0 0 1 3-3h18M10 3v19m3-6 4-5 3 2 3-5"/></svg>'+
+      '<span><b>'+textbook+'</b><small>John C. Hull · 11th edition · 882 pages · '+(S.papers[hull]?'Resume p. '+p:'Start reading')+'</small></span><strong>›</strong></a>';
+  }
+  function studyCard(){
+    return '<section class="card hs-book xr-study" lang="en"><a class="hs-cover" href="'+bookLink(openBook())+'"><span>04</span><div><h2>'+textbook+'</h2><small>John C. Hull · 882 pages · '+(S.papers[hull]?'Resume p. '+currentPage():'Start reading')+'</small></div><b>›</b></a>'+
+      '<a class="hs-index" href="'+href(hull)+'"><b>Contents &amp; search</b><small>37 chapters</small></a></section>';
+  }
+  let layout, layoutTask, original=false,forceText=false;
+  function loadLayout(){
+    if(!layoutTask)layoutTask=json('hull-reader').then(pages=>layout=pages).catch(err=>{layoutTask=null;throw err});
+    return layoutTask;
+  }
+  function bookTools(p,scan){
+    const arrow=(step,name,icon)=>p+step<1||p+step>pageCount?'<span></span>':
+      '<a href="'+bookLink(p+step)+'" aria-label="'+name+'">'+STUDY.icon(icon)+'</a>';
+    const mode=scan?'Reading text':'Original page';
+    return '<nav class="hs-tools xr-toolbar" aria-label="Reading tools"><a href="#lib" aria-label="Library">'+STUDY.icon('back')+'<span>Library</span></a>'+
+      '<a href="'+href(hull)+'" aria-label="Contents">'+STUDY.icon('list')+'<span>Contents</span></a>'+
+      '<div class="hs-pick">'+arrow(-1,'Previous page','prev')+
+      '<form id="xr-page"><input aria-label="PDF page" type="number" inputmode="numeric" min="1" max="'+pageCount+'" value="'+p+'" required> / '+pageCount+'<button aria-label="Go to page">↵</button></form>'+
+      arrow(1,'Next page','next')+'</div>'+
+      '<button data-act="xr-text" title="'+mode+'" aria-label="'+mode+'">'+STUDY.icon(scan?'text':'scan')+'<span>'+mode+'</span></button>'+
+      '<button class="hs-aa" data-act="xr-settings" aria-label="Reading settings">Aa</button></nav>';
+  }
+  function bookSettings(){
+    return '<h2 class="sec-h">Reading settings</h2><div class="hs-prefs"><b>Text size</b><div class="seg">'+
+      ['small','medium','large'].map(k=>'<button data-act="hs-size" data-size="'+k+'" aria-pressed="'+(STUDY.size()===k)+'">'+k[0].toUpperCase()+k.slice(1)+'</button>').join('')+
+      '</div><p class="small muted">Tap a word to listen or save it. Use the speaker to hear a paragraph.</p>'+
+      '<button class="btn pri" data-act="sheet-close">Done</button></div>';
+  }
+  function readerBlock(block,i,p){
+    const [kind,text]=block;
+    if(kind==='img')return '<button class="xr-crop" data-act="xr-original" data-block="'+i+'" aria-label="View original page"><canvas></canvas></button>';
+    if(kind==='h'&&p<829)return '<h2 class="hs-section">'+words(text)+'</h2>';
+    const cls=kind==='b'?'hs-bullet':kind==='q'?'xr-task':'hs-prose';
+    const body=kind==='b'?text.replace(/^•\s*/,''):text;
+    return '<p class="'+cls+'"><span>'+words(body)+'</span> '+sayBtn(body)+'</p>';
+  }
+  function bookPage(p){
+    if(p<1||p>pageCount)return hullHome();
+    const part=groups().filter(g=>g.p<=p).pop();
+    const chapter=part.title.match(/^Chapter (\d+)\.\s*(.*)$/);
+    const title=chapter?chapter[2]:part.title;
+    if(S.papers[hull]!==p){S.papers[hull]=p;save()}
+    const blocks=layout?.[p-1];
+    const fixed=blocks?.[0]?.[0]==='original';
+    const scan=original||(fixed&&!forceText);
+    const pager=(step,label)=>p+step<1||p+step>pageCount?'<span></span>':link(pagePath(true,p+step),label);
+    return bookTools(p,scan)+'<section class="card hs-reader xr-book" lang="en">'+
+      '<header class="hs-heading"><div class="hs-kicker">Hull · '+(chapter?'Chapter '+chapter[1]+' · ':'')+'PDF '+p+' / '+pageCount+'</div>'+
+      '<h1>'+words(title)+'</h1></header>'+
+      (scan?'<div class="xr-tools"><button class="btn" data-act="xr-zoom">Zoom</button></div>':'')+
+      '<article id="xr-prose" class="hs-text" data-size="'+STUDY.size()+'"'+(scan?' hidden':'')+'>'+
+      (!blocks?'<p role="status">Opening textbook…</p>':scan?'':fixed?'<p>'+words(blocks[0][1]||'This page is blank.')+'</p>':blocks.map((b,i)=>readerBlock(b,i,p)).join(''))+'</article>'+
+      '<div id="xr-viewer" data-page="'+p+'" data-lang="en"'+(scan?'':' hidden')+'></div>'+
+      '<div class="xr-foot">'+pager(-1,'Previous')+link(hull,'Contents')+pager(1,'Next')+'</div></section>'+
+      '<details class="card xr-draft"><summary>Practice &amp; notes · p. '+p+'</summary><textarea id="xr-notes" aria-label="Page notes" placeholder="Notes are saved automatically" maxlength="3000" rows="6">'+esc(S.note['hull-'+p]||'')+'</textarea></details>'+
+      '<div class="hs-end"><div class="hs-actions"><button class="btn pri" data-act="hs-review">Flashcards · '+STUDY.due().length+' due</button><button class="btn" data-act="hs-fav">Saved words</button></div>'+download(true)+'</div>';
+  }
+  function drawClips(canvas,viewport,p){
+    const scale=viewport.scale;
+    document.querySelectorAll('.xr-crop').forEach(button=>{
+      const [,x,y,right,bottom]=layout[p-1][+button.dataset.block];
+      const crop=button.querySelector('canvas');
+      crop.width=Math.round((right-x)*scale);
+      crop.height=Math.round((bottom-y)*scale);
+      button.style.maxWidth=(right-x)*1.7+'px';
+      crop.getContext('2d').drawImage(canvas,-Math.round(x*scale),-Math.round(y*scale));
+    });
+  }
+
+
+  function workbookPage(p){
+    if(!p||p>227)return dashboard();
+    if(S.papers[wb]!==p){S.papers[wb]=p;save()}
+    const prev=p===1?'':link(pagePath(false,p-1),'‹');
+    const next=p===227?'':link(pagePath(false,p+1),'›');
+    const nav='<div class="xr-paper-nav">'+link(wb,'練習冊','xr-return')+prev+
+      '<form id="xr-page"><input type="number" inputmode="numeric" aria-label="原頁頁碼" value="'+p+'" min="1" max="227" required> / 227<button aria-label="跳頁">↵</button></form>'+next+'</div>';
+    const chapter=book.findIndex(b=>b.items.some(q=>q.p===p||q.ap===p));
+    return '<section class="xr-paper">'+nav+'<h1>練習冊原頁</h1>'+
+      '<div class="xr-tools"><button class="btn" data-act="xr-zoom">放大</button>'+
+      (chapter>=0?link(path(chapter+1,first(chapter+1,book[chapter])),'線上作答'):'')+
+      download(false)+'</div><p class="small muted">點英文單詞可朗讀或收藏。</p>'+
+      '<div id="xr-viewer" data-page="'+p+'" data-lang="zh"></div>'+
+      '<div class="xr-foot">'+prev+link(wb,'練習冊')+next+'</div></section>';
   }
   function viewPage(s){
     if(session?.id!==s)session=null;
@@ -184,8 +258,8 @@ const COMPANION=(()=>{
     }
     if(s===wb)return dashboard();
     if(s===hull)return hullHome();
-    if(s.startsWith(hull+'-'))return paper(true,+s.split('-')[2]);
-    if(s.startsWith(wb+'-p'))return paper(false,+s.slice(10));
+    if(s.startsWith(hull+'-'))return bookPage(+s.split('-')[2]);
+    if(s.startsWith(wb+'-p'))return workbookPage(+s.slice(10));
     return question(...s.split('-').slice(1).map(Number));
   }
   let engine,documentTask,opened,observer;
@@ -210,8 +284,18 @@ const COMPANION=(()=>{
     observer?.disconnect();
     const root=$('xr-viewer');
     zoom=1;
-    if(!root)return;
+    if(!root){original=false;forceText=false;return}
     const en=root.dataset.lang==='en',p=+root.dataset.page;
+    if(en&&!layout&&!original){
+      try{
+        await loadLayout();
+        if(root.isConnected){render();UIM.restoreScroll()}
+      }catch{
+        if(root.isConnected)$('xr-prose').innerHTML='<button class="btn" data-act="xr-reload">Retry loading text</button> <button class="btn" data-act="xr-original">Open original</button>';
+      }
+      return;
+    }
+    if(root.hidden&&!document.querySelector('.xr-crop'))return;
     root.innerHTML='<p role="status">'+(en?'Opening PDF…':'正在載入原頁…')+'</p>';
     try{
       const doc=await pdfDocument(en);
@@ -222,6 +306,12 @@ const COMPANION=(()=>{
       canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
       await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
       if(!root.isConnected)return;
+      if(root.hidden){
+        drawClips(canvas,viewport,p);
+        root.dataset.ready='1';
+        page.cleanup();
+        return;
+      }
       const layer=document.createElement('div'),frame=document.createElement('div');
       layer.className='xr-layer';frame.className='xr-frame';
       layer.style.setProperty('--scale-factor','2.5');
@@ -259,11 +349,15 @@ const COMPANION=(()=>{
     }catch(e){
       if(!root.isConnected)return;
       console.warn('PDF render failed',e);documentTask=null;
+      if(root.hidden){
+        document.querySelectorAll('.xr-crop').forEach(el=>{el.textContent='Retry loading original';el.dataset.act='xr-reload'});
+        return;
+      }
       root.innerHTML='<p role="alert">'+(en?'Could not load this page. Try again or open the original PDF.':'未能載入，請重試或查看原 PDF。')+'</p><button data-act="xr-reload" class="btn">↻</button>';
     }
   }
   async function getReading(){
-    if(!reading)reading=await json('hull-text');
+    if(!reading)reading=json('hull-text').catch(err=>{reading=null;throw err});
     return reading;
   }
   async function search(el){
@@ -281,22 +375,10 @@ const COMPANION=(()=>{
       out.innerHTML='<p>'+found.length+' matching pages</p>'+found.join('');
     }catch{out.textContent='Search needs a connection on first use.'}
   }
-  async function toggleText(button){
-    const paper=$('xr-viewer'),el=$('xr-prose');
-    if(!el.hidden){paper.hidden=false;el.hidden=true;button.textContent='Reading text';return}
-    try{
-      const lines=(await getReading())[+paper.dataset.page-1];
-      if(!el.isConnected)return;
-      el.innerHTML='<p class="small muted">Extracted text for vocabulary practice. Use the PDF for equations, tables and figures.</p>'+
-        lines.map(s=>'<p>'+words(s)+'</p>').join('');
-      if(!lines.length){toast('No text on this page.');return}
-      paper.hidden=true;el.hidden=false;button.textContent='Original page';
-    }catch{toast('Connect to load reading text.')}
-  }
   function action(a,el){
     switch(a){
       case 'xr-load':failed=false;render();break;
-      case 'xr-reload':mount();break;
+      case 'xr-reload':renderKeep();break;
       case 'xr-word':tap(el);break;
       case 'xr-choose':case 'xr-rate':submit(el.dataset.value);break;
       case 'xr-retry':session={id:viewArg,retry:true};renderKeep();break;
@@ -307,7 +389,6 @@ const COMPANION=(()=>{
       }
       case 'xr-zoom':{
         const root=$('xr-viewer');
-        if(root.hidden){$('xr-prose').hidden=true;root.hidden=false;document.querySelector('[data-act=xr-text]').textContent='Reading text'}
         zoom=zoom===1?1.65:zoom<2?2.4:1;
         el.textContent=(isBookView()?'Zoom ':'縮放 ')+Math.round(100*zoom)+'%';
         const frame=root.firstElementChild;
@@ -319,7 +400,14 @@ const COMPANION=(()=>{
         }
         break;
       }
-      case 'xr-text':toggleText(el);break;
+      case 'xr-settings':openSheet(bookSettings);break;
+      case 'xr-original':case 'xr-text':{
+        original=a==='xr-original'||$('xr-viewer').hidden;
+        forceText=!original;
+        renderKeep();
+        document.querySelector('.xr-toolbar')?.scrollIntoView({block:'start'});
+        break;
+      }
     }
   }
   let timer;
@@ -334,5 +422,5 @@ const COMPANION=(()=>{
     if(e.target.id==='xr-answer'){e.preventDefault();submit(e.target.querySelector('input').value.trim())}
     if(e.target.id==='xr-page'){e.preventDefault();location.hash=href(pagePath(isBookView(),Number(e.target.querySelector('input').value)))}
   });
-  return {matches,viewPage,action,mount,origin,sync,grade};
+  return {matches,viewPage,action,mount,origin,sync,grade,shelf,studyCard,getReading};
 })();

@@ -59,17 +59,17 @@ const STUDY = (() => {
       [['原書目錄',1],...b.toc].map(([t,p])=>'<a href="'+jump(id,p)+'"><span>'+esc(t)+'</span><small>'+p+'</small></a>').join('')+'</details>';
   }
   function home(){
-    return crumb([['英語講義']])+pageHero('張俊傑英語講義','Study library · 3 books · 227 pages')+
-      '<div class="hs-find"><input id="hs-search" aria-label="搜尋三份講義" type="search" placeholder="搜尋三份講義中的單詞、音標或中文…" maxlength="100"><div id="hs-results" aria-live="polite"></div></div>'+
+    return crumb([['英語講義']])+pageHero('英語講義','Study library · 4 books · 1,109 pages')+
+      '<div class="hs-find"><input id="hs-search" aria-label="搜尋四本講義" type="search" placeholder="搜尋四本講義中的單詞、音標或中文…" maxlength="100"><div id="hs-results" aria-live="polite"></div></div>'+
       '<a class="card xr-entry" href="#lib-workbook"><span><b>英語全語法練習冊</b><small>47 章 · 線上答題、查看解析與重練錯題</small></span><span aria-hidden="true">›</span></a>'+
       '<div class="hs-books">'+Object.entries(data.books).map(([id,b],i)=>{
         const p=Math.min(b.pages.length,Math.max(1,Number(read(progressPrefix+id))||1));
         return '<section class="card hs-book"><a class="hs-cover" href="'+jump(id,p)+'"><span>0'+(i+1)+'</span><div><h2>'+b.title+'</h2><small>'+b.pages.length+' 頁 · '+(p>1?'繼續第 '+p+' 頁':'開始閱讀')+'</small></div><b>›</b></a>'+contents(id,b)+'</section>';
-      }).join('')+'</div><section class="card"><h2 class="sec-h">講義生詞</h2><p>點英文單詞聽發音、查詞義，按「☆ 收藏」加入複習。收藏後可從詞卡回到原頁。</p>'+review()+'</section>'+
+      }).join('')+COMPANION.studyCard()+'</div><section class="card"><h2 class="sec-h">講義生詞</h2><p>點英文單詞聽發音、查詞義，按「☆ 收藏」加入複習。收藏後可從詞卡回到原頁。</p>'+review()+'</section>'+
       '<div class="hs-actions"><button class="btn" data-act="hs-offline">離線保存全部原頁及 PDF</button></div>'+
-      '<p class="small muted" id="hs-status" role="status">共約 24 MB，可在此瀏覽器離線閱讀。</p>';
+      '<p class="small muted" id="hs-status" role="status">共約 39 MB，可在此瀏覽器離線閱讀。</p>';
   }
-  function search(value){
+  async function search(value){
     const q=value.trim().toLowerCase(),el=$('hs-results');
     if(!q){el.innerHTML='';return}
     let found=[];
@@ -81,6 +81,18 @@ const STUDY = (() => {
           esc(s.slice(Math.max(0,at-18),at))+'<mark>'+esc(s.slice(at,at+q.length))+'</mark>'+esc(s.slice(at+q.length,at+q.length+28))+'</span></a>');
       });
     }
+    el.innerHTML=found.join('');
+    try{
+      const pages=await COMPANION.getReading();
+      if(!el.isConnected||$('hs-search').value.trim().toLowerCase()!==q)return;
+      pages.forEach((blocks,i)=>{
+        const line=blocks.find(t=>t.toLowerCase().includes(q));
+        if(!line)return;
+        const at=line.toLowerCase().indexOf(q);
+        found.push('<a href="#lib-book-hull-'+(i+1)+'"><b>Hull · p. '+(i+1)+'</b><span>'+
+          esc(line.slice(Math.max(0,at-18),at))+'<mark>'+esc(line.slice(at,at+q.length))+'</mark>'+esc(line.slice(at+q.length,at+q.length+28))+'</span></a>');
+      });
+    }catch{ /* The three local handouts remain searchable offline. */ }
     el.innerHTML='<div class="small muted">找到 '+found.length+' 頁</div>'+found.join('');
   }
   function pager(id,b,p){
@@ -199,7 +211,7 @@ const STUDY = (() => {
     const status=$('hs-status');
     el.disabled=true;
     try{
-      const names=['catalog.json'];
+      const names=['catalog.json','hull-index.json','hull-text.json','hull-reader.json','derivatives.pdf'];
       for(const [id,b] of Object.entries(data.books)){
         names.push(id+'.pdf');
         for(let i=0;i<b.pages.length;i+=12)names.push(id+'-'+Math.floor(i/12)+'.bin');
@@ -215,7 +227,7 @@ const STUDY = (() => {
         }
       }
       if(!navigator.serviceWorker?.controller)throw Error('offline worker');
-      status.textContent='已保存 227 頁及 3 份 PDF，可在此瀏覽器離線使用。';
+      status.textContent='已保存 1,109 頁及 4 份 PDF，可在此瀏覽器離線使用。';
     }catch{status.textContent='未能全部保存，請檢查網絡或儲存空間後重試。'}
     finally{el.disabled=false}
   }
@@ -256,5 +268,5 @@ const STUDY = (() => {
   }
   document.addEventListener('input',e=>{if(e.target.id==='hs-search')search(e.target.value)});
   document.addEventListener('change',e=>{if(e.target.matches('select[data-study]'))location.hash=jump(e.target.dataset.study,e.target.value)});
-  return {render:renderStudy,mount,act,source,saved,due,sync};
+  return {icon,size,render:renderStudy,mount,act,source,saved,due,sync};
 })();

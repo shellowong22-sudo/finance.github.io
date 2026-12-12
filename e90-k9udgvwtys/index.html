@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c902812612">
+<meta name="app-ver" content="c902912612">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
-<link rel="stylesheet" href="course/companion.css?v=c902812612">
-<script src="course/companion.js?v=c902812612"></script>
-<script src="course/study.js?v=c902812612"></script>
+<link rel="stylesheet" href="course/companion.css?v=c902912612">
+<script src="course/companion.js?v=c902912612"></script>
+<script src="course/study.js?v=c902912612"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -8195,6 +8195,7 @@ function libHome(){
   const doneP=Object.keys(S.pr||{}).filter(function(k){return S.pr[k]}).length,totalP=HKERR.length+RHYTHM.length;
   let h=pageHero('資料庫','Library · Reference · Methods');
   h+='<a class="card hs-entry" href="#lib-study"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6q7-3 13 1 6-4 13-1v20q-7-3-13 1-6-4-13-1zM16 7v20M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1"/></svg><span><b>英語講義</b><small>英語全語法 · 國際音標 · 口語語音</small></span><strong>›</strong></a>';
+  if(typeof COMPANION!=='undefined')h+=COMPANION.shelf();
   h+=cardLexicon(libraryLexDay);
   h+='<div class="srch" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="srchGo" placeholder="搜尋單詞、句子、語法…" aria-label="搜尋" data-act="go-search" readonly></div>';
   h+='<div class="tiles">'+
