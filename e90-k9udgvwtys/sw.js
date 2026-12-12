@@ -1,10 +1,17 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-study-reading-20261211';
+const CACHE = 'hkfe90-workbook-20261212';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
   './course/study-layout.js?v=c902712611',
-  './course/study.js?v=c902712611',
+  './course/study.js?v=c902812612',
+  './course/companion.js?v=c902812612',
+  './course/companion.css?v=c902812612',
+  './course/handouts/exercises.json',
+  './course/handouts/hull-index.json',
+  './course/handouts/hull-text.json',
+  './course/pdfjs/pdf.js',
+  './course/pdfjs/pdf.worker.js',
   './course/handouts/catalog.json',
   './course/study.css?v=c902712611',
   './course/feedback.js',
@@ -71,7 +78,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  const isPage = (req.mode === 'navigate' && !url.pathname.endsWith('.pdf')) || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isPage) {
     e.respondWith(
       fromNetwork(req, 4000)

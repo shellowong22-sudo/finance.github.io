@@ -32,10 +32,11 @@ const STUDY = (() => {
     }
   }
   function source(src){
+    if(typeof COMPANION!=='undefined'&&COMPANION.matches(src))return COMPANION.origin(src);
     const m=route.exec(src);
     return m?'<a href="#lib-'+m[0]+'">'+titles[m[1]]+' · 第 '+Number(m[2])+' 頁</a>':'';
   }
-  const saved=()=>favKeys().filter(k=>route.test(S.fav[k]?.src));
+  const saved=()=>favKeys().filter(k=>route.test(S.fav[k]?.src)||(typeof COMPANION!=='undefined'&&COMPANION.matches(S.fav[k]?.src)));
   const due=(today=dnum())=>saved().filter(k=>wordReady(k,today));
   function review(){
     const n=due().length;
@@ -60,6 +61,7 @@ const STUDY = (() => {
   function home(){
     return crumb([['英語講義']])+pageHero('張俊傑英語講義','Study library · 3 books · 227 pages')+
       '<div class="hs-find"><input id="hs-search" aria-label="搜尋三份講義" type="search" placeholder="搜尋三份講義中的單詞、音標或中文…" maxlength="100"><div id="hs-results" aria-live="polite"></div></div>'+
+      '<a class="card xr-entry" href="#lib-workbook"><span><b>英語全語法練習冊</b><small>47 章 · 線上答題、查看解析與重練錯題</small></span><span aria-hidden="true">›</span></a>'+
       '<div class="hs-books">'+Object.entries(data.books).map(([id,b],i)=>{
         const p=Math.min(b.pages.length,Math.max(1,Number(read(progressPrefix+id))||1));
         return '<section class="card hs-book"><a class="hs-cover" href="'+jump(id,p)+'"><span>0'+(i+1)+'</span><div><h2>'+b.title+'</h2><small>'+b.pages.length+' 頁 · '+(p>1?'繼續第 '+p+' 頁':'開始閱讀')+'</small></div><b>›</b></a>'+contents(id,b)+'</section>';
@@ -140,6 +142,7 @@ const STUDY = (() => {
       '<path d="M13 26h79v27l-41 4-38-4z" fill="var(--hs-color)"/><path fill="var(--surface)" d="M51 56Q35 47 17 50V19Q34 16 51 26Q70 15 87 19v31Q70 47 51 56Z"/>'+
       '<path d="M51 26v29M24 27q10-1 20 4m-20 3q10-1 20 4m-20 3q8-1 15 2m19-12 12-4m-12 11 8-3" opacity=".62"/>'+
       '<path d="M68 42 91 8q2-3 5-1l3 2q2 2 0 5L77 47 66 53Z" fill="#ebc474"/><path d="m69 42 8 5M88 13l8 6M66 53l4-3"/><path d="M27 3v10m-5-5h10m65 29v6m-3-3h6" stroke="#c99940"/></svg></header>'+
+      (id==='grammar'?'<div class="xr-inline"><a href="#lib-workbook">練習冊目錄</a>'+(section?'<a href="#lib-workbook-'+parseInt(section[1],10)+'-1">第 '+parseInt(section[1],10)+' 章練習 ›</a>':'')+'</div>':'')+
       body+pager(id,b,p)+'</section><div class="hs-end">'+review()+'<button class="btn ghost" data-act="hs-pdf">下載原 PDF</button></div>';
   }
   function renderStudy(arg){
