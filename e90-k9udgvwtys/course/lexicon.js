@@ -3,7 +3,7 @@ const COURSE_LEXICON = (() => {
   const examples = typeof COURSE_LEXICON_EXAMPLES === 'undefined' ? {} : COURSE_LEXICON_EXAMPLES;
   const chars = typeof COURSE_LEXICON_SEARCH_CHARS === 'undefined' ? {} : COURSE_LEXICON_SEARCH_CHARS;
   const total = data.length;
-  const days = 90;
+  const days = 180;
   const pageSize = 20;
   const keys = new Map();
   const entries = data.map(([en, zh, ipa, alias], i) => {
@@ -55,7 +55,7 @@ const COURSE_LEXICON = (() => {
       if (!review) fresh.push(word.k);
       else if (review.d <= today) due.push(word.k);
     }
-    return due.concat(fresh).slice(0, 15);
+    return fresh.concat(due).slice(0, 15);
   }
 
   function mastered(reviews) {

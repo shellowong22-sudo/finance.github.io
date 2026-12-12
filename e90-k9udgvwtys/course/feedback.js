@@ -18,7 +18,7 @@ const COURSE_FEEDBACK = (() => {
     15:'is preparing 是正在做的事；report 是準備的東西。|on the phone with a client 說明通話對象。|In the meeting room 是銷售部同事所在位置。|looking for 的受詞是 the stapler。|Shello 代接與 Kelly 正忙有關。|文中以同一時間列出多人正在做的工作。|文中 Kelly 不在座位上，與 sitting at her desk 相反。',
     16:'early client call 是提前工作原因；十點的事件是之後才發生。|at ten 後的討論主題是 new savings product。|幫她做圖表的動作與 Kelly 連在一起。|完成工作的鐘點為 eight，先後關係不同於早開始。|after work 後提到學英文一小時。|從提早上班到晚下班的歷程顯示工作日又長又忙。|有來電時間，沒有提供客戶是否生氣的訊息。',
     17:'in the east 交代方向，by the sea 補出地理特徵。|先乘 MTR，再轉小巴，兩段缺一不可。|午餐內容是 fresh seafood。|got home 的時間為 seven。|on Sunday afternoon 對應學英文。|活動的正面描寫支持她玩得愉快，臨時細節不等於不滿意。|她與兩位朋友同行，文本交代了同行者。',
-    18:'first 引出當務之急：完成 90 天課程。|考牌與想成為 investment adviser 的目標連在一起。|probably 表暫定，next spring 是時間。|save money 的目的由 to move 引出，重點是搬去更大的單位。|長期職位目標是 senior relationship manager。|短期、中期和長期的打算都屬未來規劃。|文章是 bigger flat；smaller 把比較方向倒轉。',
+    18:'first 引出當務之急：完成 180 天課程。|考牌與想成為 investment adviser 的目標連在一起。|probably 表暫定，next spring 是時間。|save money 的目的由 to move 引出，重點是搬去更大的單位。|長期職位目標是 senior relationship manager。|短期、中期和長期的打算都屬未來規劃。|文章是 bigger flat；smaller 把比較方向倒轉。',
     19:'害怕提問的原因是擔心別人評價自己的英文。|what does that mean 用來問詞義。|I went to Japan 已交代國家，Where did you go? 要求下一層具體地點。|主管用 There are no stupid questions 鼓勵提問。|at least five 表最少五個。|示範句和工作習慣都支持主動提問可以學習和交流。|文末把好的提問與專業表現連起來。',
     20:'依文章對照，深圳在規模上較大。|段落將較低生活成本歸到深圳。|英文使用和國際銀行兩個線索支持 more international。|香港在文中比較的金融工資通常較高，usually 保留例外。|想與 international clients 工作是 Shello 的選擇理由。|on the other hand 把深圳的描述轉到香港的另一面。|選擇在哪裏工作並未透露過往是否曾在深圳居住。',
     21:'上山所用交通工具是 cable car；往返其他地點的方式另計。|下雨後去咖啡店，先後關係亦解釋去的原因。|即將面試構成她想加強口語的動機。|行程和其後練英文是兩條主要內容。|途中曾下雨，所以 all day sunny 不成立。',
@@ -135,7 +135,7 @@ const COURSE_FEEDBACK = (() => {
     81:[['Anyone who carries out a regulated activity, such as dealing in securities (Type 1) or advising on securities (Type 4), must be licensed. To get a licence, people normally pass a licensing exam, and they must remain fit and proper, which means honest, competent and financially sound. They also need to complete continuous professional development, or CPD, every year.','Dealing in securities (Type 1) and advising on securities (Type 4) are examples of regulated activities. Which licence, registration or exemption applies depends on who performs the activity and what they do. Fitness and properness include honesty, competence and financial soundness.']],
     83:[['I\'ve been studying English eight hours a day for three months.','I\'ve been recording client updates and asking a colleague to flag unclear numbers.']],
     85:[['Show the expected return, but also the worst case: \'In a bad year, the portfolio could fall about 10 percent.\'','Alongside any expected return, illustrate a downside scenario: \'If the assets in this example move as assumed, the portfolio could fall by around 10 percent. The actual loss could be larger.\'']],
-    90:[['You have learned more than a thousand words, practised hundreds of sentences and spoken English every single day.','You can keep using the words, situations and strategies you have studied over the past 90 days.']]
+    90:[['You have learned more than a thousand words, practised hundreds of sentences and spoken English every single day.','You can keep using the words, situations and strategies you have studied over the past 180 days.']]
   };
 
   const revisedQuestions = {
