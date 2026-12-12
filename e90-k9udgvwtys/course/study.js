@@ -1,42 +1,33 @@
-// Private handouts. The access code is a URL fragment, never part of the
-// request, navigation history maintained by the app, or cloud progress.
 const STUDY = (() => {
-  const keyName='hkfe90.handouts.v1', path='./course/study-v1/';
+  const progressPrefix='hkfe90.handouts.v1', path='./course/handouts/';
   const titles={grammar:'英語全語法',ipa:'國際音標',speech:'口語語音'};
   const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
-  const write=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}};
+  const write=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
   const route=/^study-(grammar|ipa|speech)-(\d+)$/;
   const inStudy=()=>view==='lib' && /^study(?:-|$)/.test(viewArg);
-  let code='',key=null,data=null,busy=false,error='',imageUrl='',original=false;
-  function takeCode(){
-    if(!location.hash.startsWith('#lib-study!'))return;
-    code=location.hash.slice(11);
-    history.replaceState(null,'','#lib-study');
+  let data=null,busy=false,error='',imageUrl='',original=false;
+
+  // Keep old bookmarks and QR codes working without reading their obsolete codes.
+  function normalizeLink(){
+    if(location.hash.startsWith('#lib-study!'))history.replaceState(null,'','#lib-study');
   }
-  takeCode();
-  window.addEventListener('hashchange',takeCode);
-  async function unseal(name,k=key){
-    const response=await fetch(path+name+'.bin');
+  normalizeLink();
+  window.addEventListener('hashchange',normalizeLink);
+  try{localStorage.removeItem(progressPrefix)}catch{}
+
+  async function resource(file){
+    const response=await fetch(path+file);
     if(!response.ok)throw Error('network');
-    const bytes=new Uint8Array(await response.arrayBuffer());
-    return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),
-      additionalData:new TextEncoder().encode(name)},k,bytes.subarray(12));
+    return response;
   }
-  async function unlock(value){
-    if(busy)return;
-    busy=true;error='';
-    await Promise.resolve();
+  async function loadCatalog(){
+    busy=true;
     try{
-      if(!/^[\w-]{43}$/.test(value))throw Error('code');
-      const raw=Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
-      const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-      const parsed=JSON.parse(new TextDecoder().decode(await unseal('catalog',k)));
-      key=k;data=parsed;
-      if(!write(keyName,value))toast('此裝置無法記住訪問碼，請保留私人入口。');
-    }catch(e){
-      error=e.name==='OperationError'||e.message==='code'?'訪問碼不正確，請重新掃碼。':'讀取失敗，請檢查網絡，再試一次。';
+      data=await (await resource('catalog.json')).json();
+    }catch{
+      error='未能載入講義，請檢查網絡後重試。';
     }finally{
-      code='';busy=false;
+      busy=false;
       if(inStudy()){render();UIM.restoreScroll()}
     }
   }
@@ -51,14 +42,11 @@ const STUDY = (() => {
     return '<div class="hs-actions"><button class="btn pri" data-act="hs-review">講義閃卡 · '+n+' 到期</button>'+
       '<button class="btn" data-act="hs-fav">我的收藏</button></div>';
   }
-  function locked(){
-    const token=code||read(keyName);
-    if(!busy&&token&&!error)unlock(token);
-    return crumb([['私人講義']])+pageHero('私人講義','Study library')+
-      '<section class="card">'+(busy?'<p role="status">正在打開講義…</p>':
-      '<h2 class="sec-h">在這部裝置開啟</h2><p>用手機掃描私人入口的二維碼，或貼上訪問碼。這個瀏覽器會記住訪問碼。</p>'+
-      '<form id="hs-access" class="hs-actions"><input type="password" aria-label="私人訪問碼" placeholder="私人訪問碼" required autocomplete="off"><button class="btn pri">開啟</button></form>'+
-      (error?'<p role="alert">'+error+'</p><button class="btn" data-act="hs-retry">重試</button>':''))+'</section>';
+  function loading(){
+    if(!busy&&!error)loadCatalog();
+    return crumb([['英語講義']])+pageHero('英語講義','Study library')+
+      '<section class="card">'+(error?'<p role="alert">'+error+'</p><button class="btn" data-act="hs-retry">重試</button>':
+      '<p role="status">正在打開講義…</p>')+'</section>';
   }
   function jump(id,p){return '#lib-study-'+id+'-'+p}
   function heading(b,p){
@@ -70,14 +58,14 @@ const STUDY = (() => {
       [['原書目錄',1],...b.toc].map(([t,p])=>'<a href="'+jump(id,p)+'"><span>'+esc(t)+'</span><small>'+p+'</small></a>').join('')+'</details>';
   }
   function home(){
-    return crumb([['私人講義']])+pageHero('張俊傑英語講義','Study library · 3 books · 227 pages')+
+    return crumb([['英語講義']])+pageHero('張俊傑英語講義','Study library · 3 books · 227 pages')+
       '<div class="hs-find"><input id="hs-search" aria-label="搜尋三份講義" type="search" placeholder="搜尋三份講義中的單詞、音標或中文…" maxlength="100"><div id="hs-results" aria-live="polite"></div></div>'+
       '<div class="hs-books">'+Object.entries(data.books).map(([id,b],i)=>{
-        const p=Math.min(b.pages.length,Math.max(1,Number(read(keyName+id))||1));
+        const p=Math.min(b.pages.length,Math.max(1,Number(read(progressPrefix+id))||1));
         return '<section class="card hs-book"><a class="hs-cover" href="'+jump(id,p)+'"><span>0'+(i+1)+'</span><div><h2>'+b.title+'</h2><small>'+b.pages.length+' 頁 · '+(p>1?'繼續第 '+p+' 頁':'開始閱讀')+'</small></div><b>›</b></a>'+contents(id,b)+'</section>';
       }).join('')+'</div><section class="card"><h2 class="sec-h">講義生詞</h2><p>點藍色單詞聽發音、查詞義，按「☆ 收藏」加入複習。收藏後可從詞卡回到原頁。</p>'+review()+'</section>'+
-      '<div class="hs-actions"><button class="btn" data-act="hs-offline">離線保存全部原頁及 PDF</button><button class="btn ghost" data-act="hs-lock">鎖定講義</button></div>'+
-      '<p class="small muted" id="hs-status" role="status">訪問碼只保存在本瀏覽器。收藏的詞和例句會跟隨原有學習進度保存及同步，鎖定講義後仍會保留。</p>';
+      '<div class="hs-actions"><button class="btn" data-act="hs-offline">離線保存全部原頁及 PDF</button></div>'+
+      '<p class="small muted" id="hs-status" role="status">共約 24 MB，可在此瀏覽器離線閱讀。</p>';
   }
   function search(value){
     const q=value.trim().toLowerCase(),el=$('hs-results');
@@ -111,7 +99,7 @@ const STUDY = (() => {
     return '<div class="hs-line'+(/^➤/.test(s)?' hs-section':'')+'">'+h+esc(s.slice(start))+'</div>';
   }
   function page(id,b,p){
-    write(keyName+id,String(p));
+    write(progressPrefix+id,String(p));
     const t=heading(b,p),nav=pager(id,b,p);
     const lines=b.pages[p-1].split('\n');
     const text=lines.map((s,i)=>{
@@ -120,7 +108,7 @@ const STUDY = (() => {
       if(i===0&&s.replace(/\s/g,'')===t.replace(/\s/g,''))return '';
       return lineHTML(s,i);
     }).join('');
-    return crumb([['私人講義','lib-study'],[b.title]])+
+    return crumb([['英語講義','lib-study'],[b.title]])+
       '<section class="card hs-reader"><div class="hs-kicker">'+b.title+'　/　'+p+' · '+b.pages.length+'</div><h1>'+lineHTML(t,-1)+'</h1>'+
       contents(id,b)+nav+'<div class="hs-actions"><button class="btn" data-act="hs-mode">'+(original?'切換點詞版':'查看原頁')+'</button>'+
       '<button class="btn" data-act="hs-pdf">下載原 PDF</button></div>'+
@@ -129,7 +117,7 @@ const STUDY = (() => {
       nav+'</section>'+review();
   }
   function renderStudy(arg){
-    if(!data)return locked();
+    if(!data)return loading();
     const m=route.exec(arg);
     if(!m||+m[2]<1||+m[2]>data.books[m[1]].pages.length)return home();
     return page(m[1],data.books[m[1]],+m[2]);
@@ -145,8 +133,8 @@ const STUDY = (() => {
     if(!el)return;
     const [id,b,p]=current();
     try{
-      const pack=await unseal(id+'-'+Math.floor((p-1)/12));
-      if(!el.isConnected||!key)return;
+      const pack=await (await resource(id+'-'+Math.floor((p-1)/12)+'.bin')).arrayBuffer();
+      if(!el.isConnected)return;
       const dv=new DataView(pack);
       let pos=0;
       for(let i=0;i<(p-1)%12;i++)pos+=4+dv.getUint32(pos);
@@ -182,15 +170,15 @@ const STUDY = (() => {
     const status=$('hs-status');
     el.disabled=true;
     try{
-      const names=['catalog'];
+      const names=['catalog.json'];
       for(const [id,b] of Object.entries(data.books)){
-        names.push(id+'-pdf');
-        for(let i=0;i<b.pages.length;i+=12)names.push(id+'-'+Math.floor(i/12));
+        names.push(id+'.pdf');
+        for(let i=0;i<b.pages.length;i+=12)names.push(id+'-'+Math.floor(i/12)+'.bin');
       }
-      const cache=await caches.open('private-handouts-v1');
+      const cache=await caches.open('study-handouts-v2');
       for(const [i,name] of names.entries()){
         status.textContent='儲存中 '+(i+1)+' / '+names.length;
-        const url=path+name+'.bin';
+        const url=path+name;
         if(!await cache.match(url)){
           const response=await caches.match(url)||await fetch(url);
           if(!response.ok)throw Error('network');
@@ -211,13 +199,10 @@ const STUDY = (() => {
       case 'hs-retry':error='';render();break;
       case 'hs-pdf':{
         const [id,b]=current();el.disabled=true;
-        unseal(id+'-pdf').then(bytes=>{if(key)directDownload(b.title+'.pdf',bytes,'application/pdf')})
+        resource(id+'.pdf').then(r=>r.blob()).then(pdf=>directDownload(b.title+'.pdf',pdf,'application/pdf'))
           .catch(()=>toast('下載失敗，請重新連線。')).finally(()=>el.disabled=false);break;
       }
       case 'hs-offline':offline(el);break;
-      case 'hs-lock':
-        if(!confirm('鎖定後需重新掃碼或輸入訪問碼。已收藏的單詞和例句會保留。'))break;
-        write(keyName,null);code='';data=key=null;error='';original=false;lpwClose();render();break;
       case 'hs-review':case 'hs-fav':
         PR.tab=a==='hs-review'?'cards':'fav';PR.src=a==='hs-review'?'study':'fav';FC=null;
         UIM.d.pt=PR.tab;UIM.save();go('practice');break;
@@ -225,9 +210,5 @@ const STUDY = (() => {
   }
   document.addEventListener('input',e=>{if(e.target.id==='hs-search')search(e.target.value)});
   document.addEventListener('change',e=>{if(e.target.matches('select[data-study]'))location.hash=jump(e.target.dataset.study,e.target.value)});
-  document.addEventListener('submit',e=>{
-    if(e.target.id!=='hs-access')return;
-    e.preventDefault();code=e.target.querySelector('input').value.trim().split('!').pop();error='';render();
-  });
   return {render:renderStudy,mount,act,source,saved,due,sync};
 })();

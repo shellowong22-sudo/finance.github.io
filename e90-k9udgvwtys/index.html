@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c902512611">
+<meta name="app-ver" content="c902612611">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
-<link rel="stylesheet" href="course/study.css?v=c902512611">
-<script src="course/study.js?v=c902512611"></script>
+<link rel="stylesheet" href="course/study.css?v=c902612611">
+<script src="course/study.js?v=c902612611"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -6470,7 +6470,7 @@ function pCards(){
   if(!FC||FC.today!==today||FC.src!==PR.src||FC.day!==PR.day)buildCards(today,info);
   let h=srcBar('cards')+'<p class="small muted" style="margin:0">已學 '+info.pool.length+' 詞 · 今日到期 '+info.due.length+' · 未學 '+info.nw.length+' · 已掌握 '+masteredCount()+'</p>';
   h+='<section class="card">';
-  if(PR.src==='study')h+='<div class="btns"><a class="btn" href="#lib-study">返回私人講義</a><button class="btn" data-act="ptab" data-tab="fav">查看收藏</button></div>';
+  if(PR.src==='study')h+='<div class="btns"><a class="btn" href="#lib-study">返回英語講義</a><button class="btn" data-act="ptab" data-tab="fav">查看收藏</button></div>';
   if(!FC.keys.length&&PR.src==='study')return h+'<p>'+(STUDY.saved().length?'講義收藏詞今日已溫完。':'點講義中的英文單詞，按 ☆ 收藏後即可練習。')+'</p></section>';
   if(!FC.keys.length&&PR.src==='fav'){const nf=favKeys().length;return h+'<div class="flash"><div class="ans">'+(nf?'收藏詞今日沒有到期':'未有收藏。')+'</div>'+(nf?'<button class="btn" data-act="ptab" data-tab="fav">查看收藏</button>':'<p class="muted">喺讀本或閱讀文章長按唔識嘅字，就會收藏喺度。</p><a class="btn jade" href="#lib-book">去讀金融讀本</a>')+'</div></section>'}
   if(!FC.keys.length&&PR.src==='lexicon')return h+'<div class="flash"><div class="ans">這一天沒有未練或到期的單詞</div><button class="btn" data-act="lex-return" data-day="'+PR.day+'">返回第 '+PR.day+' 天單詞</button></div></section>';
@@ -8188,7 +8188,7 @@ function vLib(arg){
 function libHome(){
   const doneP=Object.keys(S.pr||{}).filter(function(k){return S.pr[k]}).length,totalP=HKERR.length+RHYTHM.length;
   let h=pageHero('資料庫','Library · Reference · Methods');
-  h+='<a class="card hs-entry" href="#lib-study"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6q7-3 13 1 6-4 13-1v20q-7-3-13 1-6-4-13-1zM16 7v20M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1"/></svg><span><b>私人講義</b><small>英語全語法 · 國際音標 · 口語語音</small></span><strong>›</strong></a>';
+  h+='<a class="card hs-entry" href="#lib-study"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6q7-3 13 1 6-4 13-1v20q-7-3-13 1-6-4-13-1zM16 7v20M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1"/></svg><span><b>英語講義</b><small>英語全語法 · 國際音標 · 口語語音</small></span><strong>›</strong></a>';
   h+=cardLexicon(libraryLexDay);
   h+='<div class="srch" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="srchGo" placeholder="搜尋單詞、句子、語法…" aria-label="搜尋" data-act="go-search" readonly></div>';
   h+='<div class="tiles">'+

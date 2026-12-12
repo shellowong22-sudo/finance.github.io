@@ -5,8 +5,7 @@
 .hs-entry svg{width:36px;height:36px;flex:none;color:var(--jade)}
 .hs-actions,.hs-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
 .hs-actions .btn,.hs-pager .btn{min-height:42px;padding:8px 12px}
-.hs-actions input,.hs-find input,.hs-pager select{color:var(--ink);background:var(--surface);font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
-.hs-actions input{flex:1}
+.hs-find input,.hs-pager select{color:var(--ink);background:var(--surface);font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
 .hs-find input{width:100%;margin:12px 0 4px}
 #hs-results,.hs-toc[open]{max-height:48vh;overflow:auto;overscroll-behavior:contain}
 #hs-results:not(:empty){padding:12px 14px;background:var(--surface);border-radius:10px}
