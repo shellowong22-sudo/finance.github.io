@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 90 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>90天香港金融英文</title>
-<meta name="app-ver" content="c902412607">
+<meta name="app-ver" content="c902512611">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
+<link rel="stylesheet" href="course/study.css?v=c902512611">
+<script src="course/study.js?v=c902512611"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -6438,7 +6440,8 @@ function srcBar(kind){
   }
   if(kind!=='cards')opts[0]=['cur','當前第 '+S.cur+' 天'];
   if(kind==='cards'&&favKeys().length)opts.push(['fav','收藏到期 '+favDue().length]);
-  return '<div class="seg" style="margin:10px 0" role="group" aria-label="內容來源">'+opts.map(function(o){return '<button data-act="psrc" data-kind="'+kind+'" data-src="'+o[0]+'" aria-pressed="'+(PR.src===o[0]||(kind!=='cards'&&PR.src==='due'&&o[0]==='cur'))+'">'+esc(o[1])+'</button>'}).join('')+'</div>';
+  if(kind==='cards'&&typeof STUDY!=='undefined'&&(PR.src==='study'||STUDY.saved().length))opts.push(['study','講義到期 '+STUDY.due().length]);
+  return '<div class="seg hs-source" style="margin:10px 0" role="group" aria-label="內容來源">'+opts.map(function(o){return '<button data-act="psrc" data-kind="'+kind+'" data-src="'+o[0]+'" aria-pressed="'+(PR.src===o[0]||(kind!=='cards'&&PR.src==='due'&&o[0]==='cur'))+'">'+esc(o[1])+'</button>'}).join('')+'</div>';
 }
 function buildCards(today,info){
   const ready=k=>wordReady(k,today);let keys;
@@ -6446,13 +6449,15 @@ function buildCards(today,info){
   else if(PR.src==='lexicon'&&PR.day)keys=COURSE_LEXICON.deck(PR.day,S.srs,today);
   else if(PR.src==='all')keys=shuffle(info.pool.map(w=>w.k).filter(ready)).slice(0,60);
   else if(PR.src==='fav')keys=favDue(today);
+  else if(PR.src==='study')keys=STUDY.due(today);
   else keys=info.due.concat(info.nw.slice(0,20));
   FC={keys:keys,today:today,src:PR.src,day:PR.day,i:0,show:false,again:{},a:0,b:0,c:0};
 }
 function flashcardWord(key){
   const lex=typeof COURSE_LEXICON==='undefined'||!key?null:COURSE_LEXICON.find(key);
   const known=WMAP[key];
-  const word=PR.src==='lexicon'&&lex?lex:known||S.fav[key]||lex||{en:key,zh:''};
+  const handout=typeof STUDY!=='undefined'&&(PR.src==='study'||PR.src==='fav')&&STUDY.source(S.fav[key]?.src);
+  const word=handout?S.fav[key]:PR.src==='lexicon'&&lex?lex:known||S.fav[key]||lex||{en:key,zh:''};
   if(word.ex)return word;
   const sample=lex?.ex?lex:known;
   return sample?.ex?{...word,ex:sample.ex,exzh:sample.exzh,exId:sample.exId,exAuthor:sample.exAuthor}:word;
@@ -6465,6 +6470,8 @@ function pCards(){
   if(!FC||FC.today!==today||FC.src!==PR.src||FC.day!==PR.day)buildCards(today,info);
   let h=srcBar('cards')+'<p class="small muted" style="margin:0">已學 '+info.pool.length+' 詞 · 今日到期 '+info.due.length+' · 未學 '+info.nw.length+' · 已掌握 '+masteredCount()+'</p>';
   h+='<section class="card">';
+  if(PR.src==='study')h+='<div class="btns"><a class="btn" href="#lib-study">返回私人講義</a><button class="btn" data-act="ptab" data-tab="fav">查看收藏</button></div>';
+  if(!FC.keys.length&&PR.src==='study')return h+'<p>'+(STUDY.saved().length?'講義收藏詞今日已溫完。':'點講義中的英文單詞，按 ☆ 收藏後即可練習。')+'</p></section>';
   if(!FC.keys.length&&PR.src==='fav'){const nf=favKeys().length;return h+'<div class="flash"><div class="ans">'+(nf?'收藏詞今日沒有到期':'未有收藏。')+'</div>'+(nf?'<button class="btn" data-act="ptab" data-tab="fav">查看收藏</button>':'<p class="muted">喺讀本或閱讀文章長按唔識嘅字，就會收藏喺度。</p><a class="btn jade" href="#lib-book">去讀金融讀本</a>')+'</div></section>'}
   if(!FC.keys.length&&PR.src==='lexicon')return h+'<div class="flash"><div class="ans">這一天沒有未練或到期的單詞</div><button class="btn" data-act="lex-return" data-day="'+PR.day+'">返回第 '+PR.day+' 天單詞</button></div></section>';
   if(!FC.keys.length)return h+'<div class="flash"><div class="ans">'+(PR.src==='day'?'這一天沒有未練或到期的主題詞。':'今天沒有可練的單詞。')+'</div></div></section>';
@@ -6474,6 +6481,7 @@ function pCards(){
   const ip=w.ipa||ipaOf(w.en);
   h+='<p class="small muted" style="margin:0">'+(FC.i+1)+' / '+FC.keys.length+(w.rank?' · 第 '+w.day+' 天單詞':w.day?' · 來自第 '+w.day+' 天':(w.bk&&bkById(w.bk)?' · 來自讀本第 '+bkNum(bkById(w.bk))+' 章':''))+(S.fav&&S.fav[k]?' · ★ 收藏':'')+'</p><div class="flash"><div class="big">'+esc(w.en)+'</div>'+(ip?'<div class="ipa">/'+esc(ip)+'/</div>':'')+'<div>'+sayBtn(w.en)+' '+sayBtn(w.en,true)+' '+favBtn(w.en,w.zh)+'</div>';
   if(FC.show)h+='<div class="ans">'+(w.zh?esc(w.zh):'<span class="muted" style="font-size:15px">（未有中文解釋，可以喺「收藏」頁補上）</span>')+'</div>'+(S.fav&&S.fav[k]&&S.fav[k].note?'<div class="small muted" style="max-width:34ch">'+esc(S.fav[k].note)+'</div>':'')+wordExample(w,false);
+  if(FC.show&&w.src?.startsWith('study-'))h+='<div class="small muted">來自'+favSrcLink(w.src)+'</div>';
   h+='</div>';
   if(!FC.show)h+='<button class="btn pri" style="width:100%" data-act="cards-show">先想中文意思，再點這裏看答案</button>';
   else h+='<div class="grade"><button class="btn b1" data-act="cards-grade" data-g="1">不認識<small>今天再來</small></button><button class="btn b2" data-act="cards-grade" data-g="2">模糊<small>明天複習</small></button><button class="btn b3" data-act="cards-grade" data-g="3">認識<small>延後複習</small></button></div>';
@@ -6758,6 +6766,7 @@ function render(){
     html=isBookView()?'<section class="card err"><h2>The reader could not load</h2><button class="btn" data-act="reload">Reload</button></section>':'<section class="card err" style="margin-top:20px"><h2>頁面顯示出錯</h2><p>你的學習進度不受影響。</p><div class="btns"><a class="btn" href="#today">回到今日</a><button class="btn" data-act="reload">重新載入</button></div></section>';
   }
   app.innerHTML=html;
+  if(typeof STUDY!=='undefined')STUDY.mount();
   updateChrome();
   if(view==='lib'&&typeof ENGLISH_USAGE!=='undefined')ENGLISH_USAGE.filter();
   try{const sb=document.querySelector('.steps'),cur=sb&&sb.querySelector('[aria-current="step"]');if(sb&&cur){const x=cur.offsetLeft-sb.clientWidth/2+cur.offsetWidth/2;sb.scrollLeft=Math.max(0,x)}}catch(e){}
@@ -6824,6 +6833,7 @@ function trItems(key){if(/^t\d+$/.test(key)){const l=L[+key.slice(1)];return l&&
 function rerenderTr(key){const items=trItems(key)||[];let title='中譯英口頭翻譯',sub='看中文，先大聲說出英文，再看答案';if(key.indexOf('rt')===0){title='綜合中譯英';const n=+key.slice(2);sub='從'+(typeOf(n)==='test'?'本階段':'本週')+'隨機抽題'}else if(key==='ptr'){title='口頭翻譯練習';sub='從已學內容中隨機抽 10 句'}rerenderCard('tr-'+key,function(){return cardTr(key,items,title,sub)})}
 /* ---------- 事件處理 ---------- */
 function act(a,ds,el){
+  if(a.startsWith('hs-'))return STUDY.act(a,el);
   const n=ds.day?clampDay(ds.day):S.cur;
   if(coAct(a,ds))return;
   if(pgAct(a,ds))return;
@@ -8150,6 +8160,7 @@ function sentRow(en,zh){const p=pplain(en);return '<div class="row"><div class="
 function vLib(arg){
   try{
     if(!arg)return libHome();
+    if(/^study(?:-|$)/.test(arg))return STUDY.render(arg);
     if((arg==='usage'||arg.indexOf('usage-')===0)&&typeof ENGLISH_USAGE!=='undefined')return ENGLISH_USAGE.render(arg.slice(6));
     if(arg==='guide')return crumb([['學習方法與技巧']])+vGuide();
     if(arg==='pron')return pronHome();
@@ -8177,6 +8188,7 @@ function vLib(arg){
 function libHome(){
   const doneP=Object.keys(S.pr||{}).filter(function(k){return S.pr[k]}).length,totalP=HKERR.length+RHYTHM.length;
   let h=pageHero('資料庫','Library · Reference · Methods');
+  h+='<a class="card hs-entry" href="#lib-study"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6q7-3 13 1 6-4 13-1v20q-7-3-13 1-6-4-13-1zM16 7v20M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1"/></svg><span><b>私人講義</b><small>英語全語法 · 國際音標 · 口語語音</small></span><strong>›</strong></a>';
   h+=cardLexicon(libraryLexDay);
   h+='<div class="srch" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="srchGo" placeholder="搜尋單詞、句子、語法…" aria-label="搜尋" data-act="go-search" readonly></div>';
   h+='<div class="tiles">'+
@@ -8857,14 +8869,17 @@ function lpwPhrase(T,g){
 
 /* ---------- 收藏資料 ---------- */
 function favDue(today=dnum()){return favKeys().filter(k=>wordReady(k,today))}
-function favSyncBtns(k){const on=!!(S.fav&&S.fav[k]),label=isBookView()?(on?'Remove saved word':'Save word'):(on?'取消收藏':'收藏');
+function favSyncBtns(k){if(typeof STUDY!=='undefined')STUDY.sync();const on=!!(S.fav&&S.fav[k]),label=isBookView()?(on?'Remove saved word':'Save word'):(on?'取消收藏':'收藏');
   document.querySelectorAll('button.fav').forEach(function(b){if(favKey(b.getAttribute('data-en'))!==k)return;b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.setAttribute('title',label)})}
 function favAdd(o){
   if(!S.fav||typeof S.fav!=='object'||Array.isArray(S.fav))S.fav={};
   const en=String(o.en||'').trim(),k=favKey(en);if(!k)return '';
   const f=S.fav[k]||{en:en,zh:'',t:Date.now()};
   if(!f.zh&&o.zh)f.zh=String(o.zh).trim();
-  if(!f.ex&&o.ex)f.ex=String(o.ex).slice(0,240);
+  if(!f.ex&&o.ex){
+    f.ex=String(o.ex).slice(0,240);
+    if(o.exId){f.exId=o.exId;f.exAuthor=o.exAuthor||''}
+  }
   if(!f.src&&o.src)f.src=o.src;
   if(!f.w&&o.w&&favKey(o.w)!==k)f.w=String(o.w);
   if(!f.ipa&&o.ipa&&!ipaOf(en))f.ipa=o.ipa;
@@ -8890,6 +8905,7 @@ function favRekey(oldK,newEn){
 }
 function favSrcLink(src){
   src=String(src||'');let m;
+  if(src.startsWith('study-')&&typeof STUDY!=='undefined')return STUDY.source(src);
   if(/^c\d+$/.test(src)){const ch=bkById(src);if(ch)return '<a href="#lib-book-'+src+'">'+(isBookView()?'Chapter '+bkNum(ch):'讀本第 '+bkNum(ch)+' 章')+'</a>'}
   if((m=/^d(\d+)$/.exec(src)))return '<a href="#day-'+m[1]+'">'+(isBookView()?'Day '+m[1]:'第 '+m[1]+' 天')+'</a>';
   return '';
