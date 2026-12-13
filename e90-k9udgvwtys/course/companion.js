@@ -28,11 +28,12 @@ const COMPANION=(()=>{
     loading=Promise.all([json('exercises'),json('hull-index')]).then(([a,b])=>{book=a;index=b})
       .catch(()=>{failed=true}).finally(()=>{loading=null;if(handle()){render();UIM.restoreScroll()}});
   }
-  function words(s,overlay=false){
+  function words(s,overlay=false,focus=null){
+    const marks=focus?READING_FOCUS.ranges(s,focus):[];
     let out='',at=0;
     for(const m of s.matchAll(/[a-zA-Z]+(?:['’-][a-zA-Z]+)*/g)){
-      const w=m[0];
-      out+=esc(s.slice(at,m.index))+'<button type="button" class="xr-word" lang="en" data-act="xr-word" data-pos="'+m.index+'" aria-pressed="'+favOn(w.replace(/’/g,"'"))+'"'+(overlay?' tabindex="-1"':'')+'>'+esc(w)+'</button>';
+      const w=m[0],mark=marks.find(([start,end])=>m.index>=start&&m.index<end);
+      out+=esc(s.slice(at,m.index))+'<button type="button" class="xr-word'+(mark?' '+mark[2]:'')+'" lang="en" data-act="xr-word" data-pos="'+m.index+'" aria-pressed="'+favOn(w.replace(/’/g,"'"))+'"'+(overlay?' tabindex="-1"':'')+'>'+esc(w)+'</button>';
       at=m.index+w.length;
     }
     return out+esc(s.slice(at));
@@ -260,7 +261,7 @@ const COMPANION=(()=>{
       '</div><p class="small muted">Tap a word to listen or save it. Use the speaker to hear a paragraph.</p>'+
       '<button class="btn pri" data-act="sheet-close">Done</button></div>';
   }
-  function readerBlock(block,i,p){
+  function readerBlock(block,i,p,focus){
     const [kind,text]=block;
     if(kind==='img')return '<button class="xr-crop" data-act="xr-original" data-block="'+i+'" aria-label="View original page"><canvas></canvas></button>';
     if(kind==='h'&&p<829)return '<h2 class="hs-section">'+words(text)+'</h2>';
@@ -268,8 +269,9 @@ const COMPANION=(()=>{
     // Restore the compound split at a PDF line break.
     const paragraph=text.replace(/over-thecounter/gi,'over-the-counter').replace(/tranasaction/g,'transaction');
     const body=kind==='b'?paragraph.replace(/^•\s*/,''):paragraph;
-    return '<p class="'+cls+'"><span>'+words(body)+'</span> '+sayBtn(body)+'</p>';
+    return '<p class="'+cls+'"><span>'+words(body,false,focus)+'</span> '+sayBtn(body)+'</p>';
   }
+  const months=new Set('january february march april may june july august september october november december'.split(' '));
   function bookPage(p){
     if(p<1||p>pageCount)return hullHome();
     const part=groups().filter(g=>g.p<=p).pop();
@@ -279,13 +281,15 @@ const COMPANION=(()=>{
     const blocks=layout?.[p-1];
     const fixed=blocks?.[0]?.[0]==='original';
     const scan=original||(fixed&&!forceText);
+    const focus=READING_FOCUS.context(Object.keys(financeTerms).filter(k=>!months.has(k)),title);
     const pager=(step,label)=>p+step<1||p+step>pageCount?'<span></span>':link(pagePath(true,p+step),label);
     return bookTools(p,scan)+'<section class="card hs-reader xr-book" lang="en">'+
       '<header class="hs-heading"><div class="hs-kicker">Hull · '+(chapter?'Chapter '+chapter[1]+' · ':'')+'PDF '+p+' / '+pageCount+'</div>'+
       '<h1>'+words(title)+'</h1></header>'+
       (scan?'<div class="xr-tools"><button class="btn" data-act="xr-zoom">Zoom</button></div>':'')+
+      (scan?'':READING_FOCUS.bar(true,true))+
       '<article id="xr-prose" class="hs-text" data-size="'+STUDY.size()+'"'+(scan?' hidden':'')+'>'+
-      (!blocks?'<p role="status">Opening textbook…</p>':scan?'':fixed?'<p>'+words(blocks[0][1]||'This page is blank.')+'</p>':blocks.map((b,i)=>readerBlock(b,i,p)).join(''))+'</article>'+
+      (!blocks?'<p role="status">Opening textbook…</p>':scan?'':fixed?'<p>'+words(blocks[0][1]||'This page is blank.',false,focus)+'</p>':blocks.map((b,i)=>readerBlock(b,i,p,focus)).join(''))+'</article>'+
       '<div id="xr-viewer" data-page="'+p+'" data-lang="en"'+(scan?'':' hidden')+'></div>'+
       '<div class="xr-foot">'+pager(-1,'Previous')+link(hull,'Contents')+pager(1,'Next')+'</div></section>'+
       '<details class="card xr-draft"><summary>Practice &amp; notes · p. '+p+'</summary><textarea id="xr-notes" aria-label="Page notes" placeholder="Notes are saved automatically" maxlength="3000" rows="6">'+esc(S.note['hull-'+p]||'')+'</textarea></details>'+

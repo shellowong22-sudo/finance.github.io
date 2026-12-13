@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c903312612">
+<meta name="app-ver" content="c903412612">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
 <link rel="stylesheet" href="course/companion.css?v=c903012612">
-<script src="course/companion.js?v=c903012612"></script>
+<script src="course/companion.js?v=c903412612"></script>
 <script src="course/study.js?v=c903012612"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
@@ -703,8 +703,6 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 @media (hover:none),(pointer:coarse){.bp,.bbox p,.bh,.passage,.txt .en,.ex{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;-webkit-tap-highlight-color:transparent}}
 .rdlg{margin:10px 0 6px}
 .rwho{display:inline-block;min-width:1.5em;font-family:var(--font-body);font-size:13px;font-weight:800;color:var(--accent-text)}
-.lpw-hint{font-size:13px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:9px;padding:7px 10px;margin:0 0 12px;max-width:68ch}
-.lpw-hint b{color:var(--accent-text)}
 .lpw-pop{position:fixed;z-index:58;left:12px;top:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(6,12,22,.28);padding:12px 14px;max-height:72vh;overflow:auto;overscroll-behavior:contain}
 .lpw-pop[hidden]{display:none}
 .lpw-top{display:flex;align-items:center;gap:8px}
@@ -840,6 +838,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 
 </style>
 <link rel="stylesheet" href="course/learning.css?v=c903312612">
+<link rel="stylesheet" href="course/read-focus.css?v=c903412612">
 </head>
 <body>
 <header class="top"><div class="in"><div class="brand">180天香港金融英文<small>HK Finance English</small></div><div id="topStat" style="display:flex;gap:6px"></div><a class="tsearch" href="#lib-search" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></header>
@@ -5202,7 +5201,7 @@ function bkTerms(ch){return ch.kw.map(function(k,i){const alt=(k[0].match(/\(([^
   if(/[^aeiou]y$/i.test(base))forms.push(base.slice(0,-1)+'ies');if(alt)forms.push(alt);return {i:i,t:k[0],zh:k[1],forms:forms}})}
 function bkRx(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 /* 每個關鍵詞在本章第一次出現時標出（允許複數 -s / -es；長詞組優先，避免被短詞佔位） */
-function bkMark(text,terms,used,mode,cid){
+function bkMark(text,terms,used,mode,cid,focus){
   const ranges=[],order=terms.slice().sort(function(a,b){return b.forms[0].length-a.forms[0].length});
   order.forEach(function(tm){if(used[tm.i])return;
     for(let f=0;f<tm.forms.length&&!used[tm.i];f++){const form=tm.forms[f];if(!form||form.length<2)continue;
@@ -5210,20 +5209,22 @@ function bkMark(text,terms,used,mode,cid){
       while((m=re.exec(text))){const st=m.index+m[1].length,en=st+m[2].length;
         if(ranges.some(function(r){return st<r[1]&&en>r[0]})){re.lastIndex=m.index+1;continue}
         ranges.push([st,en,tm.i]);used[tm.i]=1;break}}});
+  if(focus)ranges.push(...READING_FOCUS.ranges(text,focus,ranges,!focus.proseTerms));
   ranges.sort(function(a,b){return a[0]-b[0]});let h='',pos=0;
-  ranges.forEach(function(r){h+=vx(text.slice(pos,r[0]));const w=vx(text.slice(r[0],r[1]));h+=mode==='app'?'<span class="kw" data-act="kw" data-c="'+cid+'" data-i="'+r[2]+'" role="button" tabindex="0">'+w+'</span>':'<strong class="kw">'+w+'</strong>';pos=r[1]});
+  ranges.forEach(function(r){h+=vx(text.slice(pos,r[0]));const w=vx(text.slice(r[0],r[1]));h+=typeof r[2]==='string'?'<span class="'+r[2]+'">'+w+'</span>':mode==='app'?'<span class="kw" data-act="kw" data-c="'+cid+'" data-i="'+r[2]+'" role="button" tabindex="0">'+w+'</span>':'<strong class="kw">'+w+'</strong>';pos=r[1]});
   return h+vx(text.slice(pos));
 }
 function bkBody(ch,mode){
   const n=bkNum(ch),terms=bkTerms(ch),used={};let fi=0,h='',visual=ch.visual;
+  const focus=mode==='app'?READING_FOCUS.chapter(ch.id):null;let heading=0;
   ch.s.forEach(function(it){
     if(it[0]==='h'){
       if(h&&visual){h+=BOOK_VISUALS_UI.render(ch.id,visual);visual=null}
-      h+='<h3 class="bh">'+vx(it[1])+'</h3>';
+      h+='<h3 class="bh"'+(focus?' id="rf-heading-'+(heading++)+'"':'')+'>'+vx(it[1])+'</h3>';
     }
-    else if(it[0]==='p')h+='<p class="bp">'+bkMark(it[1],terms,used,mode,ch.id)+(mode==='app'?' <button class="ic bsay" data-say="'+vx(it[1])+'" aria-label="Read this paragraph aloud" title="Read this paragraph aloud">'+BK_SPK+'</button>':'')+'</p>';
+    else if(it[0]==='p')h+='<p class="bp">'+bkMark(it[1],terms,used,mode,ch.id,focus)+(mode==='app'?' <button class="ic bsay" data-say="'+vx(it[1])+'" aria-label="Read this paragraph aloud" title="Read this paragraph aloud">'+BK_SPK+'</button>':'')+'</p>';
     else if(it[0]==='f'){fi++;h+=figHTML(it[1],n+'.'+fi,mode)}
-    else if(it[0]==='b')h+='<aside class="bbox"><b>'+vx(it[1])+'</b><p>'+bkMark(it[2],terms,used,mode,ch.id)+'</p></aside>';
+    else if(it[0]==='b')h+='<aside class="bbox"><b>'+vx(it[1])+'</b><p>'+bkMark(it[2],terms,used,mode,ch.id,focus)+'</p></aside>';
     else if(it[0]==='m')h+='<div class="bmath"><div class="k">Formula</div><code>'+vx(it[1])+'</code>'+(it[2]?'<p>'+vx(it[2])+'</p>':'')+'</div>';
     else if(it[0]==='w')h+='<section class="bwork"><div class="k">Worked example</div><h4>'+vx(it[1])+'</h4><ol>'+it[2].map(function(x){return '<li>'+vx(x)+'</li>'}).join('')+'</ol>'+(it[3]?'<p class="res">'+vx(it[3])+'</p>':'')+'</section>';
   });
@@ -5439,6 +5440,7 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/lexicon.js?v=c903212612"></script>
 <script src="course/memory.js?v=c903212612"></script>
 <script src="course/grammar-lab.js?v=c903312612"></script>
+<script src="course/read-focus.js?v=c903412612"></script>
 <script src="course/transfer-foundation.js"></script>
 <script src="course/transfer-intermediate.js"></script>
 <script src="course/transfer-advanced.js?v=c901312602"></script>
@@ -5622,7 +5624,7 @@ function blockDesc(n,k){
 
 /* ---------- 存儲（本機 + 雲端同步，均可失敗降級） ---------- */
 const KEY='hkfe90.v1';
-function fresh(){return {v:1,planDays:DAY_COUNT,cur:1,max:1,done:{},fin:{},srs:{},grammarRight:{},grammarLab:{},phraseReview:{},quiz:{},self:{},log:{},mis:{g:{},s:{}},step:{},note:{},exercises:{},papers:{},pr:{},book:{},bks:{},bkw:{},bkc:{},fav:{},pg:{},tm:{},sents:{},lg:{},ielts:{},usage:{},set:{accent:'en-GB',rate:0.9,voice:'',hidezh:false,noInstall:false,allInOne:false,lfirst:false,lastBk:0,ttsHint:'',aiAuto:true,mixAcc:false},updatedAt:0}}
+function fresh(){return {v:1,planDays:DAY_COUNT,cur:1,max:1,done:{},fin:{},srs:{},grammarRight:{},grammarLab:{},phraseReview:{},quiz:{},self:{},log:{},mis:{g:{},s:{}},step:{},note:{},exercises:{},papers:{},pr:{},book:{},bks:{},bkw:{},bkc:{},fav:{},pg:{},tm:{},sents:{},lg:{},ielts:{},usage:{},set:{accent:'en-GB',rate:0.9,voice:'',hidezh:false,noInstall:false,allInOne:false,lfirst:false,lastBk:0,ttsHint:'',aiAuto:true,mixAcc:false,plainReading:false},updatedAt:0}}
 // Keep the existing storage key. Old backups and cloud snapshots also pass through here.
 function upgradeSchedule(o){
   const current=Math.min(90,clampDay(o.cur)),max=Math.min(90,clampDay(o.max));
@@ -6089,6 +6091,7 @@ let FC=null,DT=null,SP=null,TK=null;
 const dayNotesOpen=new Set();
 function stepOf(n){
   if(location.hash==='#gram-'+n)return 'gram';
+  if(location.hash==='#read-'+n)return 'read';
   const st=S.step[n];if(st&&blocksFor(n).some(function(b){return b.k===st}))return st;
   const d=S.done[n]||{},next=blocksFor(n).find(function(b){return !d[b.k]});
   return next?next.k:blocksFor(n)[blocksFor(n).length-1].k;
@@ -6132,7 +6135,7 @@ function stepCards(n,k){
     if(k==='gram')return cardGram(n)+(l.gx&&l.gx.length?cardGx('g'+n,l.gx,'文法練習','先自己選，再看解析'):'')+GRAMMAR_LAB.study(n)+(l.pt&&l.pt.length?cardPt(n):'')+cardGramOwn(n)+GRAMMAR_LAB.nav(n);
     if(k==='listen')return transfer+cardLq('d'+n)+cardListenPlay(n)+cardListen(n);
     if(k==='speak')return transfer+(n>=121?cardTask(n):'')+cardDlg(n,0)+(l.dlg2&&l.dlg2.length?cardDlg(n,1):'')+(l.tr&&l.tr.length?cardTr('t'+n,l.tr,'中譯英口頭翻譯','看中文，先大聲說出英文，再看答案'):'')+(n<121?cardTask(n):'')+cardTopic(n)+cardChartSay(n)+(typeof cardCbLink==='function'?cardCbLink(n):'');
-    if(k==='read')return transfer+(l.read?readCard('d'+n,l.read,'今日閱讀')+cardReadAloud(l.read):cardRead(n))+(typeof cardBookLink==='function'?cardBookLink(n):'')+(typeof cardDocLink==='function'?cardDocLink(n):'');
+    if(k==='read')return (l.read?readCard('d'+n,l.read,'今日閱讀')+cardReadAloud(l.read):cardRead(n))+transfer+(typeof cardBookLink==='function'?cardBookLink(n):'')+(typeof cardDocLink==='function'?cardDocLink(n):'');
     return '';
   }
   const days=srcDays(n),test=t==='test',scope=test?'本階段':'本輪';
@@ -6141,7 +6144,7 @@ function stepCards(n,k){
   if(k==='gram'){const gx=gatherGx(n,test?15:10);return (gx.length?cardGx('rg'+n,gx,'綜合文法練習','從'+scope+'隨機抽題'):'<section class="card"><p class="muted" style="margin:0">'+scope+'暫無文法題。</p></section>')+GRAMMAR_LAB.review(n)+cardRvGramOwn(n)+GRAMMAR_LAB.nav(n)}
   if(k==='listen')return transfer+cardLq('w'+n)+cardListenPlay(n)+cardDictReview(n);
   if(k==='speak'){const tr=gatherTr(n,test?15:10);return transfer+(test?cardReviewSpeak(n):'')+(tr.length?cardTr('rt'+n,tr,'綜合中譯英','從'+scope+'隨機抽題'):'')+cardWeekDlg(n)+(test?'':cardReviewSpeak(n))}
-  if(k==='read')return transfer+(READ[unitOf(n)]?readCard(String(n),READ[unitOf(n)],test?'階段閱讀':'本輪閱讀')+cardReadAloud(READ[unitOf(n)]):'');
+  if(k==='read')return (READ[unitOf(n)]?readCard(String(n),READ[unitOf(n)],test?'階段閱讀':'本輪閱讀')+cardReadAloud(READ[unitOf(n)]):'')+transfer;
   return '';
 }
 function vDayAll(n){
@@ -6163,7 +6166,7 @@ function cardTransfer(n,k){
   const exercise=COURSE_TRANSFER[unitOf(n)],title=Object.hasOwn(TRANSFER_TITLES,k)?TRANSFER_TITLES[k]:'';
   if(!exercise||!title)return '';
   const [scene,source,vocab,vocabModel,question,evidence,speaking,speechModel]=exercise;
-  const id='transfer-'+n+'-'+k,passage='<p class="passage" lang="en">'+esc(source)+'</p>';
+  const id='transfer-'+n+'-'+k,passage=k==='read'?READING_FOCUS.passage(source,READING_FOCUS.context(READING_FOCUS.termsFor(String(n)))):'<p class="passage" lang="en">'+esc(source)+'</p>';
   let h='<section class="card" id="'+id+'"><h2 class="sec-h">'+title+'</h2>';
   if(k!=='listen')h+='<p>'+esc(scene)+'</p>';
   if(k==='vocab')h+='<p>'+esc(vocab)+'</p>'+transferInput(id+'-answer','用英文改寫（自動儲存）')+transferReveal('對照參考說法',vocabModel,true);
@@ -6408,20 +6411,18 @@ function readCard(key,r,title){
   if(!r)return '';
   const st=RD[key]||(RD[key]={});
   let correct=0,answered=0;
-  let h='<section class="card" id="reading-'+esc(key)+'"><h2 class="sec-h">'+esc(title)+' <span class="tag">Reading · '+r.p.split(/\s+/).length+' 詞</span></h2><h3 style="font-family:var(--font-display);font-size:20px;margin-bottom:8px">'+esc(r.t)+'</h3>';
+  let h='<section class="card" id="reading-'+esc(key)+'"><h2 class="sec-h">'+esc(title)+' <span class="tag">Reading · '+r.p.split(/\s+/).length+' 詞</span></h2><h3 class="rf-title" lang="en">'+esc(r.t)+'</h3>';
   const hideTxt=S.set.lfirst&&!RDV[key]&&Object.keys(st).length<r.q.length;
-  h+='<div class="btns" style="margin:0 0 10px"><button class="btn" data-act="read-say" data-key="'+esc(key)+'">'+ICON.play+' 朗讀全文</button><button class="btn ghost" data-act="read-say" data-key="'+esc(key)+'" data-slow="1">慢速朗讀</button><button class="btn ghost" data-act="tts-stop">停止</button><button class="btn ghost" data-act="lfirst" aria-pressed="'+!!S.set.lfirst+'">'+(S.set.lfirst?'✓ 先聽後看':'先聽後看')+'</button></div>';
+  h+='<div class="rf-audio"><button class="btn" data-act="read-say" data-key="'+esc(key)+'">'+ICON.play+' 朗讀</button><button class="btn ghost" data-act="read-say" data-key="'+esc(key)+'" data-slow="1">慢速</button><button class="btn ghost" data-act="tts-stop">停止</button><button class="btn ghost" data-act="lfirst" aria-pressed="'+!!S.set.lfirst+'">先聽後看</button></div>';
   if(hideTxt)h+='<div class="hidden-text"><b>先聽後看：原文已隱藏</b><br><span class="small">朗讀會依文章順序播放。答完自動顯示原文。</span><div class="btns" style="justify-content:center"><button class="btn" data-act="read-reveal" data-key="'+esc(key)+'">現在顯示原文</button></div></div>';
   else{
-    h+=lpwHintHTML();
-    if(r.caseOffset!=null)h+='<h4>文章一</h4><p class="passage" lang="en">'+esc(r.p.slice(0,r.caseOffset))+'</p><h4>文章二</h4><p class="passage" lang="en">'+esc(r.p.slice(r.caseOffset).trim())+'</p>';
-    else h+='<p class="passage" lang="en">'+esc(r.p)+'</p>';
+    h+=READING_FOCUS.bar()+READING_FOCUS.article(key,r);
     if(r.source)h+='<p class="small muted"><a href="'+esc(r.source[1])+'" target="_blank" rel="noopener noreferrer">'+esc(r.source[0])+' ↗</a></p>';
   }
   r.q.forEach(function(q,qi){
     const pick=st[qi];
     if(r.caseStart!=null&&(qi===0||qi===r.caseStart))h+='<h4>文章'+(qi===0?'一':'二')+'理解題</h4>';
-    h+='<div style="margin-top:14px"><b lang="en">'+(qi+1)+'. '+esc(q[0])+'</b><div class="opts" lang="en">';
+    h+='<div class="rf-q"><b lang="en">'+(qi+1)+'. '+esc(q[0])+'</b><div class="opts" lang="en">';
     for(let oi=1;oi<=3;oi++){
       let cls='opt';if(pick!==undefined){if(oi-1===q[4])cls+=' right';else if(oi-1===pick)cls+=' wrong'}
       h+='<button class="'+cls+'" data-act="read-ans" data-key="'+esc(key)+'" data-q="'+qi+'" data-o="'+(oi-1)+'"'+(pick!==undefined?' disabled':'')+'>'+String.fromCharCode(64+oi)+'. '+esc(q[oi])+'</button>';
@@ -6571,7 +6572,7 @@ function vPlan(){
 function vPractice(){
   const nm=misCount(),tabs=[['cards','閃卡複習'],['fav','收藏'+((favKeys().length+(S.sents?Object.keys(S.sents).length:0))?' '+(favKeys().length+(S.sents?Object.keys(S.sents).length:0)):'')],['trans','口頭翻譯'],['dict','聽寫'],['num','數字聽力'],['speak','跟讀打分'],['quiz','單詞測驗'],['talk','自由口語'],['mis','錯題本'+(nm?' '+nm:'')]];
   let h='<section class="hero" style="grid-template-columns:1fr;padding-bottom:0"><div class="htitle"><h1>練習</h1><div class="en">Review · Dictation · Speaking</div></div></section>';
-  h+='<div class="tabs" role="tablist">'+tabs.map(function(t){return '<button data-act="ptab" data-tab="'+t[0]+'" aria-pressed="'+(PR.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="rf-practice" role="group" aria-label="練習類型">'+tabs.map(function(t){return '<button data-act="ptab" data-tab="'+t[0]+'" aria-pressed="'+(PR.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
   if(PR.tab==='cards')h+=pCards();else if(PR.tab==='dict')h+=pDict();else if(PR.tab==='speak')h+=pSpeak();else if(PR.tab==='quiz')h+=cardQuiz('p',learnedPool(),15,'已學單詞測驗');else if(PR.tab==='trans')h+=pTrans();else if(PR.tab==='num')h+=pNum();else if(PR.tab==='mis')h+=pMis();else if(PR.tab==='fav')h+=pFav()+(typeof snFavSection==='function'?snFavSection():'');else h+=pTalk();
   return h;
 }
@@ -6927,6 +6928,7 @@ function render(){
     html=isBookView()?'<section class="card err"><h2>The reader could not load</h2><button class="btn" data-act="reload">Reload</button></section>':'<section class="card err" style="margin-top:20px"><h2>頁面顯示出錯</h2><p>你的學習進度不受影響。</p><div class="btns"><a class="btn" href="#today">回到今日</a><button class="btn" data-act="reload">重新載入</button></div></section>';
   }
   app.innerHTML=html;
+  READING_FOCUS.sync();
   if(typeof STUDY!=='undefined')STUDY.mount();
   if(typeof COMPANION!=='undefined')COMPANION.mount();
   updateChrome();
@@ -6938,10 +6940,10 @@ function scrollToSteps(){try{const el=document.querySelector('.steps'),hd=$('ste
 function route(){
   const h=(location.hash||'').replace(/^#/,'');
   let v='today',arg=null;
-  const grammarRoute=/^gram-\d+$/.test(h);
-  if(grammarRoute){
-    v='day';arg=firstDay(unitOf(clampDay(h.slice(5))));
-    if(h!=='gram-'+arg)history.replaceState(null,'','#gram-'+arg);
+  const stepRoute=/^(gram|read)-\d+$/.exec(h)?.[1];
+  if(stepRoute){
+    v='day';arg=firstDay(unitOf(clampDay(h.slice(5))))+(stepRoute==='read'?1:0);
+    if(h!==stepRoute+'-'+arg)history.replaceState(null,'','#'+stepRoute+'-'+arg);
   }
   else if(/^day-\d+$/.test(h)){v='day';arg=clampDay(h.slice(4))}
   else if(['today','plan','practice','me'].indexOf(h)>=0)v=h;
@@ -6954,8 +6956,12 @@ function route(){
   view=v;viewArg=arg;Cloud.deferred=false;
   if(isBookView()!==wasBook&&$('toast'))$('toast').hidden=true;
   render();
-  if(grammarRoute){
-    requestAnimationFrame(()=>{if(view==='day'&&viewArg===arg)($('all-gram')||$('stephead'))?.scrollIntoView({block:'start'})});
+  if(stepRoute){
+    requestAnimationFrame(()=>{
+      if(view!=='day'||viewArg!==arg)return;
+      const passage=stepRoute==='read'&&($('reading-d'+arg)||$('reading-'+arg));
+      (passage||$('all-'+stepRoute)||$('stephead'))?.scrollIntoView({block:'start'});
+    });
   }else UIM.restoreScroll();
   UIM.note();
   if(lexiconTarget&&((v==='day'&&lexiconTarget.day===arg)||(v==='lib'&&!arg&&lexiconTarget.library))){
@@ -7010,7 +7016,7 @@ function act(a,ds,el){
   const n=ds.day?clampDay(ds.day):S.cur;
   if(a.startsWith('ml-'))return MEMORY.action(a,ds,n);
 
-  if(coAct(a,ds))return;
+  if(a==='rf-toggle')return READING_FOCUS.toggle();
   if(pgAct(a,ds))return;
   if(abcAct(a))return;
   if(bkZhAct(a))return;
@@ -7150,7 +7156,7 @@ function act(a,ds,el){
   case 'reset':openSheet(function(){return '<h3>清空全部學習進度？</h3><p>所有勾選、單詞複習記錄和測驗成績都會被刪除，且無法恢復。建議先匯出備份。</p><div class="btns"><button class="btn pri" data-act="reset-yes">確定清空</button><button class="btn" data-act="sheet-close">取消</button></div>'});break;
   case 'reset-yes':S=fresh();clearGrammarSession();save();closeSheet();FC=null;DT=null;TK=null;toast('進度已清空');go('today');break;
   case 'reload':try{location.reload()}catch(e){}break;
-  case 'step':{if(location.hash==='#gram-'+n)history.replaceState(null,'','#day-'+n);S.step[n]=ds.k;save();renderKeep();scrollToSteps();break}
+  case 'step':{if(location.hash==='#gram-'+n||location.hash==='#read-'+n)history.replaceState(null,'','#day-'+n);S.step[n]=ds.k;save();renderKeep();scrollToSteps();break}
   case 'step-done':{if(!pgConfirm(n,ds.k))break;const d=S.done[n]||(S.done[n]={});d[ds.k]=1;S.log[dkey()]=1;S.max=Math.max(S.max,n);let nx=null;for(let i=0;i<blocksFor(n).length;i++){if(blocksFor(n)[i].k===ds.k&&i<blocksFor(n).length-1)nx=blocksFor(n)[i+1].k}
     if(nx)S.step[n]=nx;save();renderKeep();scrollToSteps();if(blocksDone(n)===blocksFor(n).length&&!S.fin[n])toast(blocksFor(n).length+' 步全部完成！點「完成第 '+n+' 天」進入下一天');else if(nx)toast('完成！下一步：'+blocksFor(n).filter(function(b){return b.k===nx})[0].t);break}
   case 'allinone':S.set.allInOne=!S.set.allInOne;save();renderKeep();break;
@@ -8053,7 +8059,7 @@ const UIM={k:'hkfe90.ui',d:{planDays:DAY_COUNT,h:'',y:{},t:0,pt:''},tm:null,
   resume(){this.load();if(this.d.pt)PR.tab=this.d.pt;
     const h=location.hash;if(h&&h!=='#today')return;
     const last=this.d.h;if(!last||last==='#today'||Date.now()-this.d.t>45*864e5)return;
-    if(!/^#(gram-\d+|day-\d+|plan|practice|me|guide|lib(-[a-z0-9-]+)?)$/.test(last))return;
+    if(!/^#(gram-\d+|read-\d+|day-\d+|plan|practice|me|guide|lib(-[a-z0-9-]+)?)$/.test(last))return;
     try{history.replaceState(null,'',last)}catch(e){try{location.hash=last}catch(x){}}}
 };
 let uimScrollT=null;
@@ -8824,7 +8830,8 @@ function bookCase(ch){
   const id=ch.id,terms=item.vocabulary,sources=BOOK_CASE_SOURCES[id]||[];
   let h='<section class="card bk" id="bk-case-'+id+'" tabindex="-1" style="scroll-margin-top:82px"><h2 class="sec-h">Applied case</h2><h3>'+esc(item.title)+'</h3>'+(bkZh()&&BOOK_CASE_RAW[id]?'<p class="bzh" lang="zh-HK" style="margin:0 0 8px">'+esc(BOOK_CASE_RAW[id].title)+'</p>':'')+
     '<div class="btns"><button class="btn jade" data-act="bk-case-listen" data-c="'+id+'">'+ICON.play+' Play case</button><button class="btn" data-act="bk-case-listen" data-c="'+id+'" data-slow="1">Slow playback</button><button class="btn ghost" data-act="tts-stop">Stop</button></div>';
-  h+=item.setup.split(/\n\n+/).map(function(paragraph){return '<p class="passage" lang="en">'+esc(paragraph)+'</p>'}).join('');
+  const focus=READING_FOCUS.context([...terms,...ch.kw].map(x=>x[0]),item.title);
+  h+=item.setup.split(/\n\n+/).map(function(paragraph){return READING_FOCUS.passage(paragraph,focus)}).join('');
   h+='<details class="dd"><summary>Expressions and usage</summary><div class="rows">'+terms.map(function([term,use],ti){const rz=bkZh()&&BOOK_CASE_RAW[id]&&BOOK_CASE_RAW[id].vocabulary[ti]?BOOK_CASE_RAW[id].vocabulary[ti][1]:'';
     return '<div class="row"><div class="txt"><strong lang="en">'+esc(term)+'</strong>'+(rz?'<div class="zh" lang="zh-HK"><b>'+esc(rz)+'</b></div>':'')+'<div class="zh">'+esc(use)+'</div></div><div class="acts">'+sayBtn(term)+favBtn(term,rz||use)+'</div></div>';
   }).join('')+'</div></details>'+bookCaseQuestions(ch);
@@ -8838,7 +8845,7 @@ function bookLab(ch){
   const lab=ch.lab,id=ch.id;
   const list=items=>'<ol lang="en">'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ol>';
   return '<section class="card bk bklab" id="bk-lab-'+id+'" tabindex="-1"><h2 class="sec-h">Technical lab</h2>'+
-    '<h3 lang="en">'+esc(lab.title)+'</h3><p class="passage" lang="en">'+esc(lab.scenario)+'</p>'+
+    '<h3 lang="en">'+esc(lab.title)+'</h3>'+READING_FOCUS.passage(lab.scenario,READING_FOCUS.context(ch.kw.map(x=>x[0]),lab.title))+
     '<div class="vztw"><table class="vztable" lang="en"><caption class="small muted">Worksheet inputs · simulated data</caption><thead><tr>'+lab.columns.map(cell=>'<th scope="col">'+esc(cell)+'</th>').join('')+'</tr></thead><tbody>'+
     lab.rows.map(row=>'<tr><th scope="row">'+esc(row[0])+'</th>'+row.slice(1).map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
     '<button class="btn" data-act="bk-lab-csv" data-c="'+id+'">Download worksheet data (CSV)</button>'+
@@ -8877,9 +8884,9 @@ function bkQuiz(ch){const st=BKQ[ch.id]||(BKQ[ch.id]={});let right=0,done=0;
   if(done===ch.q.length)h+='<p class="note" style="margin-top:12px">Score '+right+' / '+ch.q.length+'. '+(right===ch.q.length?'Explain one chapter concept in your own words.':'Revisit the paragraphs that support the answers.')+'</p>';
   return h+'</section>'}
 /* 讀本中文輔助（預設開）：章節中文名、關鍵詞中文、案例詞彙同解析、查字中文 */
-function bkZh(){return !(S.set&&S.set.bkzh===false)}
-function bkZhBtn(){const on=bkZh();return '<button class="btn ghost" data-act="bk-zh" aria-pressed="'+on+'" lang="zh-HK">中文輔助：'+(on?'開':'關')+'</button>'}
-function bkZhAct(a){if(a!=='bk-zh')return false;S.set.bkzh=!bkZh();save();renderKeep();toast(bkZh()?'已顯示中文輔助':'已隱藏中文輔助');return true}
+function bkZh(){return S.set.bkzh===true}
+function bkZhBtn(){const on=bkZh();return '<button class="btn ghost" data-act="bk-zh" aria-pressed="'+on+'">Chinese notes: '+(on?'On':'Off')+'</button>'}
+function bkZhAct(a){if(a!=='bk-zh')return false;S.set.bkzh=!bkZh();save();renderKeep();const settings=document.querySelector(".rf-chapter .bksum");if(settings)settings.open=true;toast(bkZh()?'Chinese notes on':'Chinese notes off');return true}
 function bookWordMeaning(word,id){
   const key=String(word).toLowerCase(),ch=bkById(id);
   const applied=BOOK_CASES[id]?.vocabulary.find(([term])=>term.toLowerCase()===key);
@@ -8896,14 +8903,14 @@ function bookChapter(id){
   const ch=bkById(id);if(!ch)return bookHome();const n=bkNum(ch),prev=BOOK[n-2],next=BOOK[n];
   const headings=ch.s.filter(([type])=>type==='h');
   let h=crumb([['Finance in English','lib-book'],['Chapter '+n]]);
-  h+='<section class="bkhead"><div class="k">Chapter '+n+' · '+esc(BOOK_PARTS[ch.part][0].split(' · ')[1])+'</div><h1>'+esc(ch.t)+'</h1>'+(bkZh()&&ch.zh?'<p class="bzh" lang="zh-HK">'+esc(ch.zh)+'</p>':'')+'<div class="bkmeta"><span class="pill">'+esc(ch.lv)+'</span>'+(ch.deep?'<span class="pill ok">In depth</span>':'')+'<span>About '+bkMins(ch)+' min</span><span>'+bkWords(ch)+' words</span></div>'+
-   '<div class="btns"><button class="btn pri" data-act="bk-all" data-c="'+ch.id+'">'+ICON.play+' Play chapter</button><button class="btn" data-act="bk-all" data-c="'+ch.id+'" data-slow="1">Slow</button><button class="btn ghost" data-act="tts-stop">Stop</button>'+bkZhBtn()+
-   (ch.visual?'<button class="btn" data-act="bk-visual-go" data-c="'+id+'">View chart</button>':'')+
-   (BOOK_CASES[id]?'<button class="btn jade" data-act="bk-case-go" data-c="'+id+'">Try the case</button>':'')+
-   (ch.lab?'<button class="btn" data-act="bk-lab-go" data-c="'+id+'">Open technical lab</button>':'')+'</div>'+
-   (ch.ex||ch.roles?'<div class="bktags">'+(ch.ex||[]).map(function(x){return '<span class="pill red">'+esc(x)+'</span>'}).join('')+(ch.roles||[]).map(function(x){return '<span class="pill grey">'+esc(x)+'</span>'}).join('')+'</div>':'')+(bkZh()&&ch.deep&&ch.sum?'<p class="small" lang="zh-HK" style="margin:8px 0 0">'+esc(ch.sum)+'</p>':'')+
-   (headings.length?'<details class="bksum"><summary>In this chapter</summary><ul>'+headings.map(([,heading])=>'<li>'+esc(heading)+'</li>').join('')+'</ul></details>':'')+'</section>';
-  h+='<article class="card bk">'+lpwHintHTML()+bkBody(ch,'app')+'</article>';
+  h+='<section class="bkhead rf-chapter"><div class="k">Chapter '+n+' · '+esc(BOOK_PARTS[ch.part][0].split(' · ')[1])+'</div><h1>'+esc(ch.t)+'</h1>'+(bkZh()&&ch.zh?'<p class="bzh" lang="zh-HK">'+esc(ch.zh)+'</p>':'')+'<div class="bkmeta"><span class="pill">'+esc(ch.lv)+'</span>'+(ch.deep?'<span class="pill ok">In depth</span>':'')+'<span>About '+bkMins(ch)+' min</span><span>'+bkWords(ch)+' words</span></div>'+
+   '<div class="btns"><button class="btn pri" data-act="bk-all" data-c="'+ch.id+'">'+ICON.play+' Play</button><button class="btn" data-act="bk-all" data-c="'+ch.id+'" data-slow="1">Slow</button><button class="btn ghost" data-act="tts-stop">Stop</button>'+
+   (ch.visual?'<button class="btn" data-act="bk-visual-go" data-c="'+id+'">Chart</button>':'')+
+   (BOOK_CASES[id]?'<button class="btn jade" data-act="bk-case-go" data-c="'+id+'">Case</button>':'')+
+   (ch.lab?'<button class="btn" data-act="bk-lab-go" data-c="'+id+'">Lab</button>':'')+'</div>'+
+   '<details class="bksum"><summary>In this chapter</summary><div class="btns">'+bkZhBtn()+'</div>'+(ch.ex||ch.roles?'<div class="bktags">'+(ch.ex||[]).map(function(x){return '<span class="pill red">'+esc(x)+'</span>'}).join('')+(ch.roles||[]).map(function(x){return '<span class="pill grey">'+esc(x)+'</span>'}).join('')+'</div>':'')+(bkZh()&&ch.deep&&ch.sum?'<p class="small" lang="zh-HK" style="margin:8px 0 0">'+esc(ch.sum)+'</p>':'')+
+   (headings.length?'<ul>'+headings.map(([,heading],i)=>'<li><button data-act="jump" data-to="rf-heading-'+i+'">'+esc(heading)+'</button></li>').join('')+'</ul>':'')+'</details></section>';
+  h+='<article class="card bk">'+READING_FOCUS.bar(true)+bkBody(ch,'app')+'</article>';
   h+=bookCase(ch)+(ch.lab?bookLab(ch):'');
   h+='<section class="card"><h2 class="sec-h">Key terms <span class="tag">'+ch.kw.length+'</span></h2><div class="rows">'+ch.kw.map(function(k){const base=k[0].replace(/\s*\([^)]*\)/g,'').trim(),ip=ipaOf(base),meaning=bookWordMeaning(k[0],id);return '<div class="row"><div class="txt"><div class="en">'+esc(k[0])+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div>'+(bkZh()&&k[1]?'<div class="zh" lang="zh-HK"><b>'+esc(k[1])+'</b></div>':'')+(meaning?'<div class="zh">'+esc(meaning)+'</div>':'')+'</div><div class="acts">'+sayBtn(base)+favBtn(base,bkZh()&&k[1]?k[1]:meaning)+'</div></div>'}).join('')+'</div>'+(S.bkw&&S.bkw[ch.id]?'<div class="btns"><span class="pill ok" style="align-self:center">Added to flashcards</span><button class="btn" data-act="bk-cards-go">Review flashcards</button></div>':'<div class="btns"><button class="btn jade" data-act="bk-cards" data-c="'+ch.id+'">Add '+ch.kw.length+' terms to flashcards</button></div>')+'</section>';
   if(ch.kp)h+='<section class="card"><h2 class="sec-h">Key points</h2>'+bkKeyPoints(ch)+'</section>';
@@ -9004,9 +9011,9 @@ const LPW={SEL:'.bp,.bbox p,.bh,.passage,.txt .en,.ex,.word-example-copy>span[la
 let FWV=1;
 const FAVAI={busy:false};
 
-function lpwHintHTML(){return isBookView()
-  ? '<p class="lpw-hint" lang="en"><b>Tap a word</b> to see it in context. <b>Long-press or right-click</b> to save it. Swipe or drag across a sentence to save it and analyse its structure.</p>'
-  : '<p class="lpw-hint">唔識嘅字：<b>撳一下</b>睇意思，<b>長按</b>直接收藏（電腦可撳右鍵）。想收藏<b>整句</b>：對住句子<b>左右掃</b>（或長按後橫拉；電腦用滑鼠橫拖），再睇「🧠 英文邏輯分析」。</p>'}
+
+
+
 
 /* 本機詞典：讀本關鍵詞 → 金融義 → 課程單詞 → 詞族 / 詞根例字 */
 function lpwDict(){
@@ -9195,7 +9202,7 @@ function lpwAiHTML(o){let h='';if(o.busy)h+='<div class="lpw-aibox busy"><span c
   if(o.err&&!o.busy)h+='<div class="lpw-aibox err">'+esc(o.err)+'<div class="lpw-acts" style="margin-top:6px"><button class="btn" data-act="lpw-ai">重試</button>'+(/Key/.test(o.err)?'<a class="btn ghost" href="#me">去設定 Key</a>':'')+'</div></div>';return h}
 function lpwBookHTML(o){
   const hull=viewArg.startsWith('book-hull-');
-  const showTranslation=hull?COMPANION.hullChinese():bkZh();
+  const showTranslation=hull?COMPANION.hullChinese():S.set.bkzh!==false;
   const k=favKey(o.en),on=!!S.fav?.[k],word=lpwBookText(o.en)||lpwBookText(o.w),original=lpwBookText(o.w);
   const ip=lpwBookText(o.ipa||ipaOf(word)),example=lpwBookText(o.ex),phrase=lpwBookText(o.ph?.en),chapter=lpwBookChapter(o.src);
   const meaning=lpwBookText(bookWordMeaning(word,chapter)),phraseMeaning=phrase?lpwBookText(bookWordMeaning(phrase,chapter)):'';
