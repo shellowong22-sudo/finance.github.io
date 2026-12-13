@@ -1,0 +1,59 @@
+.desk,.desk-test,.desk-link{font-family:var(--font-body);color:var(--ink);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.desk{scroll-margin-top:78px;margin:20px 0;padding:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:16px}
+.desk .desk-label,.desk-link small{display:block;color:var(--accent-text);text-transform:uppercase;font-weight:750;letter-spacing:1px;font-size:11px}
+.desk h3{font:700 23px/1.24 var(--font-display);margin:5px 0 8px}
+.desk p,.desk-test p{font-size:15px;line-height:1.6;margin:9px 0}
+.desk-panel{background:var(--surface);border-radius:12px;padding:12px;margin:14px 0 10px;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.desk-line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.desk-line strong{font-size:21px;color:var(--jade)}
+.desk-line span[aria-live]{flex:1 1 110px;font-size:13px;color:var(--muted)}
+.desk-line button{background:none;color:var(--jade);border:0;min-height:42px;padding:3px 8px;font-weight:650}
+.desk-chart{display:block;margin:2px auto;width:100%;max-width:500px;overflow:visible}
+.desk-chart text{font:13px var(--font-body);fill:var(--muted)}
+.desk-chart path{stroke:var(--line)}
+.desk-chart .desk-target{stroke:var(--accent-text);stroke-width:1.6;stroke-dasharray:5 4}
+.desk-chart polyline{stroke:var(--jade);stroke-width:2.5;fill:none}
+.desk-chart circle{fill:var(--jade)}
+.desk-chart [data-focus] circle{fill:var(--accent-text)}
+.desk-key{font-size:12px;color:var(--accent-text);margin:0 0 12px;text-align:center}
+.desk-key:before{content:"";display:inline-block;vertical-align:middle;width:24px;margin-right:6px;border-top:2px dashed}
+.desk input[type=range]{display:block;width:100%;accent-color:var(--jade);height:40px;margin:0;padding:0}
+.desk .desk-note{border-left:3px solid var(--accent);padding-left:12px}
+.desk summary,.desk-test summary,.desk-next{font-size:14px;color:var(--jade);font-weight:650;cursor:pointer;padding-block:9px}
+.desk-next{display:block;border-top:1px solid var(--line);padding-bottom:0;margin-top:6px}
+.desk table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;font-variant-numeric:tabular-nums}
+.desk td,.desk th{border-bottom:1px solid var(--line);text-align:right;padding:5px 2px}
+.desk td:first-child,.desk th:first-child{text-align:left}
+.desk-test{margin:12px 0;background:var(--surface);border-radius:12px;padding:14px;border:1px solid var(--line)}
+.desk-test label{display:block;font-weight:650}
+.desk-test>div{display:flex;gap:8px;margin-top:10px}
+.desk-test input{flex:1;min-width:0;width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;font-size:16px;min-height:44px;color:var(--ink);padding:6px 10px}
+.desk-test p:empty{display:none}
+.desk-good{color:var(--ok)}
+.desk-retry{color:var(--warn)}
+.desk-link{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;border-inline-start:4px solid var(--accent)}
+.desk-link b{font-size:17px;display:block;margin-block:3px}
+.desk-link span:last-child{font-size:26px;color:var(--jade)}
+.tile .desk-count{display:flex;align-items:baseline;gap:7px;margin-bottom:5px;color:var(--accent-text);font-size:11px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
+.tile .desk-count b{color:var(--jade);font:700 26px/1 var(--font-display);letter-spacing:0}
+@media(max-width:500px){
+ .desk{padding:12px;margin-inline:-6px}
+ .desk-panel{padding:10px}
+ .desk h3{font-size:21px}
+ .desk-chart text{font-size:15px}
+ .desk-test{padding:10px}
+}
+
+
+.desk [data-breakdown]:not(:empty){border-top:1px solid var(--line);padding-top:9px;margin-top:8px}
+.desk [data-breakdown] p,.desk .desk-matrix{font-size:13px;margin:5px 0}
+.desk .desk-matrix caption{text-align:left;padding-block:6px;color:var(--muted)}
+.desk .desk-matrix td,.desk .desk-matrix th{vertical-align:middle;text-align:center;padding:6px 2px}
+.desk-hit{background:var(--ok-soft);color:var(--ok)}
+.desk-miss{background:var(--bad-soft);color:var(--bad)}
+.desk .desk-path{margin-bottom:12px}
+.desk-bridge{display:grid;grid-template-columns:6em 1fr 3em;align-items:center;gap:5px;font-size:13px;line-height:2}
+.desk-bridge strong{text-align:right}
+.desk-bridge i{height:10px;background:var(--surface-2);position:relative}
+.desk-bridge i:before{content:"";position:absolute;left:50%;top:-2px;height:14px;border-left:1px solid var(--muted)}
+.desk-bridge b{position:absolute;top:0;height:100%;border-radius:3px}
