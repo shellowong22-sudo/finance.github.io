@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c903812613">
+<meta name="app-ver" content="c903912613">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
 <link rel="stylesheet" href="course/book-markets-study.css?v=c903812613">
+<link rel="stylesheet" href="course/book-atlas.css?v=c903912613">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
 <link rel="stylesheet" href="course/companion.css?v=c903012612">
@@ -24,7 +25,7 @@
 <meta name="apple-mobile-web-app-title" content="金融英文180天">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script>window.__PWA=true;if(/^#lib-book(?:-|$)/.test(location.hash)){document.documentElement.classList.add('reader-opening');document.documentElement.lang='en';document.title='Finance in English'}</script>
+<script>window.__PWA=true;if(/^#lib-book(?:-|$)/.test(location.hash)){document.documentElement.classList.add('reader-opening');document.documentElement.lang='en';document.title=location.hash.startsWith('#lib-book-atlas')?'Bloomberg in Practice':'Finance in English'}</script>
 <style>
 /* 專業金融風：深海軍藍 + 金色點綴。手機單欄 + 底部導航；電腦寬屏左側導航 */
 :root{
@@ -846,7 +847,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 <header class="top"><div class="in"><div class="brand">180天香港金融英文<small>HK Finance English</small></div><div id="topStat" style="display:flex;gap:6px"></div><a class="tsearch" href="#lib-search" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></header>
 <main class="wrap" id="app">
   <div id="loading" class="card" style="margin-top:24px">
-    <p style="margin:0"><b class="load-course">正在載入學習程式…</b><b class="load-reader">Opening Finance in English…</b></p>
+    <p style="margin:0"><b class="load-course">正在載入學習程式…</b><b class="load-reader">Opening reader…</b></p>
     <p class="small muted" id="loadHint" style="margin:6px 0 0"><span class="load-course">通常一秒內完成。</span><span class="load-reader">Loading chapters and exercises.</span></p>
   </div>
   <noscript><div class="card err">此程式需要啟用 JavaScript。請在瀏覽器設定中開啟，或改用 Chrome / Edge / Safari 打開。</div></noscript>
@@ -5478,6 +5479,8 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/book-deep-hkd.js?v=c902412607"></script>
 <script src="course/book-deep-common.js?v=c902412607"></script>
 <script src="course/book-markets-study.js?v=c903812613"></script>
+<script src="course/book-atlas-data.js?v=c903912613"></script>
+<script src="course/book-atlas.js?v=c903912613"></script>
 <script src="course/book-desk.js?v=c903812613"></script>
 <script>
 'use strict';
@@ -6634,7 +6637,7 @@ function buildCards(today,info){
 function flashcardWord(key){
   const lex=typeof COURSE_LEXICON==='undefined'||!key?null:COURSE_LEXICON.find(key);
   const known=WMAP[key];
-  const handout=typeof STUDY!=='undefined'&&(PR.src==='study'||PR.src==='fav'||PR.src==='due')&&STUDY.source(S.fav[key]?.src);
+  const handout=typeof STUDY!=='undefined'&&(PR.src==='study'||PR.src==='fav'||PR.src==='due')&&(STUDY.source(S.fav[key]?.src)||/^atlas\d+$/.test(S.fav[key]?.src));
   const word=handout?S.fav[key]:PR.src==='lexicon'&&lex&&lex.k===key?lex:known||S.fav[key]||lex||{en:key,zh:''};
   if(word.ex)return word;
   const sample=lex?.ex?lex:known;
@@ -6979,7 +6982,7 @@ function updateChrome(){
     if(labels[v])link.lastChild.textContent=labels[v][Number(english)];
   }
   document.querySelector('.nav')?.setAttribute('aria-label',english?'Main navigation':'主導航');
-  const title=english?'Finance in English':'180天香港金融英文';
+  const title=english?(viewArg?.startsWith('book-atlas')?'Bloomberg in Practice':'Finance in English'):'180天香港金融英文';
   for(const brand of document.querySelectorAll('.brand,.nbrand'))brand.firstChild.textContent=title;
   document.title=title;document.documentElement.lang=english?'en':'zh-HK';
   document.documentElement.classList.remove('reader-opening');
@@ -8485,6 +8488,7 @@ function vLib(arg){
     if(arg==='email')return emailPage();
     if(arg==='logic'&&typeof lgPage==='function')return lgPage();
     if(arg==='book')return bookHome();
+    if(/^book-atlas(?:-|$)/.test(arg)&&typeof ATLAS!=='undefined')return ATLAS.view(arg);
     if(arg==='book-glossary')return bookGlossary();
     if(arg==='book-talk')return bookChartTalk();
     if(arg.indexOf('book-')===0)return bookChapter(arg.slice(5));
@@ -8511,6 +8515,7 @@ function libHome(){
    '<a class="tile" href="#lib-pron"><span class="n">48</span><div class="k">Pronunciation</div><h3>發音系統課</h3><p>48 個音標 · 拼讀規律 · 18 組易混音聽辨 · 廣東話母語者十大難點 · 節奏與語調。已完成 '+doneP+' / '+totalP+' 個模塊。</p></a>'+
    '<a class="tile" href="#lib-logic"><span class="n">12</span><div class="k">Thinking in English</div><h3>英文邏輯思維訓練</h3><p>結論先行、抓主幹、連接詞、因果方向、PREP 結構、語氣分寸；用讀本真句子出題：選連接詞、因果方向、句子功能、搵動詞、排邏輯鏈、開口講。</p></a>'+
    '<a class="tile" href="#lib-book"><div class="desk-count"><b>'+BOOK.length+'</b> chapters</div><h3>Finance in English</h3><p>Practise Bloomberg workflows, read charts and write a desk note. Includes '+BOOK.filter(ch=>ch.lab).length+' downloadable worksheets.</p></a>'+
+   (typeof ATLAS!=="undefined"?ATLAS.home():"")+
    '<a class="tile" href="#lib-roots"><span class="n">'+(PREFIX.length+SUFFIX.length+ROOT.length)+'</span><div class="k">Word Parts</div><h3>詞根詞綴</h3><p>'+PREFIX.length+' 個前綴 · '+SUFFIX.length+' 個後綴 · '+ROOT.length+' 個詞根 · '+FAMILY.length+' 組詞族 · 熟詞生義 · 拆詞測驗。</p></a>'+
    '<a class="tile" href="#lib-usage"><div class="k">English Usage</div><h3>介詞、冠詞與搭配</h3><p>用記憶方法、例句拆解和易混對照，練習選對自然的英文表達。</p></a>'+
    '<a class="tile" href="#lib-gram"><span class="n">'+(DAY_COUNT/2)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>跟着 180 天課程學文法。75 節新課、12 次複習、3 次階段測試，按進度接着學。</p></a>'+
@@ -9037,6 +9042,7 @@ function bkSayHTML(cid,i){const ch=bkById(cid),t=ch&&BKSAY[cid]&&BKSAY[cid][i];i
    '<div class="btns" style="margin-top:12px"><button class="btn '+(done?'ghost':'jade')+'" data-act="bks-done" data-k="'+k+'">'+(done?'Undo completion':'Mark as practised')+'</button></div>';
 }
 function bookAct(a,ds){
+  if(a.startsWith('atlas-')&&typeof ATLAS!=='undefined'){ATLAS.act(a,ds);return true}
   if(a.startsWith('market-')&&typeof MARKET!=='undefined'){MARKET.act(a,ds);return true}
   switch(a){
   case 'kw':{const ch=bkById(ds.c),k=ch&&ch.kw[+ds.i];if(!k)return true;const base=k[0].replace(/\s*\([^)]*\)/g,'').trim(),ip=ipaOf(base),meaning=bookWordMeaning(k[0],ch.id);TTS.speak(base,{quiet:true});toast(k[0]+(ip?'  /'+ip+'/':'')+(meaning?' · '+meaning:''));return true}
@@ -9232,6 +9238,7 @@ function favRekey(oldK,newEn){
 }
 function favSrcLink(src){
   src=String(src||'');let m;
+  if((m=/^atlas(\d+)$/.exec(src))&&typeof ATLAS!=='undefined'&&ATLAS.cases.has(+m[1]))return '<a href="'+ATLAS.link(+m[1])+'">Bloomberg in Practice</a>';
   const source=typeof STUDY!=='undefined'&&STUDY.source(src);
   if(source)return source;
   if(/^c\d+$/.test(src)){const ch=bkById(src);if(ch)return '<a href="#lib-book-'+src+'">'+(isBookView()?'Chapter '+bkNum(ch):'讀本第 '+bkNum(ch)+' 章')+'</a>'}

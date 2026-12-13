@@ -1,0 +1,63 @@
+.at{max-width:760px;margin:auto;color:var(--ink);overflow-wrap:anywhere;line-height:1.55}
+.at [hidden]{display:none!important}
+.at-head,.at-cover{padding:16px 0 0}
+.at-cover{background:linear-gradient(115deg,#0d243f,#18476a);color:#f7f9ff;padding:26px 22px 16px;border-radius:var(--radius);position:relative;isolation:isolate;overflow:hidden}
+.at-cover:before{content:"";position:absolute;inset:0 0 0 43%;opacity:.22;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 6%,#7cdcc5 6% 10%);clip-path:polygon(0 85%,24% 57%,36% 71%,65% 26%,73% 37%,100% 0,100% 100%,0 100%)}
+.at h1,.at h2,.at h3{font-family:var(--font-display);line-height:1.16;margin:8px 0;color:inherit}
+.at h1{font-size:clamp(26px,5vw,36px)}
+.at h2{font-size:24px}
+.at h3{font-size:21px}
+.at h3 a{color:inherit;text-decoration:none}
+.at .at-cover p{margin:8px 0 16px;max-width:32ch;color:#e2edfa}
+.at-cover small,.at-head small{color:var(--accent-text);font:750 11px/1.4 var(--font-body);letter-spacing:1.3px;text-transform:uppercase}
+.at-cover small{color:#f4d488}
+.at-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0}
+.at .btn{margin:0;font-size:14px;padding:9px 13px;min-height:42px;line-height:1.35;white-space:normal;max-width:100%}
+.at .at-cover .btn{background:#f2d388;border:none;color:#142b40}
+.at .btn[aria-pressed=true]{background:var(--jade-soft);color:var(--jade);border-color:var(--jade)}
+.at input{background:var(--surface-2);color:var(--ink);font:16px var(--font-body);width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px}
+.at-directory>.at-actions{margin-top:0}
+.at-status{font-size:13px;color:var(--muted);margin:14px 0}
+.at-row{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:14px 0;text-decoration:none;color:var(--ink);line-height:1.35}
+.at-row em{font:normal 22px var(--font-display);color:var(--accent-text)}
+.at-row small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.at-row span:last-child{margin-left:auto;white-space:nowrap;font-size:13px;font-weight:650;color:var(--jade)}
+.at-row:hover b,.at-ex h3 a:hover{text-decoration:underline}
+.at .at-page{padding:clamp(16px,4vw,30px)}
+.at .bp{font:18px/1.68 var(--font-display);margin:10px 0;text-align:left}
+.at-ex{padding:16px 0 8px;border-top:1px solid var(--line);margin-top:16px}
+.at .bsay{vertical-align:middle;margin:0 0 0 3px}
+.at-flow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:14px;font-weight:650;color:var(--jade);background:var(--jade-soft);border-radius:10px;padding:10px 12px;line-height:1.3;text-align:center;margin:14px 0}
+.at-flow b{font-size:20px}
+.at-related{font-size:14px}
+#at-lab{background:var(--surface-2);border:1px solid var(--line);padding:18px;border-radius:16px;margin:20px 0 28px}
+.at-figure{background:var(--surface);padding:16px;border-radius:10px;margin:15px 0;font-variant-numeric:tabular-nums}
+.at-figure svg{display:block;width:100%;max-width:450px;margin:auto}
+.at-figure text{text-anchor:middle;font:600 13px var(--font-body);fill:var(--ink)}
+.at-bar{display:flex;align-items:center;gap:8px;font-size:14px}
+.at-bar b{margin-left:auto}
+.at-bar i{width:10px;height:10px;border-radius:50%}
+.at-track{display:flex;gap:1px;border-radius:4px;overflow:hidden;height:11px;margin:4px 0 12px;background:var(--surface-2)}
+.at-track:first-child{height:22px}
+.at-track:last-child{margin-bottom:0}
+#at-answer{flex:1;max-width:140px}
+#at-feedback{color:var(--jade);font-weight:650;font-size:14px}
+#at-lab summary{cursor:pointer;font-weight:650;padding:10px 0;color:var(--jade)}
+#at-lab p{margin:6px 0}
+#at-quiz{scroll-margin-top:84px}
+#at-options{display:grid;gap:10px}
+@media(max-width:480px){
+ .at .btn{font-size:13px;padding:9px}
+ .at .at-directory{padding:12px}
+ .at-row{gap:9px}
+ .at-row small{font-size:13px}
+ .at .bp{font-size:17px}
+ #at-lab{padding:12px;margin-inline:-6px}
+ .at-figure{padding:12px}
+ .at-cover{padding:20px 16px 12px}
+}
+.at-drill{background:var(--surface-2);border-left:3px solid var(--accent-text);padding:15px 16px;border-radius:0 12px 12px 0;margin-top:18px}
+.at-drill summary{color:var(--jade);font-weight:650;cursor:pointer;line-height:1.4;padding:10px 0}
+.at-drill .bp:last-child{margin-bottom:0}
+#at-lab,.at-ex,.at-drill{scroll-margin-top:75px}
+@media(max-width:480px){.at-figure text{font-size:16px}.at-flow{font-size:13px}}
