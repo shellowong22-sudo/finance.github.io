@@ -92,7 +92,29 @@
   .ml-grade.grade .btn small{font-size:10px}
   .ml-daily .btn.pri{font-size:13px;padding-inline:9px}
 }
-.ml-last{float:right;font-size:12px;color:var(--jade);margin:1px 0 3px 5px}
+/* A review status belongs to the heading, never beside the next card. */
+.ml-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;line-height:1.5;font-variant-numeric:tabular-nums}
+.ml-last{margin-inline-start:auto;font-size:12px;color:var(--jade)}
+.ml-word{width:100%;max-width:36rem;container-type:inline-size;margin-inline:auto;padding:18px 0;overflow-wrap:anywhere}
+.ml-word .big{font-size:clamp(26px,8.5vw,34px);text-wrap:balance}
+@supports (width:1cqi){
+  .ml-word .big{font-size:clamp(18px,calc(150cqi / var(--word-length)),34px)}
+}
+.ml-word .ipa{white-space:normal}
+.ml-word>.acts{gap:8px;margin:2px 0}
+.ml-word>.acts .ic{width:40px;height:40px}
+.ml-word .ans{font-size:18px;line-height:1.5;text-wrap:balance}
+.ml-word .ml-note{width:100%;font-size:14px;line-height:1.6;text-align:start;white-space:pre-line}
+.ml-word .word-example{width:100%;text-align:left;border-radius:0 10px 10px 0;padding:10px 10px 10px 12px;margin-top:3px}
+.ml-word .word-example-copy{font-size:16px;line-height:1.6}
+.ml-word .word-example .zh{color:var(--muted);font-size:14px;margin-top:5px}
+.ml-word .word-example mark.fw{font-weight:inherit;background:none;text-decoration-thickness:1px;padding:0}
+.ml-word .word-example mark:not(.fw){color:var(--accent-text)}
+@media(max-width:600px){
+  .seg.hs-source.ml-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg.hs-source.ml-sources button{min-height:40px;padding:6px 3px;white-space:normal}
+  .ml-sources button:last-child:nth-child(odd){grid-column:1/-1}
+}
 .ml-daily .ml-tools .btn.ghost{border:0;background:transparent;box-shadow:none}
 .ml-daily .ml-tools .btn.ghost:hover{color:var(--jade)}
 .ml-daily .wrow .acts .ic{min-width:38px;min-height:38px}
@@ -122,7 +144,6 @@
 .ml-daily .wrow{scroll-margin-top:124px}
 .ml-daily .txt .en{word-break:normal}
 .ml-step summary{padding-inline:4px}
-.ml-last{line-height:1.5}
 .ml-daily .ml-line .ml-link{min-height:40px}
 .ml-card-caption{font-size:13px;color:var(--muted);font-weight:500}
 .ml-daily .ml-tools{justify-content:space-between}

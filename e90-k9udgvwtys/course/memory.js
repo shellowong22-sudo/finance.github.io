@@ -20,8 +20,9 @@ const MEMORY=(()=>{
     S.srs[k]=schedule(old,g);
     S.log[dkey()]=1;
   }
-  function hint(){
-    return FC?.last?'<span class="ml-last" role="status">上個詞 · '+esc(FC.last)+'</span>':'';
+  function cardMeta(source){
+    const last=FC.last?'<span class="ml-last" role="status">上個詞 · '+esc(FC.last)+'</span>':'';
+    return '<div class="ml-meta small muted"><span>'+(FC.i+1)+' / '+FC.keys.length+esc(source)+'</span>'+last+'</div>';
   }
   const names=['核心','重點','識別'];
   const tips=['能聽、能拼，也能用在對話中','記住意思和常用搭配','讀到時能認出意思'];
@@ -163,7 +164,7 @@ const MEMORY=(()=>{
     const prompt=listening?'<div class="ml-listen"><button class="btn pri" data-say="'+esc(w.en)+'">'+ICON.spk+' 播放單詞</button>'+sayBtn(w.en,true)+'</div>':
       '<div class="ml-clue">'+(mode===4&&q.cloze?esc(q.cloze.sentence):esc(w.zh))+'</div>'+
       '<p class="small muted">'+(mode===4&&q.cloze?esc(w.zh)+' · ':'')+'首字母 '+esc(form[0])+' · '+form.length+' 個字元</p>';
-    return hint()+'<p class="small muted">'+(FC.i+1)+' / '+FC.keys.length+' · '+modes[mode]+'</p><div class="flash">'+prompt+
+    return cardMeta(' · '+modes[mode])+'<div class="flash">'+prompt+
       (mode===2?'<div class="ml-opts">'+q.options.map((o,i)=>'<button class="btn" data-act="ml-check" data-id="'+i+'">'+esc(o)+'</button>').join('')+'</div>':inputBox())+
       '<button class="ml-link" data-act="ml-skip">想不起來，查看答案</button></div>';
   }
@@ -231,7 +232,7 @@ const MEMORY=(()=>{
   document.addEventListener('keydown',e=>{
     if(e.target.id==='ml-input'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();check({},false)}
   });
-  return {hint,blank,daily,wordList,levels,current,selectWord,plan,schedule,ready,seen,mastered,when,grade,gradeButtons,action,start,header,exercise,feedback,retryGrade,aid,
+  return {cardMeta,blank,daily,wordList,levels,current,selectWord,plan,schedule,ready,seen,mastered,when,grade,gradeButtons,action,start,header,exercise,feedback,retryGrade,aid,
     wrong:()=>quiz?.round===FC&&quiz.key===FC.keys[FC.i]&&quiz.result===false,
     testing:()=>PR.src==='lexicon'&&mode>0,
     reset:()=>{filter=null;mode=0;quiz=null}};
