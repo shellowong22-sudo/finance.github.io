@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c903212612">
+<meta name="app-ver" content="c903312612">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
@@ -839,7 +839,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 
 
 </style>
-<link rel="stylesheet" href="course/learning.css?v=c903212612">
+<link rel="stylesheet" href="course/learning.css?v=c903312612">
 </head>
 <body>
 <header class="top"><div class="in"><div class="brand">180天香港金融英文<small>HK Finance English</small></div><div id="topStat" style="display:flex;gap:6px"></div><a class="tsearch" href="#lib-search" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></header>
@@ -5438,7 +5438,7 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/lexicon-examples.js"></script>
 <script src="course/lexicon.js?v=c903212612"></script>
 <script src="course/memory.js?v=c903212612"></script>
-<script src="course/grammar-lab.js?v=c903212612"></script>
+<script src="course/grammar-lab.js?v=c903312612"></script>
 <script src="course/transfer-foundation.js"></script>
 <script src="course/transfer-intermediate.js"></script>
 <script src="course/transfer-advanced.js?v=c901312602"></script>
@@ -5605,7 +5605,7 @@ function blockDesc(n,k){
   if(t==='lesson'){const l=L[n];return ({
     pron:'本輪發音重點：'+pron+'。'+(n===1?'先認 26 個字母的讀法，再聽拼寫寫出姓氏。':'')+'必做：核心句型每句跟讀 3 次，再遮住英文講一次。'+(spacedDays(n).length?'再溫故 '+spacedDays(n).map(function(x){return x.o}).join('、')+' 日前的句子（揀 8 句）。':'')+(l.pronCue?' '+l.pronCue:''),
     vocab:'必做：'+(assigned?'用閃卡分批學今日 '+assigned+' 個單詞。':'用閃卡練本日單詞。')+'選做：聽讀本課 '+l.themes.length+' 個主題詞的例句。',
-    gram:'必做：理解今日文法，做完練習題並看懂解析。選做：例句跟讀、句型替換，以及用這個文法自己講或寫 8 句。',
+    gram:[l.gram.t,...GRAMMAR_LAB.topicsFor(n)].join(' → '),
     listen:'必做：聽力理解題。選做：「App 內精聽」盲聽及跟字聽，以及聽寫今日句子和溫故句子。',
     speak:'必做：對話每句台詞講到 80 分以上。選做：角色扮演、中譯英 '+(l.tr||[]).length+' 句、口語任務、話題自由講'+(bk?'、講讀本圖表':'')+'；每次睇完糾正再講。',
     read:'必做：完成今日閱讀和理解題。選做：逐句朗讀文章'+(bk?'，以及讀今日讀本章節並做練習題':'')+'。'
@@ -5613,7 +5613,7 @@ function blockDesc(n,k){
   return ({
     pron:sc+'發音重點複習：'+pron+'。影子跟讀 10 句（85 分以上），再遮住英文，睇中文講出'+sc+'核心句型。',
     vocab:vocabStart+(n%2?'再用例句複習主題詞。':t==='test'?'完成 20 題主題詞彙測驗。':'按需要展開主題詞複習。'),
-    gram:'做綜合文法練習，再為'+sc+'每個文法點自己講或寫 2 句。',
+    gram:'先做綜合題，再重溫'+sc+'學過的句型。答錯時可以逐題重做。',
     listen:'做聽力理解題；用「App 內精聽」把'+sc+'對話同文章每段盲聽一次；隨機聽寫（今日 20 句 85% 以上）；數字聽力答對 10 題。',
     speak:'綜合中譯英（未睇答案先講）；'+sc+'對話任揀台詞重講。'+(t==='test'?'完成階段口語任務，並回答追問。':'用一個話題整理本輪學到的內容。'),
     read:'完成'+(t==='test'?'階段':'本輪')+'閱讀和理解題，逐句朗讀全文（80 分以上）。'
@@ -6088,6 +6088,7 @@ let FC=null,DT=null,SP=null,TK=null;
 /* ---------- 每日學習：分步模式 ---------- */
 const dayNotesOpen=new Set();
 function stepOf(n){
+  if(location.hash==='#gram-'+n)return 'gram';
   const st=S.step[n];if(st&&blocksFor(n).some(function(b){return b.k===st}))return st;
   const d=S.done[n]||{},next=blocksFor(n).find(function(b){return !d[b.k]});
   return next?next.k:blocksFor(n)[blocksFor(n).length-1].k;
@@ -6128,7 +6129,7 @@ function stepCards(n,k){
   if(t==='lesson'){const l=L[n];
     if(k==='pron')return (n===1?cardAbc():'')+cardPronFocus(n)+cardSents(n)+cardSpaced(n);
     if(k==='vocab')return cardDailyWords(n)+transfer+(typeof cardParts==='function'?cardParts(n):'');
-    if(k==='gram')return cardGram(n)+(l.gx&&l.gx.length?cardGx('g'+n,l.gx,'文法練習','先自己選，再看解析'):'')+(l.pt&&l.pt.length?cardPt(n):'')+cardGramOwn(n);
+    if(k==='gram')return cardGram(n)+(l.gx&&l.gx.length?cardGx('g'+n,l.gx,'文法練習','先自己選，再看解析'):'')+GRAMMAR_LAB.study(n)+(l.pt&&l.pt.length?cardPt(n):'')+cardGramOwn(n)+GRAMMAR_LAB.nav(n);
     if(k==='listen')return transfer+cardLq('d'+n)+cardListenPlay(n)+cardListen(n);
     if(k==='speak')return transfer+(n>=121?cardTask(n):'')+cardDlg(n,0)+(l.dlg2&&l.dlg2.length?cardDlg(n,1):'')+(l.tr&&l.tr.length?cardTr('t'+n,l.tr,'中譯英口頭翻譯','看中文，先大聲說出英文，再看答案'):'')+(n<121?cardTask(n):'')+cardTopic(n)+cardChartSay(n)+(typeof cardCbLink==='function'?cardCbLink(n):'');
     if(k==='read')return transfer+(l.read?readCard('d'+n,l.read,'今日閱讀')+cardReadAloud(l.read):cardRead(n))+(typeof cardBookLink==='function'?cardBookLink(n):'')+(typeof cardDocLink==='function'?cardDocLink(n):'');
@@ -6137,7 +6138,7 @@ function stepCards(n,k){
   const days=srcDays(n),test=t==='test',scope=test?'本階段':'本輪';
   if(k==='pron')return cardReviewOverview(n)+cardPronFocus(n)+cardShadowWeek(n)+cardWeekSents(n);
   if(k==='vocab')return cardDailyWords(n)+transfer+(test&&!(n%2)?cardQuiz('t'+n,wordsOf(days),20,'階段詞彙測驗'):'')+(n%2?cardWeekEx(n):'');
-  if(k==='gram'){const gx=gatherGx(n,test?15:10);return (gx.length?cardGx('rg'+n,gx,'綜合文法練習','從'+scope+'隨機抽題'):'<section class="card"><p class="muted" style="margin:0">'+scope+'暫無文法題。</p></section>')+cardRvGramOwn(n)}
+  if(k==='gram'){const gx=gatherGx(n,test?15:10);return (gx.length?cardGx('rg'+n,gx,'綜合文法練習','從'+scope+'隨機抽題'):'<section class="card"><p class="muted" style="margin:0">'+scope+'暫無文法題。</p></section>')+GRAMMAR_LAB.review(n)+cardRvGramOwn(n)+GRAMMAR_LAB.nav(n)}
   if(k==='listen')return transfer+cardLq('w'+n)+cardListenPlay(n)+cardDictReview(n);
   if(k==='speak'){const tr=gatherTr(n,test?15:10);return transfer+(test?cardReviewSpeak(n):'')+(tr.length?cardTr('rt'+n,tr,'綜合中譯英','從'+scope+'隨機抽題'):'')+cardWeekDlg(n)+(test?'':cardReviewSpeak(n))}
   if(k==='read')return transfer+(READ[unitOf(n)]?readCard(String(n),READ[unitOf(n)],test?'階段閱讀':'本輪閱讀')+cardReadAloud(READ[unitOf(n)]):'');
@@ -6366,7 +6367,7 @@ function cardSents(n){const rc=rcOn('sents');return '<section class="card" id="s
 function cardGram(n){
   const g=L[n].gram,ref=typeof COURSE_PRACTICE==='undefined'?null:COURSE_PRACTICE.reference(unitOf(n));
   return '<section class="card gram" id="gram"><h2 class="sec-h">文法 <span class="tag">Grammar</span></h2><h3 style="font-size:16px;margin-bottom:6px">'+esc(g.t)+'</h3><p>'+esc(g.d)+'</p><div class="rows">'+g.x.map(rowSent).join('')+'</div>'+
-    (ref?'<div class="btns"><a class="btn" href="#lib-usage-'+esc(ref[0])+'">'+esc(ref[1])+' ›</a></div>':'')+GRAMMAR_LAB.link(n)+'</section>';
+    (ref?'<div class="btns"><a class="btn" href="#lib-usage-'+esc(ref[0])+'">'+esc(ref[1])+' ›</a></div>':'')+'</section>';
 }
 function cardDlg(n,w){
   w=w===1?1:0;
@@ -6441,7 +6442,7 @@ function clearGrammarSession(){
 }
 function hashStr(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%100000;return h}
 function cardGx(key,items,title,sub){
-  const st=GXS[key]||(GXS[key]={});
+  const st=GXS[key]||(GXS[key]=GRAMMAR_LAB.restore(key,items));
   let done=0,right=0;
   let h='<section class="card" id="gx-'+esc(key)+'"><h2 class="sec-h">'+esc(title)+' <span class="tag">Grammar · '+items.length+' 題</span></h2><p class="small muted" style="margin:0 0 6px">'+esc(sub)+'</p>';
   items.forEach(function(it,i){
@@ -6456,7 +6457,10 @@ function cardGx(key,items,title,sub){
     if(pick!==undefined&&pick!==it.a)h+='<button class="ml-link" data-act="gx-retry" data-i="'+i+'" data-key="'+esc(key)+'">重做這一題 ›</button>';
     h+='</div>';
   });
-  if(done===items.length)h+='<p class="note" style="margin-top:10px">得分 '+right+' / '+items.length+'。把每個完整句子大聲讀 3 遍。</p>';
+  if(done===items.length){
+    h+='<p class="note" style="margin-top:10px">得分 '+right+' / '+items.length+'。把每個完整句子大聲讀 3 遍。</p>';
+    if(key!=='mg'&&right===done)h+='<button class="ml-link" data-act="gx-repeat" data-key="'+esc(key)+'">遮住答案再練一次 ›</button>';
+  }
   return h+'</section>';
 }
 /* 中譯英口頭翻譯 */
@@ -6687,7 +6691,7 @@ function pTalk(){
 let MG=null;
 function misCount(){try{return Object.keys(S.mis.g).filter(function(id){return GXMAP[id]}).length+Object.keys(S.mis.s).length}catch(e){return 0}}
 function misTrim(o,max){const k=Object.keys(o);if(k.length<=max)return;k.sort(function(a,b){return (o[a].t||0)-(o[b].t||0)}).slice(0,k.length-max).forEach(function(x){delete o[x]})}
-function misGx(it,right){try{if(!it||!it.id)return;if(right){delete S.mis.g[it.id]}else{const c=S.mis.g[it.id];S.mis.g[it.id]={t:Date.now(),n:(c&&c.n||0)+1};misTrim(S.mis.g,300)}}catch(e){}}
+function misGx(it,right,key){try{if(!it||!it.id)return;if(right){delete S.mis.g[it.id]}else{const c=S.mis.g[it.id];S.mis.g[it.id]={t:Date.now(),n:(c&&c.n||0)+1,key:key==='mg'?c?.key:key};misTrim(S.mis.g,300)}}catch(e){}}
 function misSent(en,zh,score,dict,eng){try{if(!en)return;if(!dict){pgSay(en,score);if(SP&&SP.rc&&!SP.peek&&SP.en===en&&eng!=='local')pgRecall(en,score)}if(score>=85){delete S.mis.s[en]}else if(score<70){const c=S.mis.s[en];S.mis.s[en]={zh:zh||'',t:Date.now(),n:(c&&c.n||0)+1,sc:score};misTrim(S.mis.s,150)}}catch(e){}}
 function pMis(){
   const g=Object.keys(S.mis.g).filter(function(id){return GXMAP[id]}),sk=Object.keys(S.mis.s);
@@ -6843,8 +6847,8 @@ function vMe(){
   const scores=TESTS.filter(function(n){return S.quiz['t'+n]!=null}).map(function(n){return '第 '+n+' 天測驗 '+S.quiz['t'+n]+'%'});
   if(scores.length)h+='<p class="small muted" style="margin:10px 0 0">'+scores.join(' · ')+'</p>';
   h+='</section>';
-  const right=Object.keys(S.grammarRight).filter(k=>/^(?:r?g\d+|ge-)/.test(k)).reduce((a,k)=>a+GRAMMAR_LAB.score(k),0);
-  h+='<section class="card"><h2 class="sec-h">掌握進度</h2><div class="ml-line"><span>萬詞詞庫</span><b>'+COURSE_LEXICON.mastered(S.srs)+' / 10,000</b></div><p class="small muted">連續三次評為「認識」或「熟練」才計入掌握。只收藏、答錯或選「模糊」都不算。</p><div class="ml-line"><span>文法圖解</span><b>'+Object.values(S.grammarLab).filter(v=>v===1).length+' / 32</b></div><p class="small muted">新版文法練習目前答對 '+right+' 題（各份練習分開計算）。</p><div class="btns"><button class="btn pri" data-act="go-cards">複習到期詞 · '+info.due.length+'</button><a class="btn" href="#lib-gram">語法總表</a></div></section>';
+  const grammar=GRAMMAR_LAB.stats();
+  h+='<section class="card"><h2 class="sec-h">掌握進度</h2><div class="ml-line"><span>萬詞詞庫</span><b>'+COURSE_LEXICON.mastered(S.srs)+' / 10,000</b></div><p class="small muted">連續三次評為「認識」或「熟練」才計入掌握。只收藏、答錯或選「模糊」都不算。</p><div class="ml-line"><span>文法課程</span><b>'+grammar.count+' / '+grammar.total+' 節</b></div><div class="btns"><button class="btn pri" data-act="go-cards">複習到期詞 · '+info.due.length+'</button><a class="btn" href="#lib-gram">語法總表</a></div></section>';
   /* 設定 */
   h+='<section class="card"><h2 class="sec-h">朗讀設定</h2><label class="f">口音（香港職場以英式為主）</label>'+accentSeg();
   h+='<label class="f" for="rate">語速：<span id="rateV">'+S.set.rate.toFixed(2)+'</span>×</label><input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="'+S.set.rate+'"><p class="small muted" style="margin:4px 0 0">0.9 = 學習語速；1.0 = 正常；1.2–1.5 = 真實職場會議同電話嘅語速，用嚟練聽力。</p>';
@@ -6934,7 +6938,12 @@ function scrollToSteps(){try{const el=document.querySelector('.steps'),hd=$('ste
 function route(){
   const h=(location.hash||'').replace(/^#/,'');
   let v='today',arg=null;
-  if(/^day-\d+$/.test(h)){v='day';arg=clampDay(h.slice(4))}
+  const grammarRoute=/^gram-\d+$/.test(h);
+  if(grammarRoute){
+    v='day';arg=firstDay(unitOf(clampDay(h.slice(5))));
+    if(h!=='gram-'+arg)history.replaceState(null,'','#gram-'+arg);
+  }
+  else if(/^day-\d+$/.test(h)){v='day';arg=clampDay(h.slice(4))}
   else if(['today','plan','practice','me'].indexOf(h)>=0)v=h;
   else if(/^ielts(?:-[a-z0-9-]+)?$/.test(h)){v='plan';history.replaceState(null,'','#plan')}
   else if(h==='guide'){v='lib';arg='guide'}
@@ -6945,7 +6954,10 @@ function route(){
   view=v;viewArg=arg;Cloud.deferred=false;
   if(isBookView()!==wasBook&&$('toast'))$('toast').hidden=true;
   render();
-  UIM.restoreScroll();UIM.note();
+  if(grammarRoute){
+    requestAnimationFrame(()=>{if(view==='day'&&viewArg===arg)($('all-gram')||$('stephead'))?.scrollIntoView({block:'start'})});
+  }else UIM.restoreScroll();
+  UIM.note();
   if(lexiconTarget&&((v==='day'&&lexiconTarget.day===arg)||(v==='lib'&&!arg&&lexiconTarget.library))){
     const target=lexiconTarget.id;lexiconTarget=null;
     requestAnimationFrame(function(){$(target)?.scrollIntoView({block:target==='words'?'start':'center'})});
@@ -6986,9 +6998,9 @@ function openLexicon(day,word,library){
   S.step[day]='vocab';save();
   go('day-'+day);
 }
-function gxItems(key){if(key==='mg')return MG;if(key.indexOf('ge-')===0)return (typeof GEXMAP==='object'&&GEXMAP[key.slice(3)])||null;if(/^g\d+$/.test(key)){const l=L[+key.slice(1)];return l&&l.gx}if(/^rg\d+$/.test(key)){const n=+key.slice(2);return gatherGx(n,typeOf(n)==='test'?15:10)}return null}
-function gxTitle(key){return key.indexOf('ge-')===0?'補充文法練習':key==='mg'?'文法錯題重做':(key.indexOf('rg')===0?'綜合文法練習':'文法練習')}
-function gxSub(key){if(key==='mg')return '答對後自動移出錯題本';if(key.indexOf('ge-')===0)return '先自己選，再看解析';if(key.indexOf('rg')===0){const n=+key.slice(2);return '從'+(typeOf(n)==='test'?'本階段':'本輪')+'隨機抽題'}return '先自己選，再看解析'}
+function gxItems(key){if(GRAMMAR_LAB.items(key))return GRAMMAR_LAB.items(key);if(key==='mg')return MG;if(key.indexOf('ge-')===0)return (typeof GEXMAP==='object'&&GEXMAP[key.slice(3)])||null;if(/^g\d+$/.test(key)){const l=L[+key.slice(1)];return l&&l.gx}if(/^rg\d+$/.test(key)){const n=+key.slice(2);return gatherGx(n,typeOf(n)==='test'?15:10)}return null}
+function gxTitle(key){return key.startsWith('gl-')?'看圖選詞':key.startsWith('rs')?'回想與辨析':key.startsWith('ge-')?'句型辨析':key==='mg'?'文法錯題重做':(key.indexOf('rg')===0?'綜合文法練習':'文法練習')}
+function gxSub(key){if(key.startsWith('rs'))return '想一想當時為甚麼這樣說，再選答案。';if(key==='mg')return '答對後自動移出錯題本';if(key.indexOf('ge-')===0)return '先自己選，再看解析';if(key.indexOf('rg')===0){const n=+key.slice(2);return '從'+(typeOf(n)==='test'?'本階段':'本輪')+'隨機抽題'}return '先自己選，再看解析'}
 function trItems(key){if(/^t\d+$/.test(key)){const l=L[+key.slice(1)];return l&&l.tr}if(/^rt\d+$/.test(key)){const n=+key.slice(2);return gatherTr(n,typeOf(n)==='test'?15:10)}if(key==='ptr'&&PTR)return PTR;return null}
 function rerenderTr(key){const items=trItems(key)||[];let title='中譯英口頭翻譯',sub='看中文，先大聲說出英文，再看答案';if(key.indexOf('rt')===0){title='綜合中譯英';const n=+key.slice(2);sub='從'+(typeOf(n)==='test'?'本階段':'本輪')+'隨機抽題'}else if(key==='ptr'){title='口頭翻譯練習';sub='從已學內容中隨機抽 10 句'}rerenderCard('tr-'+key,function(){return cardTr(key,items,title,sub)})}
 /* ---------- 事件處理 ---------- */
@@ -6997,7 +7009,7 @@ function act(a,ds,el){
   if(a.startsWith('hs-'))return STUDY.act(a,el);
   const n=ds.day?clampDay(ds.day):S.cur;
   if(a.startsWith('ml-'))return MEMORY.action(a,ds,n);
-  if(a.startsWith('gl-'))return GRAMMAR_LAB.action(a,ds);
+
   if(coAct(a,ds))return;
   if(pgAct(a,ds))return;
   if(abcAct(a))return;
@@ -7026,6 +7038,11 @@ function act(a,ds,el){
   case 'say-all':{const days=srcDays(n);const words=dailyThemes(n);TTS.chain(words.map(function(w){return w.en}));break}
   case 'dlg-all':{const w=+ds.w===1?1:0;if(RP.active){RP.active=false;rerenderDlg()}TTS.chain(dlgOf(n,w).map(function(l){return l.en}),{each:function(i){RP.day=n;RP.w=w;RP.i=i;RP.active=false;rerenderDlg()},onend:function(){RP.i=-1;rerenderDlg()}});break}
   case 'rp-start':{TTS.stop();const prev=RP.w;RP.active=false;if(RP.day===n&&prev!==(+ds.w===1?1:0)){RP.i=-1;rerenderDlg()}RP.day=n;RP.w=+ds.w===1?1:0;RP.me=ds.me;RP.i=0;RP.active=true;RP.wait=false;rpStep();break}
+  case 'gx-repeat':{
+    const k=ds.key;GXS[k]={};
+    rerenderCard('gx-'+k,()=>cardGx(k,gxItems(k),gxTitle(k),gxSub(k)));
+    $('gx-'+k)?.scrollIntoView({block:'start'});break
+  }
   case 'gx-retry':{
     const k=ds.key,i=+ds.i,it=gxItems(k)?.[i];
     if(!it||!GXS[k]||GXS[k][i]===it.a)break;
@@ -7036,11 +7053,16 @@ function act(a,ds,el){
     const items=gxItems(ds.key);if(items&&items[i]){
       const ok=+ds.o===items[i].a;
       GRAMMAR_LAB.correct(ds.key,i,ok);
-      if(ds.key==='mg'&&items[i].day){
-        const original=items[i].day,idx=L[original]?.gx.findIndex(x=>x.id===items[i].id);
-        if(idx>=0&&ok){GRAMMAR_LAB.correct('g'+original,idx,true);if(GXS['g'+original])GXS['g'+original][idx]=items[i].a}
+      if(ds.key==='mg'&&items[i].day&&ok){
+        const it=items[i],origin=S.mis.g[it.id]?.key||it.origin||'g'+it.day;
+        const idx=gxItems(origin)?.findIndex(x=>x.id===it.id);
+        if(idx>=0){GRAMMAR_LAB.correct(origin,idx,true);if(GXS[origin])GXS[origin][idx]=it.a}
       }
-      misGx(items[i],ok);
+      if(ok&&view==='day'&&viewArg!==S.cur&&viewArg%2){
+        const g=GRAMMAR_LAB.goal(viewArg);
+        if(g.have===g.need&&pgAuto(viewArg))pgPaintSteps();
+      }
+      misGx(items[i],ok,ds.key);
     }if(items){let c=0,all=true;items.forEach(function(it,k){if(st[k]===undefined)all=false;else if(st[k]===it.a)c++});if(all){S.quiz[ds.key]=Math.round(c/items.length*100);}save()}
     rerenderCard('gx-'+ds.key,function(){return cardGx(ds.key,items||[],gxTitle(ds.key),gxSub(ds.key))});break}
   case 'tr-show':{const st=TRS[ds.key]||(TRS[ds.key]={});st[+ds.i]=1;S.log[dkey()]=1;rerenderTr(ds.key);break}
@@ -7128,7 +7150,7 @@ function act(a,ds,el){
   case 'reset':openSheet(function(){return '<h3>清空全部學習進度？</h3><p>所有勾選、單詞複習記錄和測驗成績都會被刪除，且無法恢復。建議先匯出備份。</p><div class="btns"><button class="btn pri" data-act="reset-yes">確定清空</button><button class="btn" data-act="sheet-close">取消</button></div>'});break;
   case 'reset-yes':S=fresh();clearGrammarSession();save();closeSheet();FC=null;DT=null;TK=null;toast('進度已清空');go('today');break;
   case 'reload':try{location.reload()}catch(e){}break;
-  case 'step':{S.step[n]=ds.k;save();renderKeep();scrollToSteps();break}
+  case 'step':{if(location.hash==='#gram-'+n)history.replaceState(null,'','#day-'+n);S.step[n]=ds.k;save();renderKeep();scrollToSteps();break}
   case 'step-done':{if(!pgConfirm(n,ds.k))break;const d=S.done[n]||(S.done[n]={});d[ds.k]=1;S.log[dkey()]=1;S.max=Math.max(S.max,n);let nx=null;for(let i=0;i<blocksFor(n).length;i++){if(blocksFor(n)[i].k===ds.k&&i<blocksFor(n).length-1)nx=blocksFor(n)[i+1].k}
     if(nx)S.step[n]=nx;save();renderKeep();scrollToSteps();if(blocksDone(n)===blocksFor(n).length&&!S.fin[n])toast(blocksFor(n).length+' 步全部完成！點「完成第 '+n+' 天」進入下一天');else if(nx)toast('完成！下一步：'+blocksFor(n).filter(function(b){return b.k===nx})[0].t);break}
   case 'allinone':S.set.allInOne=!S.set.allInOne;save();renderKeep();break;
@@ -8031,7 +8053,7 @@ const UIM={k:'hkfe90.ui',d:{planDays:DAY_COUNT,h:'',y:{},t:0,pt:''},tm:null,
   resume(){this.load();if(this.d.pt)PR.tab=this.d.pt;
     const h=location.hash;if(h&&h!=='#today')return;
     const last=this.d.h;if(!last||last==='#today'||Date.now()-this.d.t>45*864e5)return;
-    if(!/^#(day-\d+|plan|practice|me|guide|lib(-[a-z0-9-]+)?)$/.test(last))return;
+    if(!/^#(gram-\d+|day-\d+|plan|practice|me|guide|lib(-[a-z0-9-]+)?)$/.test(last))return;
     try{history.replaceState(null,'',last)}catch(e){try{location.hash=last}catch(x){}}}
 };
 let uimScrollT=null;
@@ -8135,7 +8157,7 @@ function unitGoals(n){
     {t:'溫故：'+offs+' 日前嘅句子，任揀 '+Math.min(8,sp.length)+' 句睇中文講出英文（80 分以上）',need:Math.min(8,sp.length),have:Math.min(8,pgCnt(sp,function(x){return pgRecOn(n,x.en)>=80})),u:'句',m:0.9,go:'spaced'}]);
   G.vocab=[{opt:1,t:'主題詞例句：每句講到 80 分以上',need:ex.length,have:pgCnt(ex,function(w){return pgBest(w.ex)>=80}),u:'句',m:1,go:'topic-words'},
     dailyWordGoal(n)];
-  G.gram=[{t:'答對文法練習題',need:(l.gx||[]).length,have:GRAMMAR_LAB.score('g'+n),u:'題',m:1.2,go:'gram'},
+  G.gram=[GRAMMAR_LAB.goal(n),
     {opt:1,t:'文法例句：每句講 2 次，每次 85 分以上',need:l.gram.x.length*2,have:sumN(l.gram.x,2,pgPass85),u:'次',m:0.7,go:'gram'},
     {opt:1,t:'句型替換：每句講到 80 分以上',need:pts.length,have:pgCnt(pts,function(s){return pgBest(s)>=80}),u:'句',m:0.8,go:'pt'},
     {opt:1,t:'用今日文法自己講或寫 8 句',need:8,have:Math.min(8,pgFreeSents('gs'+n)),u:'句',m:2,go:'gown'}];
@@ -8155,14 +8177,14 @@ function unitGoals(n){
   return G;
 }
 function reviewGoals(n){
-  const t=typeOf(n),test=t==='test',G={},sh=rvShadow(n),ws=rvSents(n),wx=rvEx(n),wd=rvDlg(n),gp=rvGram(n),gx=gatherGx(n,test?15:10),tr=gatherTr(n,test?15:10),rd=READ[unitOf(n)],rs=rd?splitSentences(rd.p):[],sc=test?'本階段':'本輪';
+  const t=typeOf(n),test=t==='test',G={},sh=rvShadow(n),ws=rvSents(n),wx=rvEx(n),wd=rvDlg(n),gp=rvGram(n),tr=gatherTr(n,test?15:10),rd=READ[unitOf(n)],rs=rd?splitSentences(rd.p):[],sc=test?'本階段':'本輪';
   const on=function(arr,min){return pgCnt(arr,function(x){return pgBestOn(n,x.en)>=min})},rec=function(arr,min){return pgCnt(arr,function(x){return pgRecOn(n,x.en)>=min})};
   G.pron=[{t:'影子跟讀 '+sh.length+' 句（今日講，85 分以上）',need:sh.length,have:on(sh,85),u:'句',m:1.2,go:'sents'},
     {opt:1,t:sc+'核心句型：今日睇中文講出英文（80 分以上）',need:ws.length,have:rec(ws,80),u:'句',m:0.9,go:'wsents'}];
   G.vocab=(test&&!(n%2)?[{t:'階段詞彙測驗（20 題）',need:1,have:S.quiz['t'+n]!=null?1:0,u:'次',m:8,go:'qz-t'+n}]:[]).concat([
     ...(n%2?[{opt:1,t:sc+'單詞例句：今日再講（80 分以上）',need:wx.length,have:on(wx,80),u:'句',m:1,go:'wex'}]:[]),
     dailyWordGoal(n)]);
-  G.gram=[{t:'答對綜合文法題',need:gx.length,have:GRAMMAR_LAB.score('rg'+n),u:'題',m:1.2,go:'gx-rg'+n},
+  G.gram=[GRAMMAR_LAB.goal(n),
     {opt:1,t:'每個文法點自己講或寫 2 句',need:gp.length*2,have:Math.min(gp.length*2,pgFreeSents('rgs'+n)),u:'句',m:2,go:'rgown'}];
   G.listen=[{t:'聽力理解題',need:lqItems('w'+n).length,have:pgQn('l:w'+n),u:'題',m:1.2,go:'lq-w'+n},lpGoal(n),
     {opt:1,t:'隨機聽寫（今日 85% 以上）',need:20,have:Math.min(20,pgCnt(rvDictPool(n),function(x){return pgDictOn(n,x.en)>=85})),u:'句',m:1.3,act:'dict-review'},
@@ -8398,7 +8420,7 @@ function libHome(){
    '<a class="tile" href="#lib-book"><span class="n">'+BOOK.length+'</span><div class="k">Illustrated reader</div><h3>Finance in English'+(bkZh()?' <span style="font-size:.8em;font-weight:600">金融英文讀本</span>':'')+'</h3><p>'+(bkZh()?'用圖表、案例、技術練習同職場英文學市場、銀行同風險。全英文內容，撳任何字都有中文解釋。':'Explore markets, banking and risk through charts, cases, technical worksheets and workplace English.')+'</p></a>'+
    '<a class="tile" href="#lib-roots"><span class="n">'+(PREFIX.length+SUFFIX.length+ROOT.length)+'</span><div class="k">Word Parts</div><h3>詞根詞綴</h3><p>'+PREFIX.length+' 個前綴 · '+SUFFIX.length+' 個後綴 · '+ROOT.length+' 個詞根 · '+FAMILY.length+' 組詞族 · 熟詞生義 · 拆詞測驗。</p></a>'+
    '<a class="tile" href="#lib-usage"><div class="k">English Usage</div><h3>介詞、冠詞與搭配</h3><p>用記憶方法、例句拆解和易混對照，練習選對自然的英文表達。</p></a>'+
-   '<a class="tile" href="#lib-gram"><span class="n">'+(75+GEX.length)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>180 天的 75 個語法點，加上 '+GEX.length+' 個補充語法點，按 8 大類整理，每一點都能直接練習。</p></a>'+
+   '<a class="tile" href="#lib-gram"><span class="n">'+(DAY_COUNT/2)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>跟着 180 天課程學文法。75 節新課、12 次複習、3 次階段測試，按進度接着學。</p></a>'+
    '<a class="tile" href="#lib-scene"><span class="n">13</span><div class="k">Phrasebook</div><h3>場景句庫</h3><p>開會、電話、客戶、投訴、談判、面試等 13 個職場與金融場景的常用表達。</p></a>'+
    '<a class="tile" href="#lib-email"><span class="n">'+EMAILS.length+'</span><div class="k">Email</div><h3>商務郵件模板</h3><p>會後跟進、約會議、催辦、投訴回覆、彙報、面試感謝信等，一鍵複製。</p></a>'+
    '<a class="tile" href="#lib-docs"><span class="n">'+((typeof DOCS==='object'&&DOCS)?DOCS.length:0)+'</span><div class="k">Real-world Reading</div><h3>真實文件閱讀</h3><p>電郵、月結單、基金概覽、晨報、條款說明書、會議紀錄、合規備忘、業績公告等真實格式，每份 450–800 字，附理解題。</p></a>'+
@@ -8463,18 +8485,10 @@ function pronPairs(){
 
 /* 語法總表 */
 function gramPage(){
-  let h=crumb([['語法總表']])+pageHero('語法總表','Grammar Reference');
+  let h=crumb([['語法總表']])+pageHero('語法總表','Grammar · 180 Days');
   h+=GRAMMAR_LAB.directory();
   h+='<section class="card"><h2 class="sec-h">介詞、冠詞與搭配</h2><div class="btns"><a class="btn pri" href="#lib-usage-prepositions">介詞</a><a class="btn" href="#lib-usage-articles">冠詞</a><a class="btn" href="#lib-usage-collocations">搭配</a></div></section>';
-  h+='<section class="card"><p class="small muted" style="margin:0">180 天的 75 個語法點，加上 '+GEX.length+' 個補充語法點（標“補充”），按 8 大類整理成完整的語法體系。展開查看講解和例句，點“練習”直接做 5 道題。</p><div class="btns">'+GCAT.map(function(c,i){return '<a class="btn ghost" href="#gc-'+i+'" data-act="jump" data-to="gc-'+i+'">'+esc(c[0])+' · '+(c[2].length+GEX.filter(function(p){return p.c===i}).length)+'</a>'}).join('')+'</div></section>';
-  GCAT.forEach(function(c,ci){
-    h+='<section class="card" id="gc-'+ci+'"><h2 class="sec-h">'+esc(c[0])+' <span class="tag">'+esc(c[1])+'</span></h2>';
-    GEX.forEach(function(p){if(p.c!==ci)return;const q=S.quiz['ge-'+p.id];
-      h+='<details class="dd"><summary>'+esc(p.t)+' <span class="pill red">補充</span>'+(q!=null?' <span class="small muted">'+q+'%</span>':'')+'</summary><p style="margin:0 0 8px">'+esc(p.d)+'</p><div class="rows">'+p.x.map(function(x){const a=x.split('|');return rowSent({en:a[0],zh:a[1]})}).join('')+'</div><div class="btns"><button class="btn pri" data-act="gex-practice" data-id="'+p.id+'">練習 5 題</button></div></details>'});
-    c[2].forEach(function(d){const l=L[d];if(!l)return;const g=l.gram;const q=S.quiz['g'+d];
-      h+='<details class="dd"><summary>'+esc(g.t)+' <span class="small muted">第 '+d+' 天'+(q!=null?' · '+q+'%':'')+'</span></summary><p style="margin:0 0 8px">'+esc(g.d)+'</p><div class="rows">'+g.x.map(rowSent).join('')+'</div><div class="btns">'+(l.gx&&l.gx.length?'<button class="btn pri" data-act="gram-practice" data-day="'+d+'">練習 '+l.gx.length+' 題</button>':'')+'<a class="btn ghost" href="#day-'+d+'">去第 '+d+' 天</a></div></details>'});
-    h+='</section>';
-  });
+
   return h;
 }
 
@@ -8511,7 +8525,10 @@ function buildIndex(){
     l.dlg.concat(l.dlg2||[]).forEach(function(x){addS('c',x.en,x.zh,d+1)});
     r.push({t:'g',en:l.gram.t,zh:l.gram.d,d:d,l:(l.gram.t+' '+l.gram.d).toLowerCase()});
   });
-  try{GEX.forEach(function(p){r.push({t:'g',en:p.t,zh:p.d,d:0,gx:p.id,l:(p.t+' '+p.d+' '+p.x.join(' ')).toLowerCase()})});
+  try{lessonDaysIn(1,DAY_COUNT).forEach(d=>GRAMMAR_LAB.parts(d).forEach(x=>{
+    const zh=x.p?.d||x.why;
+    r.push({t:'g',en:x.title,zh,d,l:[x.title,zh,...(x.p?.x||[]),x.items[0].q].join(' ').toLowerCase()});
+  }));
     [PREFIX,SUFFIX].forEach(function(g,gi){g.forEach(function(e){r.push({t:'a',en:e[0],zh:(gi?'後綴 · ':'前綴 · ')+e[1]+' · 例：'+e[3].map(function(x){return x.split('|')[0]}).slice(0,4).join(', '),l:(e[0]+' '+e[1]+' '+e[3].join(' ')).toLowerCase()})})});
     ROOT.forEach(function(e){r.push({t:'a',en:e[0],zh:'詞根 · '+e[1]+' · 例：'+e[2].map(function(x){return x.split('|')[0]}).slice(0,4).join(', '),l:(e[0]+' '+e[1]+' '+e[2].join(' ')).toLowerCase()})});
     MEANING.forEach(function(m){r.push({t:'a',en:m[0],zh:'熟詞生義 · 日常：'+m[1]+' · 金融：'+m[2],l:(m.join(' ')).toLowerCase()})});
@@ -8542,7 +8559,7 @@ function searchResults(q){
   if(G.w.length)h+='<div class="grp">單詞 · '+G.w.length+'</div><div class="rows">'+G.w.slice(0,lim).map(function(x){const ip=ipaOf(x.en);return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div>'+(x.ex?'<div class="ex">'+hlText(x.ex,q)+'</div>':'')+'</div><div class="acts">'+sayBtn(x.en)+(x.ex?sayBtn(x.ex,true):'')+favBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
   if(G.s.length)h+='<div class="grp">句子 · '+G.s.length+'</div><div class="rows">'+G.s.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div></div><div class="acts">'+sayBtn(x.en)+micBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
   if(G.c.length)h+='<div class="grp">對話 · '+G.c.length+'</div><div class="rows">'+G.c.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div></div><div class="acts">'+sayBtn(x.en)+micBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
-  if(G.g.length)h+='<div class="grp">語法 · '+G.g.length+'</div><div class="rows">'+G.g.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh.slice(0,80),q)+'…</div></div><div class="acts">'+(x.gx?'<button class="btn" data-act="gex-practice" data-id="'+x.gx+'">練習</button>':'<button class="btn" data-act="gram-practice" data-day="'+x.d+'">練習</button>')+'</div></div>'}).join('')+'</div>';
+  if(G.g.length)h+='<div class="grp">語法 · '+G.g.length+'</div><div class="rows">'+G.g.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh.slice(0,80),q)+'…</div></div><div class="acts"><a class="btn" href="#gram-'+x.d+'">第 '+x.d+' 天</a></div></div>'}).join('')+'</div>';
   if(G.a.length)h+='<div class="grp">詞根詞綴 · '+G.a.length+'</div><div class="rows">'+G.a.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="#lib-roots">查看</a></div></div>'}).join('')+'</div>';
   if(G.k.length)h+='<div class="grp">金融讀本 · '+G.k.length+'</div><div class="rows">'+G.k.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en" style="font-weight:500">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="#lib-book-'+x.c+'">閱讀</a></div></div>'}).join('')+'</div>';
   if(G.e.length)h+='<div class="grp">郵件模板 · '+G.e.length+'</div><div class="rows">'+G.e.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="#lib-email">查看</a></div></div>'}).join('')+'</div>';
@@ -8571,7 +8588,7 @@ function libAct(a,ds,el,n){
   case 'mp-start':{const set=+ds.set;MPS=mpBuild(isFinite(set)?set:-1);stopMedia();if(view==='lib'&&viewArg==='pron-pairs'){renderKeep();const c=$('mpCard');if(c)try{c.scrollIntoView({block:'center'})}catch(e){}}else go('lib-pron-pairs');mpSay();break}
   case 'mp-pick':{if(!MPS||MPS.pick>=0)break;const it=MPS.items[MPS.i];MPS.pick=+ds.o;if(MPS.pick===it.a)MPS.right++;S.log[dkey()]=1;renderKeep();break}
   case 'mp-next':{if(!MPS)break;MPS.i++;MPS.pick=-1;if(MPS.i>=MPS.items.length){const b=S.quiz['mp'+MPS.set];const pct=MPS.right*10;if(MPS.set>=0&&(b==null||pct>b))S.quiz['mp'+MPS.set]=pct;save()}renderKeep();mpSay();break}
-  case 'gram-practice':{const d=clampDay(ds.day);const l=L[d];if(!l||!l.gx)break;closeSheet();openSheet(function(){return '<h3>'+esc(l.gram.t)+'</h3>'+cardGx('g'+d,l.gx,'文法練習','第 '+d+' 天 · 先自己選，再看解析')});break}
+
   case 'go-search':go('lib-search');break;
   case 'jump':{const t=$(ds.to);if(t)try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){t.scrollIntoView()}break}
   case 'layout':S.set.allInOne=ds.v==='all';save();renderKeep();toast(S.set.allInOne?'已切換為一頁顯示':'已切換為分步學習');break;
@@ -8582,6 +8599,7 @@ function libAct(a,ds,el,n){
 const GEXMAP={};
 try{GEX.forEach(function(p){GEXMAP[p.id]=p.gx.map(function(g,i){const it={q:g[0],o:String(g[1]).split('|'),a:g[2],ex:g[3]||'',day:0,id:'e'+p.id+'.'+i,src:p.t};if(typeof GXMAP==='object')GXMAP[it.id]=it;return it})})}catch(e){}
 function gexOf(id){for(let i=0;i<GEX.length;i++)if(GEX[i].id===id)return GEX[i];return null}
+GRAMMAR_LAB.register();
 
 /* ---------- 詞根詞綴（可視化拆詞） ---------- */
 let RTAB='pre',RQ=null,ROPEN={};
@@ -8694,7 +8712,7 @@ function libAct2(a,ds){
   case 'rq-pick':{if(!RQ||RQ.pick>=0)return true;const it=RQ.items[RQ.i];RQ.pick=+ds.o;if(RQ.pick===it.a)RQ.right++;S.log[dkey()]=1;renderKeep();return true}
   case 'rq-next':{if(!RQ)return true;RQ.i++;RQ.pick=-1;if(RQ.i>=RQ.items.length){const pct=RQ.right*10;if(S.quiz.roots==null||pct>S.quiz.roots)S.quiz.roots=pct;save()}renderKeep();return true}
   case 'copy-email':{const e=EMAILS[+ds.i];if(e)copyText('Subject: '+e.s+'\n\n'+e.b).then(function(ok){toast(ok?'已複製，可以粘貼到郵件裏修改':'複製失敗，請長按文字手動複製')});return true}
-  case 'gex-practice':{const p=gexOf(ds.id);if(!p)return true;closeSheet();openSheet(function(){return '<h3>'+esc(p.t)+'</h3><p class="small muted">'+esc(p.d)+'</p>'+cardGx('ge-'+p.id,GEXMAP[p.id],'補充文法練習','先自己選，再看解析')});return true}
+
   case 'open-guide':GOPEN[ds.id]=true;go('guide');setTimeout(function(){const d=$('g-'+ds.id);if(d)try{d.scrollIntoView({block:'start'})}catch(e){}},80);return true;
   }
   return false;
