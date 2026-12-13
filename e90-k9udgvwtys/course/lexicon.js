@@ -53,9 +53,9 @@ const COURSE_LEXICON = (() => {
     for (const word of words(day)) {
       const review = reviews[word.k];
       if (!review) fresh.push(word.k);
-      else if (review.d <= today) due.push(word.k);
+      else if (review.d < today || (review.d === today && (!review.at || review.at <= Date.now()))) due.push(word.k);
     }
-    return fresh.concat(due).slice(0, 15);
+    return due.concat(fresh).slice(0, 15);
   }
 
   function mastered(reviews) {
