@@ -1,5 +1,5 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-reading-c903412612';
+const CACHE = 'hkfe90-profile-c903512612';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
@@ -23,6 +23,7 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/lexicon.js?v=c903212612',
   './course/memory.js?v=c903212612',
   './course/read-focus.js?v=c903412612',
+  './course/profile.css?v=c903512612',
   './course/read-focus.css?v=c903412612',
   './course/grammar-lab.js?v=c903312612',
   './course/learning.css?v=c903312612',

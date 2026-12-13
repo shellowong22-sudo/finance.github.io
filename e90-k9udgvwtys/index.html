@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c903412612">
+<meta name="app-ver" content="c903512612">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
@@ -839,6 +839,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 </style>
 <link rel="stylesheet" href="course/learning.css?v=c903312612">
 <link rel="stylesheet" href="course/read-focus.css?v=c903412612">
+<link rel="stylesheet" href="course/profile.css?v=c903512612">
 </head>
 <body>
 <header class="top"><div class="in"><div class="brand">180天香港金融英文<small>HK Finance English</small></div><div id="topStat" style="display:flex;gap:6px"></div><a class="tsearch" href="#lib-search" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></header>
@@ -2149,7 +2150,7 @@ const GUIDE=[
 <li>頂部會顯示 <b>任務完成 %、已練時間和預計任務時間</b>，當天的估計按當日目標計算。「已練」按 App 在前台的練習時間計。可以先用 <b>App 內精聽</b> 練盲聽、跟字聽和分段跟讀。</li>
 <li><b>資料庫</b> 裏有發音系統課、語法總表、場景句庫和全局搜尋，隨時可以查、隨時可以練。</li>
 <li>每個單詞、句子、對話都可以點 🔊 聽原音；點 <b>慢</b> 用慢速聽。</li>
-<li>口語練習時點 <b>🎙 跟讀</b> → <b>開始講（鍵盤 🎤）</b>：用 iPhone 鍵盤嘅聽寫講英文，講完停一停就<b>即刻評分</b>，仲會標出講錯嘅字、即時糾正，並解釋文法同英文邏輯。想要更詳細嘅批改，撳 <b>AI 老師</b>。</li><li>聽唔到朗讀？iPhone 開咗靜音模式（🔕）網頁朗讀會冇聲，記得關咗佢。詳情見 <b>我的 → 聲音、講嘢評分疑難</b>。</li><li><b>資料庫 → 金融英文讀本</b>有圖表、關鍵詞、口語任務和練習。每日「閱讀」有相關章節時會提供連結。</li>
+<li>練口語時，先聽一句，再按麥克風跟讀。看看評分，挑一個想改善的地方再練一次。需要詳細回饋時，可選「AI 老師」。</li><li><b>資料庫 → 金融英文讀本</b>有圖表、關鍵詞、口語任務和練習。每日「閱讀」有相關章節時會提供連結。</li>
 <li>晚上到 <b>練習</b> 頁做閃卡複習和聽寫，程式會按記憶曲線自動安排複習。</li>
 <li>每天做 1 組 <b>練習 → 數字聽力</b>：金額、百分比、股價、電話號碼，專練 13/30、million/billion 這類最容易聽錯的數字。</li>
 <li>答錯的文法題、聽寫或跟讀低於 70 分的句子會自動進入 <b>練習 → 錯題本</b>。每天清一次錯題，做對或達到 85 分就自動移出。</li>
@@ -5800,7 +5801,6 @@ const TTS={ok:false,voices:[],seq:0,
     const self=this,my=++this.seq;let fired=false,tm=null;
     const done=function(){if(fired)return;fired=true;clearTimeout(tm);AUD.done();if(my===self.seq&&opt.onend)opt.onend()};
     if(!this.ok){if(!opt.quiet)toast(isBookView()?'This browser does not support text-to-speech.':'當前瀏覽器不支援朗讀，請用 Chrome、Edge 或 Safari 打開');if(opt.onend)setTimeout(done,700);return}
-    if(!opt.quiet&&isIOS()){const dk=dkey();if(S.set.ttsHint!==dk){S.set.ttsHint=dk;save();toast(isBookView()?'If you cannot hear playback, check Silent Mode and volume.':'冇聲？iPhone 請關閉靜音模式 🔕，再調大音量')}}
     const t=this.clean(text);if(!t){done();return}
     try{
       const ss=window.speechSynthesis,u=new SpeechSynthesisUtterance(t),v=this.voice();
@@ -5978,7 +5978,7 @@ function rwStop(id){
   clearInterval(rwTick);
   REC.stop().then(function(r){const st=RW[id]||(RW[id]={});st.on=false;if(r){if(st.url)try{URL.revokeObjectURL(st.url)}catch(e){}st.url=r.url;st.blob=r.blob;st.type=r.type}renderKeep();if(SHEET)refreshSheet()});
 }
-function micErr(e){const n=e&&(e.name||e.message)||'';if(/NotAllowed|Permission|denied|Security/i.test(n))return '無法使用麥克風：權限被拒絕，或當前頁面環境（例如嵌入式預覽）不允許錄音。請在瀏覽器中直接打開離線版 HTML 檔案，並允許麥克風權限。';if(/NotFound/i.test(n))return '沒有找到麥克風設備。';return '錄音啟動失敗：'+n}
+function micErr(e){const n=e&&(e.name||e.message)||'';if(/NotAllowed|Permission|denied|Security/i.test(n))return '無法使用麥克風：權限被拒絕，或當前頁面環境（例如嵌入式預覽）不允許錄音。請在瀏覽器允許此網站使用麥克風，再試一次。';if(/NotFound/i.test(n))return '沒有找到麥克風設備。';return '錄音啟動失敗：'+n}
 function stopMedia(){if(typeof lpHalt==='function')lpHalt();TTS.stop();ASR.abort();MIC.abort();Object.keys(RW).forEach(function(k){if(RW[k].on){RW[k].on=false;REC.stop()}});if(RP.active){RP.active=false}}
 
 /* 計時器 */
@@ -6026,14 +6026,29 @@ function copyText(t){
 function isIOS(){try{return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}}
 function isStandalone(){try{return window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)}catch(e){return false}}
 function inAppBrowser(){try{return /MicroMessenger|QQ\/|Weibo|DingTalk/i.test(navigator.userAgent)}catch(e){return false}}
-function installCard(){
-  if(!window.__PWA||isStandalone()||S.set.noInstall)return '';
-  const ios=isIOS();
-  let steps;
-  if(inAppBrowser())steps='你現在是在微信等 App 的內置瀏覽器裏。請點右上角“…”，選擇“在瀏覽器中打開”'+(ios?'（Safari）':'')+'，再按下面的方法添加到主螢幕。';
-  else if(ios)steps='在 Safari 裏點底部的“分享”按鈕（方框加向上箭頭）→ 往下找到“添加到主螢幕”→ 點“添加”。之後從桌面圖標打開，就像 App 一樣全屏使用，斷網也能學。';
-  else steps='在 Chrome 裏點右上角“⋮”→“添加到主螢幕”或“安裝應用”。之後從桌面圖標打開即可。';
-  return '<section class="card" id="install" style="border-color:var(--jade)"><h2 class="sec-h">把程式添加到手機桌面</h2><p style="margin:0 0 8px">'+esc(steps)+'</p><p class="small muted" style="margin:0">提示：桌面圖標裏的進度和瀏覽器裏的是分開儲存的，建議從現在起只用桌面圖標打開。</p><div class="btns"><button class="btn ghost" data-act="no-install">知道了，不再提示</button></div></section>';
+// Offer the install instructions once on mobile. They remain available under Help.
+let installNudge=false,installChecked=false;
+function installCard(manual=false){
+  if(!window.__PWA||isStandalone())return '';
+  const ios=isIOS(),mobile=ios||/Android/i.test(navigator.userAgent);
+  if(!manual){
+    if(!mobile||S.set.noInstall)return '';
+    if(!installChecked){
+      installChecked=true;
+      try{
+        const key=KEY+'.installSeen';
+        installNudge=!localStorage.getItem(key)&&!finCount()&&S.cur===1;
+        localStorage.setItem(key,'1');
+      }catch(e){installNudge=false}
+    }
+    if(!installNudge)return '';
+  }
+  const steps=(inAppBrowser()?'先從目前的選單選擇在瀏覽器開啟。':'')+
+    (ios?'在 Safari 點「分享」，選「加入主畫面」，再點「加入」。':
+      mobile?'在瀏覽器選單選「加到主畫面」或「安裝應用程式」。':'如瀏覽器提供安裝選項，可從網址列或選單安裝，亦可直接使用網頁。');
+  const body='<p>'+steps+'</p><p class="small muted">不同開啟方式的學習記錄可能分開儲存。切換前請先備份。</p>';
+  if(manual)return profileSection('pfInstall',profileIcon('M4 9V4h16v16H4v-5 M2 12h12 M10 8l4 4-4 4'),mobile?'加入主畫面':'安裝應用程式','查看方法',body);
+  return '<details class="pf-install" id="install"><summary>將課程加入主畫面</summary>'+body+'<button class="btn ghost" data-act="no-install">不再提示</button></details>';
 }
 let UPD={last:0,shown:false};
 function checkUpdate(){
@@ -6103,7 +6118,7 @@ function vDay(n,isToday){
    (t==='review'?'<span class="pill warn">複習日</span>':'')+(t==='test'?'<span class="pill red">階段測試</span>':'')+
    (S.fin[n]?'<span class="pill ok">已完成</span>':'')+(isToday?'<span class="pill red">今日學習</span>':'')+'</div>'+
    '<div class="dprog" aria-label="今日進度" data-pgday="'+n+'">'+pgHeroInner(n)+'</div></section>';
-  if(isToday&&Cloud.status!=='on'&&finCount()>=3&&Date.now()-(S.set.lastBk||0)>7*864e5)h+='<div class="note warn" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">學習進度只儲存在這台設備上。建議每週匯出一次備份，以免換手機或清理瀏覽器時丟失。</span><button class="btn" data-act="export">匯出備份</button><button class="btn ghost" data-act="copy-backup">複製備份代碼</button></div>';
+  if(isToday&&Cloud.status!=='on'&&finCount()>=3&&Date.now()-(S.set.lastBk||0)>7*864e5)h+='<div class="note warn" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">進度保存在這部裝置上。建議每週備份一次。</span><button class="btn" data-act="export">匯出備份</button><button class="btn ghost" data-act="copy-backup">複製備份代碼</button></div>';
   if(isToday){let fd=0;try{fd=favDue().length}catch(e){}if(fd)h+='<button class="note misnote" data-act="fav-cards">今日有 <b>'+fd+'</b> 個收藏生詞到期，溫一溫就唔會忘記 ›</button>'}
   if(isToday){const nm=misCount();if(nm)h+='<button class="note misnote" data-act="go-mis">錯題本里有 <b>'+nm+'</b> 項待重做，今天抽 10 分鐘清一清 ›</button>'}
   h+='<div class="daynav">'+(n>1?'<a class="btn" href="#day-'+(n-1)+'">‹ 第 '+(n-1)+' 天</a>':'')+(n!==S.cur?'<button class="btn jade" data-act="setcur" data-day="'+n+'">設為當前日</button>':'')+(n<DAY_COUNT?'<a class="btn" href="#day-'+(n+1)+'">第 '+(n+1)+' 天 ›</a>':'')+'</div>';
@@ -6808,20 +6823,18 @@ function vGuide(){
 const GOPEN={};
 
 /* ---------- 我的 ---------- */
-/* 一鍵檢查：朗讀有冇開始、用咩聲音、錄音同語音識別支唔支援 */
-function vcEnv(){const ios=isIOS(),sa=isStandalone(),sess=!!(navigator&&navigator.audioSession);
-  return '<ul class="small" style="margin:8px 0 0;padding-left:18px;line-height:1.7"><li>裝置：'+(ios?'iPhone / iPad':'電腦或 Android')+(sa?' · 主屏幕 App':' · 瀏覽器')+'</li><li>英文聲音：'+(TTS.ok?TTS.voices.length+' 個':'唔支援朗讀')+'</li><li>靜音模式補救：'+(sess?'Audio Session（已開啟）':(ios?'無聲音頻（舊版 iOS）':'唔需要'))+'</li><li>錄音：'+(REC.ok?'支援':'唔支援')+'</li><li>講完評分：'+({gm:'AI 逐字評分',asr:'系統語音識別（逐字）',local:'本機錄音評分（完整度、語速、停頓）'}[vEngine()]||'用鍵盤 🎤 聽寫')+'</li></ul>'}
+/* 僅在學員主動檢查時測試朗讀和錄音 */
 function voiceCheck(){
   const box=$('vcRes');if(!box)return;
-  let started=false,ended=false,err='';const v=TTS.voice();
+  let started=false,ended=false,err='';
   const show=function(final){const b=$('vcRes');if(!b)return;let m;
-    if(err)m='<p class="note warn small" style="margin-top:10px">❌ 朗讀出錯（'+esc(err)+'）。關閉 App 再打開，再試一次。</p>';
-    else if(started)m='<p class="note ok small" style="margin-top:10px">✅ 朗讀已經開始'+(v?'（聲音：'+esc(v.name)+' · '+esc(v.lang)+'）':'')+'。<br>如果仲係聽唔到：關閉 🔕 靜音模式、調大音量，再檢查係咪連咗藍牙耳機。</p>';
-    else if(final)m='<p class="note warn small" style="margin-top:10px">⚠️ 朗讀冇開始。請：① 再撳一次；② 設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文，下載一個英文聲音；③ 關閉「低耗電模式」再試。</p>';
-    else m='<p class="note small" style="margin-top:10px">朗讀測試中…你應該會聽到一句英文。</p>';
-    b.innerHTML=m+vcEnv()+'<div class="btns"><button class="btn" data-act="mic-check">'+ICON.mic+' 測試咪（錄 3 秒）</button></div><div id="mcRes"></div>'};
+    if(err||(!started&&final))m='<p class="note warn small">未能播放。請檢查音量及聲音輸出，再試一次。</p>';
+    else if(started)m='<p class="note ok small">測試句已開始播放。如聽不到，請檢查音量或耳機連線。</p>';
+    else m='<p class="note small">正在播放測試句…</p>';
+    b.innerHTML=m;
+    if(final)b.innerHTML+='<div class="btns"><button class="btn" data-act="mic-check">'+ICON.mic+' 測試麥克風（錄音 3 秒）</button></div><div id="mcRes"></div>'};
   show(false);
-  TTS.speak('Hello! If you can hear me, the voice is working.',{quiet:true,onstart:function(){started=true;show(false)},onerror:function(c){err=c;show(true)},onend:function(){ended=true;show(true)}});
+  TTS.speak('Hello! If you can hear me, the voice is working.',{quiet:true,onstart:function(){started=true;show(false)},onerror:function(c){ended=true;err=c||true;show(true)},onend:function(){ended=true;show(true)}});
   setTimeout(function(){if(!ended)show(true)},3000);
 }
 function micCheck(){
@@ -6830,51 +6843,90 @@ function micCheck(){
   TTS.stop();box.innerHTML='<p class="note small">錄緊音…請講一句英文（3 秒）。</p>';
   REC.start().then(function(){setTimeout(function(){REC.stop().then(function(r){const b=$('mcRes');if(!b)return;
     if(!r||!r.blob||!r.blob.size){b.innerHTML='<p class="note warn small">錄唔到聲。設定 → 私隱與安全性 → 麥克風，允許之後再試。</p>';return}
-    b.innerHTML='<p class="note ok small">✅ 咪正常（'+Math.round(r.blob.size/1024)+' KB）。撳下面播放聽返自己把聲。</p><audio controls src="'+r.url+'" style="width:100%;margin-top:6px"></audio>'})},3000)},
+    b.innerHTML='<p class="note ok small">錄音完成，請播放確認。</p><audio controls src="'+r.url+'" style="width:100%;margin-top:6px"></audio>'})},3000)},
   function(e){const b=$('mcRes');if(b)b.innerHTML='<p class="note warn small">'+esc(micErr(e))+'</p>'});
 }
+function profileIcon(path){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+}
+function profileSection(id,icon,title,value,body){
+  return '<details class="pf-section" id="'+id+'"><summary><span class="pf-symbol" aria-hidden="true">'+icon+'</span><b>'+title+'</b><span class="pf-value">'+esc(value)+'</span></summary><div class="pf-body">'+body+'</div></details>';
+}
+function profileMeter(name,value,max,unit,style){
+  return '<div class="pf-meter '+style+'"><div><b>'+name+'</b><span>'+value.toLocaleString('en-HK')+' / '+max.toLocaleString('en-HK')+' '+unit+'</span></div>'+
+    '<progress aria-label="'+name+'" value="'+value+'" max="'+max+'"></progress></div>';
+}
+function profileOverview(){
+  const grammar=GRAMMAR_LAB.stats(),due=dueInfo().due.length,done=finCount();
+  const summary=[[streak(),'連續天數'],[Math.round(totalMinutes()/6)/10,'練習小時'],[Object.values(S.srs).filter(MEMORY.seen).length,'已練單詞'],[masteredCount(),'已掌握單詞']];
+  const scores=TESTS.filter(n=>S.quiz['t'+n]!=null).map(n=>'第 '+n+' 天測驗 '+S.quiz['t'+n]+'%');
+  return '<section class="pf-overview"><div class="pf-top"><div class="pf-heading"><h1>我的學習</h1><a href="#today">第 '+S.cur+' 天 ›</a></div>'+
+    profileMeter('課程進度',done,DAY_COUNT,'天','pf-course')+'</div>'+
+    '<div class="pf-counts">'+summary.map(([num,label])=>'<div><b>'+num.toLocaleString('en-HK')+'</b><span>'+label+'</span></div>').join('')+'</div>'+
+    (scores.length?'<p class="small muted pf-scores">'+scores.join('　')+'</p>':'')+'</section>'+
+    '<section class="pf-box pf-progress"><h2>掌握進度</h2>'+
+    profileMeter('萬詞詞庫',COURSE_LEXICON.mastered(S.srs),COURSE_LEXICON.total,'詞','pf-words')+
+    profileMeter('文法課程',grammar.count,grammar.total,'節','pf-grammar')+
+    '<p class="small muted">連續三次選「認識」或「熟練」即算掌握。</p>'+
+    '<div class="btns"><button class="btn pri" data-act="go-cards">複習到期詞 · '+due+'</button><a class="btn" href="#lib-gram">語法總表</a></div></section>';
+}
+function profileSpeech(){
+  const accent=S.set.mixAcc?'混合口音':(ACCENTS.find(a=>a[0]===S.set.accent)?.[1]||'自動');
+  const select=TTS.ok&&TTS.voices.length?'<label class="f" for="voiceSel">聲音</label><select id="voiceSel"><option value="">自動選擇</option>'+
+    TTS.voices.map(v=>'<option value="'+esc(v.name)+'"'+(S.set.voice===v.name?' selected':'')+'>'+esc(v.name)+' · '+esc(v.lang)+'</option>').join('')+'</select>':'';
+  return profileSection('pfAudio',ICON.spk,'朗讀設定',accent+' · '+S.set.rate.toFixed(2)+'×',
+    '<p class="pf-label">口音</p>'+accentSeg()+
+    '<label class="f" for="rate">語速　<span id="rateV">'+S.set.rate.toFixed(2)+'</span>×</label>'+
+    '<input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="'+S.set.rate+'">'+
+    '<div class="pf-scale"><span>慢速跟讀</span><span>正常語速</span><span>快速聆聽</span></div>'+select+
+    '<div class="btns"><button class="btn jade" data-say="Good morning. Welcome to Hong Kong. Let’s get started.">'+ICON.spk+' 試聽</button></div>');
+}
+function profileDiagnostics(){
+  const checks=[['朗讀',TTS.ok],['語音評分',voiceReady()],['錄音回放',REC.ok],['本機儲存進度',Store.ok],['雲端同步進度',Cloud.status==='on','未啟用']];
+  return profileSection('voiceHelp',profileIcon('M2 12h5l3-8 4 16 3-8h5'),'功能檢測','聲音與裝置',
+    '<div class="rows">'+checks.map(([label,ok,alt])=>'<div class="row"><div class="txt">'+label+'</div><span class="pill '+(ok?'ok':alt?'grey':'warn')+'">'+(ok?'可用':alt||'不可用')+'</span></div>').join('')+'</div>'+
+    '<div class="btns"><button class="btn" data-act="voice-check">'+ICON.spk+' 檢查聲音與麥克風</button></div><div id="vcRes" aria-live="polite"></div>');
+}
+function profileBackup(){
+  return profileSection('pfBackup',profileIcon('M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5 M12 3v13 M7 11l5 5 5-5'),'進度備份','匯出與還原',
+    '<p class="small muted">更換裝置、瀏覽器或清除網站資料前，請先匯出備份。</p>'+
+    '<div class="btns"><button class="btn jade" data-act="export">匯出備份檔案</button><label class="btn" for="importFile">從檔案匯入</label><input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></div>'+
+    '<details class="dd"><summary>使用備份代碼</summary><button class="btn" data-act="copy-backup">複製備份代碼</button>'+
+    '<label class="f" for="importTxt">貼上備份代碼</label><textarea id="importTxt" rows="3"></textarea><div class="btns"><button class="btn" data-act="import-txt">匯入代碼</button></div></details>'+
+    '<details class="dd"><summary>備份幫助</summary><p>建議每週匯出一次。把檔案存到自己可以取回的位置，例如 iPhone 的「檔案」。在新裝置上選「從檔案匯入」，核對進度後再確認還原。</p><p>備份包含學習記錄和筆記，請妥善保管。還原前先備份目前的進度。</p></details>'+
+    '<details class="dd"><summary>重設學習進度</summary><button class="btn ghost" style="color:var(--bad)" data-act="reset">清空全部進度</button></details>');
+}
 function vMe(){
-  const info=dueInfo(),mins=totalMinutes();
-  let h='<section class="hero" style="grid-template-columns:1fr"><div class="htitle"><h1>我的學習</h1><div class="en">Progress &amp; settings</div></div></section>';
-  h+=installCard();
-  h+='<section class="card"><div class="stats">'+
-   '<div class="stat"><b>'+finCount()+'<small style="font-size:15px"> / 180</small></b><span>已完成天數</span></div>'+
-   '<div class="stat"><b>'+S.cur+'</b><span>當前學習日</span></div>'+
-   '<div class="stat"><b>'+streak()+'</b><span>連續學習天數</span></div>'+
-   '<div class="stat"><b>'+(Math.round(mins/6)/10)+'</b><span>實際練習小時</span></div>'+
-   '<div class="stat"><b>'+Object.values(S.srs).filter(MEMORY.seen).length+'</b><span>已練單詞</span></div>'+
-   '<div class="stat"><b>'+masteredCount()+'</b><span>已掌握單詞</span></div>'+
-  '</div>';
-  const scores=TESTS.filter(function(n){return S.quiz['t'+n]!=null}).map(function(n){return '第 '+n+' 天測驗 '+S.quiz['t'+n]+'%'});
-  if(scores.length)h+='<p class="small muted" style="margin:10px 0 0">'+scores.join(' · ')+'</p>';
-  h+='</section>';
-  const grammar=GRAMMAR_LAB.stats();
-  h+='<section class="card"><h2 class="sec-h">掌握進度</h2><div class="ml-line"><span>萬詞詞庫</span><b>'+COURSE_LEXICON.mastered(S.srs)+' / 10,000</b></div><p class="small muted">連續三次評為「認識」或「熟練」才計入掌握。只收藏、答錯或選「模糊」都不算。</p><div class="ml-line"><span>文法課程</span><b>'+grammar.count+' / '+grammar.total+' 節</b></div><div class="btns"><button class="btn pri" data-act="go-cards">複習到期詞 · '+info.due.length+'</button><a class="btn" href="#lib-gram">語法總表</a></div></section>';
-  /* 設定 */
-  h+='<section class="card"><h2 class="sec-h">朗讀設定</h2><label class="f">口音（香港職場以英式為主）</label>'+accentSeg();
-  h+='<label class="f" for="rate">語速：<span id="rateV">'+S.set.rate.toFixed(2)+'</span>×</label><input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="'+S.set.rate+'"><p class="small muted" style="margin:4px 0 0">0.9 = 學習語速；1.0 = 正常；1.2–1.5 = 真實職場會議同電話嘅語速，用嚟練聽力。</p>';
-  if(TTS.ok&&TTS.voices.length){h+='<label class="f" for="voiceSel">聲音</label><select id="voiceSel"><option value="">自動選擇（推薦）</option>'+TTS.voices.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.set.voice===v.name?' selected':'')+'>'+esc(v.name)+' · '+esc(v.lang)+'</option>'}).join('')+'</select>'}
-  h+='<div class="btns"><button class="btn jade" data-say="Good morning. Welcome to Hong Kong. Let\'s get started.">'+ICON.spk+' 試聽</button></div></section>';
-  h+=(typeof dsCard==='function'?dsCard():'')+gmCard();
-  h+='<section class="card" id="voiceHelp"><h2 class="sec-h">聲音同語音評分 <span class="tag">Help</span></h2><ol class="small" style="margin:0;padding-left:20px;line-height:1.8">'+
-   '<li><b>冇聲：</b>iPhone 開咗靜音模式 🔕 就會冇聲。關閉靜音，再調大音量。</li>'+
-   '<li><b>直接講評分：</b>撳大咪就講，第一次會問你用唔用咪高峰／語音識別，撳「允許」。用唔到系統語音識別嘅地方，App 會自動轉本機錄音評分。Claude App 入面唔准用咪高峰。</li>'+
-   '<li><b>聲音唔自然：</b>設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文，下載「Daniel（英國）」或者增強版聲音。</li></ol>'+
-   '<div class="btns"><button class="btn jade" data-act="voice-check">'+ICON.spk+' 一鍵檢查聲音同咪</button>'+(AI.ns?'<button class="btn" data-act="ai-auto" aria-pressed="'+(S.set.aiAuto!==false)+'">講完自動 AI 講解：'+(S.set.aiAuto!==false?'開':'關')+'</button>':'')+'</div><div id="vcRes" aria-live="polite"></div></section>';
-  h+='<section class="card"><h2 class="sec-h">學習頁面</h2><div class="seg" role="group" aria-label="學習頁面"><button data-act="layout" data-v="step" aria-pressed="'+!S.set.allInOne+'">分步學習（推薦）</button><button data-act="layout" data-v="all" aria-pressed="'+!!S.set.allInOne+'">一頁顯示全部</button></div><p class="small muted" style="margin:8px 0 0">分步學習：一次只顯示當前這一步，做完進入下一步。一頁顯示：當天所有內容在同一頁。</p></section>';
-  /* 兼容性 */
-  const yes='<span class="pill ok">可用</span>',no='<span class="pill warn">不可用</span>';
-  h+='<section class="card"><h2 class="sec-h">功能檢測</h2><div class="rows">'+
-   '<div class="row"><div class="txt">朗讀（單詞、句子、對話）</div>'+(TTS.ok?yes:no)+'</div>'+
-   '<div class="row"><div class="txt">講完即刻評分</div>'+(voiceReady()?'<span class="pill ok">'+({gm:'AI 逐字',asr:'系統語音識別',local:'本機評分'}[vEngine()]||'可用')+'</span>':no)+'</div>'+
-   '<div class="row"><div class="txt">錄音回放</div>'+(REC.ok?yes:no)+'</div>'+
-   '<div class="row"><div class="txt">本機儲存進度</div>'+(Store.ok?yes:no)+'</div>'+
-   '<div class="row"><div class="txt">雲端同步進度</div>'+(Cloud.status==='on'?yes:'<span class="pill grey">未啟用</span>')+'</div>'+
-  '</div><p class="small muted" style="margin-bottom:0">喺 Claude App 入面，麥克風會被禁止；朗讀同其他功能照用得。想講英文評分，請用主屏幕 App 或者 Safari。</p></section>';
-  /* 數據 */
-  h+='<section class="card"><h2 class="sec-h">進度備份</h2><p class="small muted" style="margin-top:0">進度會自動儲存在這台設備上。建議每週匯出一次備份檔案；換手機、換瀏覽器或清理快取前一定要先匯出。iPhone 上點“匯出備份檔案”會彈出分享選單，選“存儲到‘檔案’”儲存到 iCloud 雲盤；以後在新設備上用“匯入備份檔案”恢復。</p><div class="btns"><button class="btn jade" data-act="export">匯出備份檔案</button><button class="btn" data-act="copy-backup">複製備份代碼</button><label class="btn" for="importFile" style="cursor:pointer">從檔案匯入</label><input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></div>'+
-   '<label class="f" for="importTxt">或者粘貼備份代碼</label><textarea id="importTxt" placeholder="把複製的備份代碼粘貼在這裏"></textarea><div class="btns"><button class="btn" data-act="import-txt">匯入粘貼的代碼</button><button class="btn ghost" data-act="reset" style="color:var(--bad)">清空全部進度</button></div></section>';
-  return h;
+  const all=!!S.set.allInOne;
+  const layout='<div class="seg" role="group" aria-label="學習頁面"><button data-act="layout" data-v="step" aria-pressed="'+!all+'">分步學習</button><button data-act="layout" data-v="all" aria-pressed="'+all+'">一頁顯示全部</button></div>';
+  return '<div class="pf-page">'+profileOverview()+
+    '<h2 class="pf-group">學習設定</h2><div class="pf-box">'+profileSpeech()+
+    profileSection('pfLayout',ICON.plan,'學習頁面',all?'一頁顯示全部':'分步學習',layout)+gmCard()+dsCard()+'</div>'+
+    '<h2 class="pf-group">資料與幫助</h2><div class="pf-box">'+profileBackup()+profileDiagnostics()+installCard(true)+'</div></div>';
+}
+// Keep the expanded panel and unsaved drafts while accent/layout or voices refresh.
+function profileState(){
+  const root=document.querySelector('.pf-page');
+  if(!root||view!=='me')return null;
+  return {open:Array.from(root.querySelectorAll('details'),d=>d.open),
+    fields:['dsKey','importTxt','vcRes','dsMsg'].map($),active:document.activeElement};
+}
+function restoreProfile(state){
+  if(!state)return;
+  document.querySelectorAll('.pf-page details').forEach((d,i)=>d.open=!!state.open[i]);
+  for(const el of state.fields){
+    if(!el||!$(el.id))continue;
+    if(el.id==='dsMsg'?!DS.ok():!(el.value||el.children.length))continue;
+    $(el.id).replaceWith(el);
+  }
+  const a=state.active;
+  if(!a)return;
+  if(a.isConnected){
+    if(a.id==='dsKey'||a.id==='importTxt')a.focus({preventScroll:true});
+    return;
+  }
+  const target=a.id?$(a.id):Array.from(document.querySelectorAll('.pf-page button[data-act]')).find(b=>b.dataset.act===a.dataset?.act&&b.dataset.v===a.dataset?.v);
+  target?.focus({preventScroll:true});
 }
 function backupJson(){return JSON.stringify({app:'hkfe90',v:1,exportedAt:new Date().toISOString(),state:S})}
 let pendingImport=null;
@@ -6915,6 +6967,7 @@ function updateChrome(){
 }
 function render(){
   const app=$('app');if(!app)return;
+  const previousProfile=profileState();
   let html='';
   try{
     if(view==='today')html=vDay(S.cur,true);
@@ -6928,6 +6981,7 @@ function render(){
     html=isBookView()?'<section class="card err"><h2>The reader could not load</h2><button class="btn" data-act="reload">Reload</button></section>':'<section class="card err" style="margin-top:20px"><h2>頁面顯示出錯</h2><p>你的學習進度不受影響。</p><div class="btns"><a class="btn" href="#today">回到今日</a><button class="btn" data-act="reload">重新載入</button></div></section>';
   }
   app.innerHTML=html;
+  restoreProfile(previousProfile);
   READING_FOCUS.sync();
   if(typeof STUDY!=='undefined')STUDY.mount();
   if(typeof COMPANION!=='undefined')COMPANION.mount();
@@ -6946,6 +7000,7 @@ function route(){
     if(h!==stepRoute+'-'+arg)history.replaceState(null,'','#'+stepRoute+'-'+arg);
   }
   else if(/^day-\d+$/.test(h)){v='day';arg=clampDay(h.slice(4))}
+  else if(h==='me-ai'){v='me';history.replaceState(null,'','#me')}
   else if(['today','plan','practice','me'].indexOf(h)>=0)v=h;
   else if(/^ielts(?:-[a-z0-9-]+)?$/.test(h)){v='plan';history.replaceState(null,'','#plan')}
   else if(h==='guide'){v='lib';arg='guide'}
@@ -6953,10 +7008,14 @@ function route(){
   stopMedia();RP.active=false;RP.i=-1;clearInterval(TM.iv);TM.left=0;
   const wasBook=isBookView();
   if(v==='practice'&&FC&&FC.i>=FC.keys.length)FC=null;
+  if((view==='today'||view==='day')&&$('install'))installNudge=false;
   view=v;viewArg=arg;Cloud.deferred=false;
   if(isBookView()!==wasBook&&$('toast'))$('toast').hidden=true;
   render();
-  if(stepRoute){
+  if(h==='me-ai'){
+    const section=$('dsCard');
+    if(section){section.open=true;section.scrollIntoView({block:'start'})}
+  }else if(stepRoute){
     requestAnimationFrame(()=>{
       if(view!=='day'||viewArg!==arg)return;
       const passage=stepRoute==='read'&&($('reading-d'+arg)||$('reading-'+arg));
@@ -7015,7 +7074,7 @@ function act(a,ds,el){
   if(a.startsWith('hs-'))return STUDY.act(a,el);
   const n=ds.day?clampDay(ds.day):S.cur;
   if(a.startsWith('ml-'))return MEMORY.action(a,ds,n);
-
+  if(coAct(a,ds))return;
   if(a==='rf-toggle')return READING_FOCUS.toggle();
   if(pgAct(a,ds))return;
   if(abcAct(a))return;
@@ -7197,7 +7256,7 @@ function boot(){
   });
   document.addEventListener('input',function(e){
     const t=e.target;if(!t)return;
-    if(t.id==='rate'){S.set.rate=Math.max(0.5,Math.min(1.5,parseFloat(t.value)||0.9));const v=$('rateV');if(v)v.textContent=S.set.rate.toFixed(2);clearTimeout(window.__rt);window.__rt=setTimeout(save,400)}
+    if(t.id==='rate'){S.set.rate=Math.max(0.5,Math.min(1.5,parseFloat(t.value)||0.9));const v=$('rateV');if(v)v.textContent=S.set.rate.toFixed(2);const current=document.querySelector('#pfAudio .pf-value');if(current)current.textContent=current.textContent.replace(/[0-9.]+×$/,S.set.rate.toFixed(2)+'×');clearTimeout(window.__rt);window.__rt=setTimeout(save,400)}
     if(t.id==='dictIn'&&DT)DT.input=t.value;
     if(t.id==='diary'){const d=clampDay(t.getAttribute('data-day'));S.note[d]=String(t.value).slice(0,4000);clearTimeout(window.__dt);window.__dt=setTimeout(function(){save();pgChanged()},600)}
     if(t.matches('textarea[data-bk-case-draft]')){
@@ -7497,13 +7556,13 @@ function aiOpenClaude(prompt){
 }
 function aiRun(outId,prompt,tier){
   AI.lastRun=[outId,prompt,tier];const out=$(outId);
-  if(!AI.ns){if(out)out.innerHTML='<p class="note small" style="margin-top:10px">呢個版本冇內置 AI，已經幫你打開 Claude App 批改（問題已複製）。喺 Claude 入面打開呢個學習程式，就可以直接喺度睇 AI 講解。</p>';aiOpenClaude(prompt);return}
+  if(!AI.ns){if(out)out.innerHTML='<p class="note small" style="margin-top:10px">已複製問題，請在開啟的頁面繼續。</p>';aiOpenClaude(prompt);return}
   if(AI.busy){try{if(AI.ctl)AI.ctl.abort()}catch(e){}}
   AI.busy=true;let ctl=null;try{ctl=new AbortController()}catch(e){}AI.ctl=ctl;
   if(out)out.innerHTML='<div class="aiout"><p class="small muted">AI 老師諗緊…</p></div>';
   const opt={cache:false,modelTier:tier||'default',onText:function(x){const o=$(outId);if(o&&x&&x.text)o.innerHTML='<div class="aiout">'+aiMd(x.text)+'</div>'}};if(ctl)opt.signal=ctl.signal;
   AI.ns(prompt,opt).then(function(r){AI.busy=false;const o=$(outId);if(o&&r&&r.text)o.innerHTML='<div class="aiout">'+aiMd(r.text)+'</div>';S.log[dkey()]=1;save()},function(e){AI.busy=false;const o=$(outId),code=e&&e.code;
-    if(code==='not_granted'){AI.ns=null;if(o)o.innerHTML='<p class="note small" style="margin-top:10px">未有授權使用 AI。可以撳多一次，喺彈出視窗允許；或者改用 Claude App。</p>'}
+    if(code==='not_granted'){AI.ns=null;if(o)o.innerHTML='<p class="note small" style="margin-top:10px">未有授權使用 AI。可以撳多一次，喺彈出視窗允許。</p>'}
     else if(code==='rate_limited'){if(o)o.innerHTML='<p class="note warn small" style="margin-top:10px">用得太密，請等一陣再試。</p>'}
     else if(o)o.innerHTML=(e&&(e.ds||e.code==='no_key')&&typeof dsErrHTML==='function')?dsErrHTML(e):'<p class="note warn small" style="margin-top:10px">AI 暫時用唔到：'+esc((e&&e.message)||'請稍後再試')+'</p>'});
 }
@@ -7786,13 +7845,13 @@ function gmErr(e){const c=e&&e.code,m=String(e&&e.message||'');
   if(c==='no-speech')return asrMsg('no-speech');
   if(c==='unsupported')return '呢部機或者呢個瀏覽器唔支援錄音。';
   if(c==='stall')return '錄音開始唔到，請再撳一次咪。';
-  if(c==='mic')return micErr(e.err)+(isIOS()&&inFrame()?' Claude App 入面唔准用咪高峰，請用主屏幕 App。':'');
+  if(c==='mic')return micErr(e.err);
   if(c==='nokey')return '未設定 API Key。';
   if(c==='aborted')return '';
   if(c==='net')return '連唔到 Google，請檢查網絡再試。';
-  if(c===400&&/api key/i.test(m))return 'API Key 唔啱，請喺「我的 → App 內直接講評分」重新貼上。';
+  if(c===400&&/api key/i.test(m))return 'API Key 唔啱，請喺「我的 → 語音評分」重新貼上。';
   if(c===403)return '呢個 API Key 用唔到 Gemini（可能未開通或者有限制），請喺 aistudio.google.com 重新建立一個。';
-  if(c===429)return '今日免費次數用完，或者用得太密。等一陣再試；或者喺 Google AI Studio 開通付費（好平）。';
+  if(c===429)return '暫時未能評分，請稍後再試或查看帳戶用量。';
   return 'AI 評分出錯：'+(m||c)+'。請再試一次。'}
 function gmLvl(v,heard){const p=Math.round(Math.max(4,v*100));return '<span class="lvl'+(heard?' on':'')+'"><i style="width:'+p+'%"></i></span> '+(heard?'講緊…停一停就會評分':'請開始講')}
 function gmScoreCls(s){return s>=85?'good':(s>=65?'mid':'low')}
@@ -7853,16 +7912,16 @@ function gmTalkFree(id){
 /* 設定 */
 function gmSetupHTML(){const has=GM.ok();
   return (SHEET&&SHEET.__prev?'<button class="btn ghost" data-act="sheet-back" style="margin-bottom:8px">‹ 返回</button>':'')+
-    '<h3>AI 逐字評分（可選）</h3><p style="margin:6px 0">唔設定都可以直接講：App 會用系統語音識別，或者自己錄音、本機評分。開咗 AI 評分，Google Gemini 會聽你把聲，<b>逐字</b>糾正文法、發音同英文邏輯，全部用廣東話解釋。要一個<b>免費</b>嘅 API Key，設定一次就得。</p>'+
-    '<ol class="small" style="line-height:1.8;padding-left:20px;margin:8px 0"><li>打開 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，用 Google 帳戶登入。</li><li>撳「Create API key」（建立 API 金鑰），再撳複製。</li><li>返嚟呢度貼上，撳「儲存」。</li></ol>'+
+    '<h3>AI 逐字評分</h3><p>啟用後，錄音會傳送至 Google Gemini 分析。請勿錄入客戶或私人資料。未啟用也可練習口語。</p>'+
+    '<details class="dd"><summary>如何取得 API Key？</summary><ol class="small" style="line-height:1.8;padding-left:20px;margin:8px 0"><li>打開 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，用 Google 帳戶登入。</li><li>撳「Create API key」（建立 API 金鑰），再撳複製。</li><li>返嚟呢度貼上，撳「儲存」。</li></ol></details>'+
     '<label class="f" for="gmKey">API Key'+(has?'（已設定）':'')+'</label><input id="gmKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+(has?'已設定；想換就貼上新嘅':'AIza…')+'">'+
     '<div class="btns"><button class="btn pri" data-act="gm-save">儲存</button>'+(has?'<button class="btn ghost" data-act="gm-del">刪除 Key</button>':'')+'</div><div id="gmMsg" aria-live="polite"></div>'+
-    '<p class="small muted" style="margin-top:10px">Key 只存喺呢部機，唔會同步，亦唔會匯出。免費版每日有次數限制；Google 可能會用免費版嘅內容改善服務。</p>'}
+    '<p class="small muted" style="margin-top:10px">金鑰保存在本機，不隨進度同步或匯出。使用及測試的額度和費用依 Google 帳戶而定，免費服務的內容可能用於改善服務。</p>'}
 function gmOpenSetup(){const prev=SHEET||null;const f=function(){return gmSetupHTML()};f.__prev=prev;openSheet(f)}
 function gmAct(a,ds){
   switch(a){
   case 'gm-setup':gmOpenSetup();return true;
-  case 'gm-del':GM.set('');toast('已刪除 API Key');if(SHEET)refreshSheet();else renderKeep();return true;
+  case 'gm-del':GM.set('');toast('已刪除 API Key');if(SHEET)refreshSheet();if(view==='me'||!SHEET)renderKeep();return true;
   case 'gm-save':{const el=$('gmKey'),k=String(el&&el.value||'').trim(),msg=$('gmMsg');
     if(!k){if(msg)msg.innerHTML='<p class="note warn small">請先貼上 API Key。</p>';return true}
     if(k.length<20||/\s/.test(k)){if(msg)msg.innerHTML='<p class="note warn small">呢個唔似 API Key，請重新複製。</p>';return true}
@@ -7875,13 +7934,16 @@ function gmAct(a,ds){
   return false;
 }
 function gmCard(){
-  const e=vEngine(),nm={gm:'AI 逐字評分',asr:'系統語音識別',local:'本機錄音評分'}[e]||'用唔到咪';
-  const desc={gm:'撳任何一個大咪，講完即刻逐字評分，糾正文法同發音。',
-    asr:'撳大咪直接講：系統聽寫你講咗乜，即刻逐字評分同糾正（免費）。',
-    local:'呢度用唔到系統語音識別，所以 App 自己錄音、本機評分：完整度、語速、停頓，唔使上網、唔使 Key。想逐字糾正可以開 AI 評分。'}[e]||'呢個瀏覽器唔支援錄音，請用鍵盤 🎤 講。';
-  return '<section class="card" id="gmCard"><h2 class="sec-h">語音評分 <span class="tag">'+nm+'</span></h2><p style="margin:0">'+desc+'</p><div class="btns">'+
-    (MIC.ok()?'<button class="btn'+(e==='local'?' pri':'')+'" data-act="gm-setup">'+(GM.ok()?'AI 評分設定':'開啟 AI 逐字評分（可選，免費）')+'</button>':'')+
-    (ASR.ok&&VE.bad()?'<button class="btn ghost" data-act="asr-reset">重新試系統語音識別</button>':'')+'</div></section>'}
+  const mode=vEngine(),label={gm:'AI 逐字評分',asr:'逐字評分',local:'錄音評分'}[mode]||'暫不可用';
+  const help={gm:'錄音會傳送至 Google Gemini，分析發音及文法。',asr:'將語音轉成文字後，逐字對照原句。',local:'按完整度、語速及停頓評分。要核對用詞，請使用鍵盤聽寫或輸入文字。'};
+  const options=(MIC.ok()||GM.ok()?'<button class="btn" data-act="gm-setup">'+(GM.ok()?'管理 AI 逐字評分':'設定 AI 逐字評分')+'</button>':'')+
+    (ASR.ok&&VE.bad()?'<button class="btn" data-act="asr-reset">重試語音識別</button>':'')+
+    (AI.ns?'<button class="btn" data-act="ai-auto" aria-pressed="'+(S.set.aiAuto!==false)+'">自動 AI 講解 · '+(S.set.aiAuto!==false?'開':'關')+'</button>':'');
+  return profileSection('gmCard',ICON.mic,'語音評分',label,
+    (!mode?'<p class="note warn">目前無法錄音，可改用鍵盤輸入。</p>':'')+
+    (options?'<div class="btns">'+options+'</div>':'')+
+    (mode?'<details class="dd"><summary>評分方式</summary><p>'+help[mode]+'</p></details>':''));
+}
 
 /* ---------- 本機聲音評分：唔使上網、唔使 Key ----------
    App 自己錄音，分析聲音嘅能量起伏：估計講咗幾多個音節（完整度）、語速、停頓同音量。
@@ -7960,7 +8022,7 @@ function localAudio(w){try{return URL.createObjectURL(new Blob([w.buf],{type:'au
 function lvNone(){return '<p class="note warn" style="margin-top:10px">聽唔到你把聲。靠近咪，撳咪之後即刻講。</p>'}
 function lvTips(arr){return '<h4 class="ch">即時建議</h4><div class="issues">'+arr.map(function(x){return '<div class="issue '+(x.ok?'good':'tipw')+'"><div class="iwhy">'+esc(x.t)+'</div></div>'}).join('')+'</div>'}
 function lvMine(url,label){return url?'<p class="small muted" style="margin:10px 0 4px">'+label+'</p><audio controls playsinline preload="auto" src="'+url+'" style="width:100%"></audio>':''}
-function lvUp(what){return '<p class="small muted" style="margin-top:10px">本機評分聽唔到'+what+'。想逐字糾正：<button class="btn ghost" data-act="gm-setup">開啟 AI 逐字評分（免費）</button></p>'}
+function lvUp(what){return '<p class="small muted" style="margin-top:10px">本機評分聽唔到'+what+'。想逐字糾正：<button class="btn ghost" data-act="gm-setup">設定 AI 逐字評分</button></p>'}
 function localResHTML(L0,target){
   const r=L0.r,st=L0.st;
   if(!st.voiced)return lvNone();
@@ -9199,7 +9261,7 @@ function lpwDefHTML(head,w){const x=lpwFull(w);if(!x)return '';const parts=Strin
   return '<div class="lpw-def" lang="zh-HK"><div class="k">詞典解釋'+(favKey(x.en)!==favKey(w)?' · <span lang="en">'+esc(x.en)+'</span>':'')+'</div>'+parts.map(function(p){return '<div>'+esc(p)+'</div>'}).join('')+'</div>'}
 function lpwAiHTML(o){let h='';if(o.busy)h+='<div class="lpw-aibox busy"><span class="lpw-spin" aria-hidden="true"></span>AI 按呢句語境分析緊…</div>';
   else if(o.ai)h+='<div class="lpw-aibox" lang="zh-HK"><div class="small muted">🤖 AI 按語境解釋</div><b>'+esc(o.ai.zh||'')+'</b>'+(o.ai.note?'<div>'+esc(o.ai.note)+'</div>':'')+'</div>';
-  if(o.err&&!o.busy)h+='<div class="lpw-aibox err">'+esc(o.err)+'<div class="lpw-acts" style="margin-top:6px"><button class="btn" data-act="lpw-ai">重試</button>'+(/Key/.test(o.err)?'<a class="btn ghost" href="#me">去設定 Key</a>':'')+'</div></div>';return h}
+  if(o.err&&!o.busy)h+='<div class="lpw-aibox err">'+esc(o.err)+'<div class="lpw-acts" style="margin-top:6px"><button class="btn" data-act="lpw-ai">重試</button>'+(/Key/.test(o.err)?'<a class="btn ghost" href="#me-ai">去設定 Key</a>':'')+'</div></div>';return h}
 function lpwBookHTML(o){
   const hull=viewArg.startsWith('book-hull-');
   const showTranslation=hull?COMPANION.hullChinese():S.set.bkzh!==false;
@@ -9237,7 +9299,7 @@ function lpwHTML(o){
   if(o.busy)h+='<div class="lpw-aibox busy"><span class="lpw-spin" aria-hidden="true"></span>AI（DeepSeek）按呢句語境分析緊…</div>';
   else if(o.ai)h+='<div class="lpw-aibox"><div class="small muted">🤖 AI 按語境解釋'+(o.ai.same?'（同詞典一致）':'')+'</div><b>'+esc(o.ai.zh||'')+'</b>'+(o.ai.note?'<div>'+esc(o.ai.note)+'</div>':'')+'</div>';
   else if(o.note)h+='<div class="lpw-note">'+esc(o.note)+'</div>';
-  if(o.err&&!o.busy)h+='<div class="lpw-aibox err">'+esc(o.err)+'<div class="lpw-acts" style="margin-top:6px"><button class="btn" data-act="lpw-ai">重試</button>'+(/Key/.test(o.err)?'<a class="btn ghost" href="#me">去設定 Key</a>':'')+'</div></div>';
+  if(o.err&&!o.busy)h+='<div class="lpw-aibox err">'+esc(o.err)+'<div class="lpw-acts" style="margin-top:6px"><button class="btn" data-act="lpw-ai">重試</button>'+(/Key/.test(o.err)?'<a class="btn ghost" href="#me-ai">去設定 Key</a>':'')+'</div></div>';
   if(o.ex)h+='<div class="lpw-ex" lang="en">'+favExHTML(o.ex,o)+'</div>';
   if(!o.zh&&!o.busy)h+='<div class="lpw-edit"><input type="text" id="lpwIn" placeholder="自己寫中文意思…" autocomplete="off"><button class="btn" data-act="lpw-zh">儲存</button></div>';
   if(o.ph&&favKey(o.ph.en)!==k){const pon=!!(S.fav&&S.fav[favKey(o.ph.en)]);
@@ -9525,9 +9587,9 @@ const ACCENTS=[['en-GB','英式'],['en-US','美式'],['en-AU','澳洲'],['en-IN'
 function accHave(code){const c=code.toLowerCase();try{return TTS.voices.some(function(v){return String(v.lang||'').replace('_','-').toLowerCase()===c})}catch(e){return false}}
 function accentSeg(){
   const list=ACCENTS.filter(function(a){return a[0]==='en-GB'||a[0]==='en-US'||accHave(a[0])});
-  return '<div class="seg choice" role="group" aria-label="口音">'+list.map(function(a){return '<button data-act="accent" data-v="'+a[0]+'" aria-pressed="'+(S.set.accent===a[0]&&!S.set.mixAcc)+'">'+a[1]+' '+a[0]+'</button>'}).join('')+
-    '<button data-act="mixacc" aria-pressed="'+!!S.set.mixAcc+'">混合口音（聽力訓練）</button></div>'+
-    '<p class="small muted" style="margin:6px 0 0">香港金融業常聽到英、美、澳洲、印度、新加坡口音。「混合口音」每句隨機換一種，練習聽唔同人講嘢。可用口音視乎你部手機有冇裝呢啲聲音'+(list.length<=2?'（你部機暫時只有英式同美式）':'')+'。</p>'}
+  return '<div class="seg choice" role="group" aria-label="口音">'+list.map(function(a){return '<button data-act="accent" data-v="'+a[0]+'" aria-pressed="'+(S.set.accent===a[0]&&!S.set.mixAcc)+'">'+a[1]+'</button>'}).join('')+
+    '<button data-act="mixacc" aria-pressed="'+!!S.set.mixAcc+'">混合口音</button></div>'+
+    '<p class="small muted" style="margin:6px 0 0">選擇混合口音，逐句練習聽不同口音的英文。</p>'}
 function suppAct(a,ds){
   switch(a){
   case 'cb-done':{if(!S.bks)S.bks={};if(S.bks[ds.k])delete S.bks[ds.k];else{S.bks[ds.k]=1;S.log[dkey()]=1;toast('做得好！')}save();renderKeep();return true}
@@ -10023,7 +10085,7 @@ function dsIdb(v){dsIdbOpen().then(function(db){const tx=db.transaction('kv','re
 function dsRestore(){if(DS.ok())return Promise.resolve(true);return dsIdbOpen().then(function(db){return new Promise(function(res){const r=db.transaction('kv','readonly').objectStore('kv').get('dsk');r.onsuccess=function(){const v=r.result;if(v){try{localStorage.setItem(DS.K,v)}catch(e){DS._mem=v}dsActivate();res(true)}else res(false)};r.onerror=function(){res(false)}})}).catch(function(){return false})}
 function dsErr(status,msg){
   const code=status===401?'bad_key':status===402?'no_balance':status===429?'rate_limited':status==='offline'?'offline':status==='timeout'?'timeout':status===0?'network':(status>=500?'server':'http_'+status);
-  const m={bad_key:'DeepSeek API Key 唔啱或者已失效，請喺「我的 → AI 模型」重新輸入。',no_balance:'DeepSeek 戶口餘額不足，請到 platform.deepseek.com 增值。',rate_limited:'DeepSeek 暫時限流，已自動重試幾次，請等一分鐘再試。',offline:'部機而家冇網絡，連返網再試。',timeout:'DeepSeek 回應太慢，已自動重試幾次，請再試一次。',network:'連唔到 DeepSeek（網絡不穩），已自動重試幾次，請再試一次。',server:'DeepSeek 伺服器繁忙，已自動重試幾次，請稍後再試。'}[code];
+  const m={bad_key:'DeepSeek API Key 唔啱或者已失效，請喺「我的 → AI 講解」重新輸入。',no_balance:'DeepSeek 戶口餘額不足，請到 platform.deepseek.com 增值。',rate_limited:'DeepSeek 暫時限流，請等一分鐘再試。',offline:'部機而家冇網絡，連返網再試。',timeout:'DeepSeek 回應太慢，請再試一次。',network:'連唔到 DeepSeek（網絡不穩），請再試一次。',server:'DeepSeek 伺服器繁忙，請稍後再試。'}[code];
   return {code:code,ds:true,status:status,message:m||('DeepSeek 錯誤 '+status+(msg?'：'+msg:''))}}
 function dsRetryable(e){return e&&['network','timeout','server','rate_limited','stream'].indexOf(e.code)>=0}
 function dsSleep(ms,sig){return new Promise(function(res,rej){const t=setTimeout(res,ms);if(sig)sig.addEventListener('abort',function(){clearTimeout(t);rej({code:'cancelled',message:'已取消'})},{once:true})})}
@@ -10053,7 +10115,7 @@ function dsOnce(prompt,opt,stream){const key=DS.key(),ctl=new AbortController();
     return pump()}).catch(fail)}
 /* 對外：自動重試＋後備 */
 function dsCall(prompt,opt){opt=opt||{};
-  if(!DS.ok())return Promise.reject({code:'no_key',ds:true,message:'未設定 DeepSeek API Key：請到「我的 → AI 模型」貼上（sk- 開頭）。'});
+  if(!DS.ok())return Promise.reject({code:'no_key',ds:true,message:'未設定 DeepSeek API Key：請到「我的 → AI 講解」貼上（sk- 開頭）。'});
   if(navigator.onLine===false)return Promise.reject(dsErr('offline'));
   const ck=opt.json?dsHash(DS.model()+'|'+prompt):'';if(ck){const c=dsCacheGet(ck);if(c)return Promise.resolve({text:c,cached:true})}
   let stream=typeof opt.onText==='function'&&!opt.json,tries=0,swaps=0;const waits=[700,1800,4000];
@@ -10076,31 +10138,37 @@ function dsActivate(){if(DS.ok()){AI.ns=dsNs;AI.src='ds'}}
 function dsBoot(){DS.loadGood();dsActivate();dsRestore().then(function(ok){if(ok&&typeof renderKeep==='function'&&(view==='me'||view==='lib'))try{renderKeep()}catch(e){}});
   window.addEventListener('online',function(){DS.st.err=''});}
 function dsState(){if(!DS.ok())return ['warn','未設定 Key'];if(navigator.onLine===false)return ['warn','冇網絡'];if(DS.st.err&&DS.st.at&&Date.now()-DS.st.at<10*60000)return ['warn','上次出錯'];if(DS.st.ok)return ['ok','運作正常'];return ['grey','已設定']}
-function dsInlineHTML(id){id=id||'dsIn'+Math.floor(Math.random()*1e6);return '<div class="note" style="margin-top:10px"><b>未設定 DeepSeek API Key</b><p class="small" style="margin:4px 0">貼上你嘅 Key（sk- 開頭）就可以即刻用。Key 只存喺呢部機。</p><input type="password" id="'+id+'" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%"><div class="btns"><button class="btn pri" data-act="ds-save-inline" data-in="'+id+'">儲存並重試</button><a class="btn ghost" href="#me">去 AI 設定</a></div></div>'}
-function dsErrHTML(e){if(e&&e.code==='no_key')return dsInlineHTML();return '<div class="note warn small" style="margin-top:10px">'+esc((e&&e.message)||'AI 暫時用唔到')+'<div class="btns"><button class="btn" data-act="ai-retry">重試</button>'+(e&&e.code==='bad_key'?'<a class="btn ghost" href="#me">更換 Key</a>':'<button class="btn ghost" data-act="ds-diag-go">診斷</button>')+'</div></div>'}
-function dsCard(){const on=DS.ok(),s=dsState();
-  return '<section class="card" id="dsCard"><h2 class="sec-h">AI 模型：DeepSeek <span class="tag">'+(on?DS.model():'未設定')+'</span></h2>'+
-   '<p style="margin:0 0 6px">狀態：<span class="pill '+s[0]+'">'+s[1]+'</span>'+(DS.last?' <span class="small muted">上次回應 '+(DS.last/1000).toFixed(1)+' 秒</span>':'')+'</p>'+
-   '<p style="margin:0">App 入面<b>所有 AI 功能</b>都用 DeepSeek 最快模型（關閉思考模式）。已加入穩定措施：網絡斷咗或者 DeepSeek 繁忙會<b>自動重試</b>，太慢會自動逾時重試，模型名稱改咗會自動轉後備模型。</p>'+
-   (on?'<p class="small" style="margin:8px 0 0">已儲存 Key：<code>'+esc(DS.key().slice(0,5))+'…'+esc(DS.key().slice(-4))+'</code>（本機雙重備份）</p>':'')+
-   '<label class="f" for="dsKey">'+(on?'更換 API Key':'DeepSeek API Key')+'</label><input type="password" id="dsKey" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false">'+
-   '<div class="btns"><button class="btn pri" data-act="ds-save">儲存並測試</button>'+(on?'<button class="btn" data-act="ds-diag">一鍵診斷</button><button class="btn ghost" data-act="ds-del">刪除 Key</button>':'')+'</div><div id="dsMsg"></div>'+
-   '<details class="dd" style="margin-top:8px"><summary>點樣攞 Key？點解有時用唔到？</summary><ol class="small" style="line-height:1.7"><li>去 platform.deepseek.com → API keys → Create new API key，複製 sk- 開頭嘅 Key。</li><li><b>iPhone 注意：</b>主屏幕 App、Safari、Claude App 係三個分開嘅儲存空間，喺邊度用就要喺邊度貼一次 Key。</li><li>Key 只存喺呢部機（兩份備份），唔會上傳、唔會同步。</li><li>用唔到時撳「一鍵診斷」：會逐步檢查 Key、網絡、DeepSeek 連線同戶口餘額，話你知係邊一步出事。</li><li>費用由你嘅 DeepSeek 戶口支付，價錢以官網為準；餘額用完會顯示「餘額不足」。</li></ol></details></section>'}
-function dsDiag(){const out=$('dsMsg')||$('dsDiagOut');if(!out)return;const rows=[];const show=function(){out.innerHTML='<div class="rows ds-diag">'+rows.map(function(r){return '<div class="row"><div class="txt">'+esc(r[1])+(r[2]?'<div class="zh">'+esc(r[2])+'</div>':'')+'</div><span class="pill '+(r[0]==='ok'?'ok':r[0]==='run'?'grey':'warn')+'">'+(r[0]==='ok'?'✓':r[0]==='run'?'…':'✗')+'</span></div>'}).join('')+'</div>'};
+function dsInlineHTML(id){id=id||'dsIn'+Math.floor(Math.random()*1e6);return '<div class="note" style="margin-top:10px"><b>未設定 DeepSeek API Key</b><p class="small" style="margin:4px 0">金鑰保存在本機。使用時，批改內容會傳送至 DeepSeek，費用由你的帳戶支付。</p><input type="password" id="'+id+'" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%"><div class="btns"><button class="btn pri" data-act="ds-save-inline" data-in="'+id+'">儲存並重試</button><a class="btn ghost" href="#me-ai">去 AI 設定</a></div></div>'}
+function dsErrHTML(e){if(e&&e.code==='no_key')return dsInlineHTML();return '<div class="note warn small" style="margin-top:10px">'+esc((e&&e.message)||'AI 暫時用唔到')+'<div class="btns"><button class="btn" data-act="ai-retry">重試</button>'+(e&&e.code==='bad_key'?'<a class="btn ghost" href="#me-ai">更換 Key</a>':'<button class="btn ghost" data-act="ds-diag-go">診斷</button>')+'</div></div>'}
+function dsCard(){
+  const on=DS.ok(),status=dsState();
+  return profileSection('dsCard',profileIcon('M9 3 Q9 10 3 11 Q9 12 9 19 Q10 12 16 11 Q10 10 9 3 Z M18 3v5 M15.5 5.5h5 M18 15v6 M15 18h6'),'AI 講解',on?status[1]:'未設定',
+    '<p class="small muted">批改內容會傳送至 DeepSeek，請勿輸入私人或客戶資料。使用及測試可能產生費用，由你的帳戶支付。金鑰保存在本機，不隨進度同步。</p>'+
+    '<label class="f" for="dsKey">'+(on?'更換 DeepSeek API Key':'DeepSeek API Key')+'</label>'+
+    '<input type="password" id="dsKey" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+    '<div class="btns"><button class="btn pri" data-act="ds-save">儲存並測試</button>'+
+    (on?'<button class="btn" data-act="ds-diag">一鍵診斷</button><button class="btn ghost" data-act="ds-del">刪除金鑰</button>':'')+'</div>'+
+    '<div id="dsMsg" aria-live="polite"></div>'+
+    '<details class="dd"><summary>如何取得 API Key？</summary><p>登入 <a href="https://platform.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a>，在 API keys 建立金鑰，複製後貼到上方，再選「儲存並測試」。</p></details>');
+}
+function dsDiag(){const out=$('dsMsg')||$('dsDiagOut');if(!out)return;const rows=[];const show=function(){
+    const status=$('dsCard')?.querySelector('.pf-value');
+    if(status)status.textContent=DS.ok()?dsState()[1]:'未設定';
+    out.innerHTML='<div class="rows ds-diag">'+rows.map(function(r){return '<div class="row"><div class="txt">'+esc(r[1])+(r[2]?'<div class="zh">'+esc(r[2])+'</div>':'')+'</div><span class="pill '+(r[0]==='ok'?'ok':r[0]==='run'?'grey':'warn')+'">'+(r[0]==='ok'?'✓':r[0]==='run'?'…':'✗')+'</span></div>'}).join('')+'</div>'};
   rows.push([DS.ok()?'ok':'bad','1. API Key 已儲存',DS.ok()?'':'請喺上面貼上 Key']);if(!DS.ok())return show();
   rows.push([navigator.onLine===false?'bad':'ok','2. 部機有網絡',navigator.onLine===false?'請連返 Wi-Fi 或流動數據':'']);if(navigator.onLine===false)return show();
   rows.push(['run','3. 連線 DeepSeek 同驗證 Key','測試緊…']);show();
-  const t0=Date.now();dsCall('Reply with exactly the word: OK',{max:5}).then(function(){rows[2]=['ok','3. 連線 DeepSeek 同驗證 Key','成功，'+((Date.now()-t0)/1000).toFixed(1)+' 秒 · 模型 '+DS.model()];rows.push(['ok','4. 一切正常','AI 功能可以用。'])},
+  dsCall('Reply with exactly the word: OK',{max:5}).then(function(){rows[2]=['ok','3. 連線 DeepSeek 同驗證 Key','連線成功'];rows.push(['ok','4. 一切正常','AI 功能可以用。'])},
    function(e){rows[2]=['bad','3. 連線 DeepSeek 同驗證 Key',(e&&e.message)||'失敗'];rows.push(['bad','建議',{bad_key:'喺上面重新貼上正確 Key（DeepSeek 網站可以整新嘅）。',no_balance:'去 platform.deepseek.com 增值。',offline:'連返網絡。',rate_limited:'等一分鐘再試。'}[e&&e.code]||'等一陣再試；如果持續失敗，到 status.deepseek.com 睇 DeepSeek 有冇故障。'])}).then(show)}
 function dsAct(a,ds){
   switch(a){
   case 'ds-save':case 'ds-save-inline':{const el=$(a==='ds-save'?'dsKey':ds.in),k=String(el&&el.value||'').trim().replace(/\s+/g,''),msg=$('dsMsg');
     if(!/^sk-[A-Za-z0-9_\-]{10,}$/.test(k)){toast(k?'格式好似唔啱：DeepSeek Key 以 sk- 開頭':'請先貼上 API Key');return true}
     DS.set(k);dsActivate();if(el)el.value='';
-    if(a==='ds-save'){if(msg){dsDiag()}}else{toast('已儲存 Key，重試緊…');if(AI.lastRun)aiRun.apply(null,AI.lastRun);else renderKeep()}return true}
+    if(a==='ds-save'){if(msg){renderKeep();dsDiag()}}else{toast('已儲存 Key，重試緊…');if(AI.lastRun)aiRun.apply(null,AI.lastRun);else renderKeep()}return true}
   case 'ds-test':case 'ds-diag':dsDiag();return true;
-  case 'ds-diag-go':location.hash='#me';setTimeout(function(){const c=$('dsCard');if(c)c.scrollIntoView();dsDiag()},400);return true;
-  case 'ds-del':DS.set('');try{localStorage.removeItem(DS.CK)}catch(e){}if(AI.src==='ds'){AI.ns=dsNs;AI.src='ds'}toast('已刪除 DeepSeek Key');renderKeep();return true;
+  case 'ds-diag-go':location.hash='#me';setTimeout(function(){const c=$('dsCard');if(c){c.open=true;c.scrollIntoView();dsDiag()}},400);return true;
+  case 'ds-del':if($('dsKey'))$('dsKey').value='';DS.set('');try{localStorage.removeItem(DS.CK)}catch(e){}if(AI.src==='ds'){AI.ns=dsNs;AI.src='ds'}toast('已刪除 DeepSeek Key');renderKeep();return true;
   case 'ai-retry':if(AI.lastRun)aiRun.apply(null,AI.lastRun);return true;
   }
   return false}
@@ -10156,7 +10224,7 @@ function lgScore(ok){if(!S.lg||typeof S.lg!=='object')S.lg={};const md=(LG.q&&LG
   if(!ok&&LG.q&&LG.q.stem){const w=S.lg.wrong||(S.lg.wrong=[]);w.unshift({m:md,s:String(LG.q.stem).slice(0,300),a:String(LG.q.opts?LG.q.opts[LG.q.ans]:'').slice(0,300),y:String(LG.q.why||'').slice(0,200),c:LG.q.x&&LG.q.x.c||'',t:Date.now()});if(w.length>60)w.length=60}
   if(LG.mode==='daily'&&LG.daily){LG.daily.i++;if(ok)LG.daily.r++;else LG.daily.wrong.push(LG.q.stem)}
   S.log[dkey()]=1;save()}
-function lgAiNeed(){return AI.ns?'':'<div class="note warn" style="margin-top:8px"><b>要先接通 AI：</b>去「我的 → AI 模型：DeepSeek」貼上你嘅 API Key（只存喺本機）。<div class="btns"><a class="btn pri" href="#me">去設定 DeepSeek</a></div></div>'}
+function lgAiNeed(){return AI.ns?'':'<div class="note warn" style="margin-top:8px"><b>要先接通 AI：</b>去「我的 → AI 講解」貼上你嘅 API Key（只存喺本機）。<div class="btns"><a class="btn pri" href="#me-ai">去設定 DeepSeek</a></div></div>'}
 function lgExplainPrompt(en,ans){return '你係香港金融英文老師，專門訓練學生「用英文思考邏輯」。學生母語係粵語。\n\n原句：'+en+'\n學生用英文解釋呢句嘅邏輯：'+ans+
  '\n\n請判斷：學生有冇講啱句子嘅邏輯關係（原因/結果/條件/轉折/舉例）同主要意思？英文是否通順準確？\n只回覆一個 JSON：{"score":0到10嘅整數,"logic":"啱 / 部分啱 / 唔啱","fb":"用香港粵語（繁體）講評，最多 80 字","fix":["學生英文錯處 → 改正（最多 3 項，冇錯就空陣列）"],"better":"一句更好嘅英文解釋，用 because/so/but 等連接詞，B2 程度"}'}
 function lgExHTML(){const q=LG.q;if(!q)return '<p class="small muted">出題失敗，請再撳一次。</p>';
