@@ -285,7 +285,9 @@ const DESK=(()=>{
  document.addEventListener('submit',e=>{
    const form=e.target;if(!form.matches('.desk-test'))return;
    e.preventDefault();
-   const [,answer,why]=models.get(form.dataset.check).check,field=form.elements.answer;
+   const entry=models.get(form.dataset.check)||(typeof MARKET!=='undefined'&&MARKET.lessons.get(form.dataset.check));
+   if(!entry)return;
+   const [,answer,why]=entry.check,field=form.elements.answer;
    const str=field.value.trim(),ok=/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?|\.\d+)$/.test(str);
    const right=ok&&Math.abs(Number(str.replace(/,/g,''))-answer)<1e-7;
    const out=form.querySelector('[role=status]');

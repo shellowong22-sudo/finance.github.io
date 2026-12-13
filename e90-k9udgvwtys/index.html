@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c903712613">
+<meta name="app-ver" content="c903812613">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
+<link rel="stylesheet" href="course/book-markets-study.css?v=c903812613">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
 <link rel="stylesheet" href="course/companion.css?v=c903012612">
@@ -5218,6 +5219,7 @@ function bkMark(text,terms,used,mode,cid,focus){
 function bkBody(ch,mode){
   const n=bkNum(ch),terms=bkTerms(ch),used={};let fi=0,h='',visual=ch.visual;
   let desk=mode==='app'&&typeof DESK!=='undefined'&&DESK.find(ch.id)?DESK.render(ch.id):'';
+  if(mode==='app'&&typeof MARKET!=='undefined'&&MARKET.lessons.has(ch.id))desk=MARKET.render(ch.id);
   const focus=mode==='app'?READING_FOCUS.chapter(ch.id):null;let heading=0;
   ch.s.forEach(function(it){
     if(it[0]==='h'){
@@ -5475,7 +5477,8 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/book-deep-hkstocks.js?v=c902412607"></script>
 <script src="course/book-deep-hkd.js?v=c902412607"></script>
 <script src="course/book-deep-common.js?v=c902412607"></script>
-<script src="course/book-desk.js?v=c903712613"></script>
+<script src="course/book-markets-study.js?v=c903812613"></script>
+<script src="course/book-desk.js?v=c903812613"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -5484,18 +5487,21 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 
 const deskCases=typeof DESK_CASES==='undefined'?[]:DESK_CASES;
 if(deskCases.length)BOOK_PARTS.push(['Part 12 · Analyst Workshops','第十二部分 · 分析員實務']);
+const marketCases=typeof MARKET==='undefined'?[]:MARKET_LESSONS;
+if(marketCases.length)BOOK_PARTS.push(['Part '+(BOOK_PARTS.length+1)+' · Bloomberg Workflows','彭博實務']);
+const readerCases=[...deskCases,...marketCases];
 const BOOK_EXPANSION=[
   ...(typeof BOOK_EXPANSION_MARKETS==='undefined'?[]:BOOK_EXPANSION_MARKETS),
   ...(typeof BOOK_EXPANSION_INSTITUTIONS==='undefined'?[]:BOOK_EXPANSION_INSTITUTIONS),
   ...(typeof BOOK_EXPANSION_PRACTICE==='undefined'?[]:BOOK_EXPANSION_PRACTICE),
   ...(typeof BOOK_EXPANSION_SPECIALIST==='undefined'?[]:BOOK_EXPANSION_SPECIALIST),
   ...(typeof BOOK_EXPANSION_CONTROLS==='undefined'?[]:BOOK_EXPANSION_CONTROLS),
-  ...deskCases.map(d=>({
-    id:d.id,part:12,t:d.t,zh:d.zh,sub:d.skill,sec:d.sec,kw:d.terms.map(([term,zh])=>[term,zh]),
+  ...readerCases.map(d=>({
+    id:d.id,part:d.visual?BOOK_PARTS.length:12,t:d.t,zh:d.zh,sub:d.skill,sec:d.sec,kw:d.terms.map(([term,zh])=>[term,zh]),
     case:{title:'',setup:d.setup,model:d.model,vocabulary:d.terms.map(([term,zh])=>[term,zh]),questions:d.qs},
     lab:{title:d.skill,scenario:'Use the case assumptions. Keep the header in row 1 and the numerical inputs in column B.',columns:['Item','Value','Unit'],rows:d.rows,tasks:d.tasks,solution:d.solution,
       deliverable:'Report your result, units and one control check.',model:d.brief},
-    sources:[d.source]
+    sources:[d.url?['Bloomberg · '+d.ref,d.url.startsWith('https:')?d.url:'https://professional.bloomberg.com/products/'+d.url]:d.source]
   }))
 ];
 const BOOK_VISUALS={
@@ -8504,7 +8510,7 @@ function libHome(){
   h+='<div class="tiles">'+
    '<a class="tile" href="#lib-pron"><span class="n">48</span><div class="k">Pronunciation</div><h3>發音系統課</h3><p>48 個音標 · 拼讀規律 · 18 組易混音聽辨 · 廣東話母語者十大難點 · 節奏與語調。已完成 '+doneP+' / '+totalP+' 個模塊。</p></a>'+
    '<a class="tile" href="#lib-logic"><span class="n">12</span><div class="k">Thinking in English</div><h3>英文邏輯思維訓練</h3><p>結論先行、抓主幹、連接詞、因果方向、PREP 結構、語氣分寸；用讀本真句子出題：選連接詞、因果方向、句子功能、搵動詞、排邏輯鏈、開口講。</p></a>'+
-   '<a class="tile" href="#lib-book"><div class="desk-count"><b>'+BOOK.length+'</b> chapters</div><h3>Finance in English</h3><p>Read the charts, test assumptions and write a desk note. Includes '+BOOK.filter(ch=>ch.lab).length+' downloadable worksheets.</p></a>'+
+   '<a class="tile" href="#lib-book"><div class="desk-count"><b>'+BOOK.length+'</b> chapters</div><h3>Finance in English</h3><p>Practise Bloomberg workflows, read charts and write a desk note. Includes '+BOOK.filter(ch=>ch.lab).length+' downloadable worksheets.</p></a>'+
    '<a class="tile" href="#lib-roots"><span class="n">'+(PREFIX.length+SUFFIX.length+ROOT.length)+'</span><div class="k">Word Parts</div><h3>詞根詞綴</h3><p>'+PREFIX.length+' 個前綴 · '+SUFFIX.length+' 個後綴 · '+ROOT.length+' 個詞根 · '+FAMILY.length+' 組詞族 · 熟詞生義 · 拆詞測驗。</p></a>'+
    '<a class="tile" href="#lib-usage"><div class="k">English Usage</div><h3>介詞、冠詞與搭配</h3><p>用記憶方法、例句拆解和易混對照，練習選對自然的英文表達。</p></a>'+
    '<a class="tile" href="#lib-gram"><span class="n">'+(DAY_COUNT/2)+'</span><div class="k">Grammar</div><h3>語法總表</h3><p>跟着 180 天課程學文法。75 節新課、12 次複習、3 次階段測試，按進度接着學。</p></a>'+
@@ -8817,7 +8823,7 @@ const BOOK_CASE_ENGLISH={
   ...(typeof BOOK_CASE_ENGLISH_FOUNDATION==='undefined'?{}:BOOK_CASE_ENGLISH_FOUNDATION),
   ...(typeof BOOK_CASE_ENGLISH_MARKETS==='undefined'?{}:BOOK_CASE_ENGLISH_MARKETS),
   ...(typeof BOOK_CASE_ENGLISH_PRACTICE==='undefined'?{}:BOOK_CASE_ENGLISH_PRACTICE),
-  ...Object.fromEntries(deskCases.map(d=>[d.id,{title:d.title,task:d.task,vocabulary:d.terms.map(t=>t[2]),why:d.qs.map(q=>q[3])}]))
+  ...Object.fromEntries(readerCases.map(d=>[d.id,{title:d.title,task:d.task,vocabulary:d.terms.map(t=>t[2]),why:d.qs.map(q=>q[3])}]))
 };
 const BOOK_CASES=Object.fromEntries(Object.entries(BOOK_CASE_ENGLISH).filter(([id])=>BOOK_CASE_RAW[id]).map(([id,english])=>{
   const original=BOOK_CASE_RAW[id];
@@ -8920,11 +8926,13 @@ function bookCase(ch){
   h+='<h3 style="margin-top:16px">Workplace response</h3><p>'+esc(item.task)+'</p>'+
     '<label class="f" for="bk-case-draft-'+id+'">Your response (saved automatically)</label><textarea id="bk-case-draft-'+id+'" data-bk-case-draft="'+id+'" rows="4" maxlength="1800" lang="en">'+esc(bookCaseState(id).draft)+'</textarea>'+
     '<details class="dd"><summary>Model response</summary><p class="passage" lang="en">'+esc(item.model)+'</p><div class="btns">'+sayBtn(item.model)+'</div></details>';
-  if(sources.length)h+='<details class="dd"><summary>Primary sources and further reading</summary><ul>'+sources.map(function([title,url]){return '<li><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a></li>'}).join('')+'</ul></details>';
+  if(sources.length)h+='<details class="dd"><summary>Primary sources and further reading</summary>'+
+    (typeof MARKET!=='undefined'&&MARKET.lessons.has(id)?'<p class="small">Independent practice based on the listed guides. Links open public background material. All examples are simulated. No terminal connection is required.</p>':'')+
+    '<ul>'+sources.map(function([title,url]){return '<li><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a></li>'}).join('')+'</ul></details>';
   return h+'</section>';
 }
 function bookLab(ch){
-  const lab=ch.lab,id=ch.id,model=typeof DESK!=='undefined'&&DESK.models.get(id);
+  const lab=ch.lab,id=ch.id,model=typeof DESK!=='undefined'&&(DESK.models.get(id)||(typeof MARKET!=='undefined'&&MARKET.lessons.get(id)));
   const list=items=>'<ol lang="en">'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ol>';
   return '<section class="card bk bklab" id="bk-lab-'+id+'" tabindex="-1"><h2 class="sec-h">Technical lab</h2>'+
     '<h3 lang="en">'+esc(lab.title)+'</h3>'+READING_FOCUS.passage(lab.scenario,READING_FOCUS.context(ch.kw.map(x=>x[0]),lab.title))+
@@ -8948,14 +8956,15 @@ function bookHome(){
   const visuals=BOOK.filter(c=>c.visual).length,interactive=typeof DESK==='undefined'?0:DESK.models.size;
   const parts=BOOK_PARTS.map((labels,pi)=>({labels,pi,chapters:BOOK.filter(c=>c.part===pi)})).filter(part=>part.chapters.length);
   let h=crumb([['Finance in English']]);
-  h+='<section class="bkcover"><div class="k">Finance in English</div><h1>'+esc(BOOK_TITLE.sub)+'</h1><div class="bkmeta"><span>'+BOOK.length+' chapters</span><span>'+ (st.f+visuals+interactive)+' figures</span><span>'+st.k+' key terms</span>'+(cases.length?'<span>'+caseDone+' / '+cases.length+' cases completed</span>':'')+(labs?'<span>'+labs+' technical worksheets</span>':'')+'</div>'+
+  h+='<section class="bkcover"><div class="k">Finance in English</div><h1>'+esc(BOOK_TITLE.sub)+'</h1><div class="bkmeta"><span>'+BOOK.length+' chapters</span><span>'+ (st.f+visuals+interactive+marketCases.length)+' figures</span><span>'+st.k+' key terms</span>'+(cases.length?'<span>'+caseDone+' / '+cases.length+' cases completed</span>':'')+(labs?'<span>'+labs+' technical worksheets</span>':'')+'</div>'+
    '<div class="dprog"><div class="bar"><i style="width:'+Math.round(done/BOOK.length*100)+'%"></i></div><span>'+done+' / '+BOOK.length+' chapters read</span></div><div class="btns"><a class="btn gold" href="#lib-book-'+next.id+'">'+(done?'Continue with Chapter '+bkNum(next):'Start reading')+'</a>'+bkZhBtn()+'</div></section>';
-  if(deskCases.length)h+='<a class="card desk-link" href="#lib-book-'+deskCases[0].id+'"><span><small>Analyst workshops · Chapters '+bkNum(bkById(deskCases[0].id))+'–'+BOOK.length+'</small><b>How much volume covers a fee cut?</b>Move the chart, test the numbers and brief the sales team.</span><span aria-hidden="true">›</span></a>';
+  if(marketCases.length)h+=MARKET.home();
+  if(deskCases.length)h+='<a class="card desk-link" href="#lib-book-'+deskCases[0].id+'"><span><small>Analyst workshops · Chapters '+bkNum(bkById(deskCases[0].id))+ '–'+bkNum(bkById(deskCases.at(-1).id))+'</small><b>How much volume covers a fee cut?</b>Move the chart, test the numbers and brief the sales team.</span><span aria-hidden="true">›</span></a>';
   h+='<a class="card xr-entry" href="#lib-book-hull"><span><b>Options, Futures, and Other Derivatives</b><small>John C. Hull · 11th edition · 37 chapters</small></span><span aria-hidden="true">›</span></a>';
   h+='<nav class="btns" aria-label="Jump to a finance topic">'+parts.map(({labels,pi})=>'<button class="btn" data-act="jump" data-to="bk-part-'+pi+'">'+esc(labels[0].split(' · ')[1])+'</button>').join('')+'</nav>';
   parts.forEach(function({labels:p,pi,chapters:chs}){
     h+='<section class="card bkpart" id="bk-part-'+pi+'"><h2 class="sec-h">'+esc(p[0])+'</h2><div class="rows">'+chs.map(function(c){const n=bkNum(c),q=S.quiz['bk-'+c.id],result=S.quiz['bk-case-'+c.id];
-      const summary=BOOK_CASES[c.id]?'<div class="zh">Case · '+esc(BOOK_CASES[c.id].title)+(bkZh()&&BOOK_CASE_RAW[c.id]?.title?'（'+esc(BOOK_CASE_RAW[c.id].title)+'）':'')+(result!=null?' · Best score '+result+'%':'')+(typeof DESK!=='undefined'&&DESK.find(c.id)?' · Interactive chart':c.visual?' · Visual guide':'')+(c.lab?' · Technical worksheet':'')+'</div>':'';
+      const summary=BOOK_CASES[c.id]?'<div class="zh">Case · '+esc(BOOK_CASES[c.id].title)+(bkZh()&&BOOK_CASE_RAW[c.id]?.title?'（'+esc(BOOK_CASE_RAW[c.id].title)+'）':'')+(result!=null?' · Best score '+result+'%':'')+(typeof MARKET!=='undefined'&&MARKET.lessons.has(c.id)?' · Chart & recall':typeof DESK!=='undefined'&&DESK.find(c.id)?' · Interactive chart':c.visual?' · Visual guide':'')+(c.lab?' · Technical worksheet':'')+'</div>':'';
       return '<a class="row bkrow" href="#lib-book-'+c.id+'"><span class="bkn">'+n+'</span><div class="txt"><div class="en">'+esc(c.t)+'</div>'+(bkZh()&&c.zh?'<div class="zh" lang="zh-HK">'+esc(c.zh)+'</div>':'')+'<div class="zh">'+esc(c.lv)+(c.deep?' · In depth':'')+(c.ex?' · '+c.ex.join(', '):'')+' · About '+bkMins(c)+' min'+(q!=null?' · Quiz '+q+'%':'')+'</div>'+summary+'</div>'+(S.book[c.id]?'<span class="pill ok">Read</span>':'<span class="bkgo">›</span>')+'</a>'}).join('')+'</div></section>'});
   h+='<section class="card"><h2 class="sec-h">Appendices</h2><div class="rows"><a class="row bkrow" href="#lib-book-glossary"><span class="bkn">A</span><div class="txt"><div class="en">Glossary of key terms</div><div class="zh">'+st.k+' terms in alphabetical order</div></div><span class="bkgo">›</span></a><a class="row bkrow" href="#lib-book-talk"><span class="bkn">D</span><div class="txt"><div class="en">Talking about charts</div><div class="zh">Phrases, model answers and speaking practice for '+Object.keys(FIG).length+' figures</div></div><span class="bkgo">›</span></a></div></section>';
   return h;
@@ -8990,6 +8999,7 @@ function bookChapter(id){
   h+='<section class="bkhead rf-chapter"><div class="k">Chapter '+n+' · '+esc(BOOK_PARTS[ch.part][0].split(' · ')[1])+'</div><h1>'+esc(ch.t)+'</h1>'+(bkZh()&&ch.zh?'<p class="bzh" lang="zh-HK">'+esc(ch.zh)+'</p>':'')+'<div class="bkmeta"><span class="pill">'+esc(ch.lv)+'</span>'+(ch.deep?'<span class="pill ok">In depth</span>':'')+'<span>About '+bkMins(ch)+' min</span><span>'+bkWords(ch)+' words</span></div>'+
    '<div class="btns"><button class="btn pri" data-act="bk-all" data-c="'+ch.id+'">'+ICON.play+' Play</button><button class="btn" data-act="bk-all" data-c="'+ch.id+'" data-slow="1">Slow</button><button class="btn ghost" data-act="tts-stop">Stop</button>'+
    (typeof DESK!=='undefined'&&DESK.find(id)?'<button class="btn" data-act="bk-desk-go" data-c="'+id+'">Interactive chart</button>':'')+
+   (typeof MARKET!=='undefined'&&MARKET.lessons.has(id)?'<button class="btn" data-act="bk-market-go" data-c="'+id+'">Chart & recall</button>':'')+
    (ch.visual?'<button class="btn" data-act="bk-visual-go" data-c="'+id+'">Chart</button>':'')+
    (BOOK_CASES[id]?'<button class="btn jade" data-act="bk-case-go" data-c="'+id+'">Case</button>':'')+
    (ch.lab?'<button class="btn" data-act="bk-lab-go" data-c="'+id+'">Lab</button>':'')+'</div>'+
@@ -9027,11 +9037,12 @@ function bkSayHTML(cid,i){const ch=bkById(cid),t=ch&&BKSAY[cid]&&BKSAY[cid][i];i
    '<div class="btns" style="margin-top:12px"><button class="btn '+(done?'ghost':'jade')+'" data-act="bks-done" data-k="'+k+'">'+(done?'Undo completion':'Mark as practised')+'</button></div>';
 }
 function bookAct(a,ds){
+  if(a.startsWith('market-')&&typeof MARKET!=='undefined'){MARKET.act(a,ds);return true}
   switch(a){
   case 'kw':{const ch=bkById(ds.c),k=ch&&ch.kw[+ds.i];if(!k)return true;const base=k[0].replace(/\s*\([^)]*\)/g,'').trim(),ip=ipaOf(base),meaning=bookWordMeaning(k[0],ch.id);TTS.speak(base,{quiet:true});toast(k[0]+(ip?'  /'+ip+'/':'')+(meaning?' · '+meaning:''));return true}
   case 'bk-all':{const ch=bkById(ds.c);if(!ch)return true;const list=[];ch.s.forEach(function(it){if(it[0]==='h'||it[0]==='p')list.push(it[1]);if(it[0]==='b')list.push(it[1]+'. '+it[2])});TTS.chain(list,{slow:ds.slow==='1'});return true}
   case 'desk-reset':DESK.reset(ds.c);return true;
-  case 'bk-desk-go':case 'bk-case-go':case 'bk-lab-go':case 'bk-visual-go':{
+  case 'bk-market-go':case 'bk-desk-go':case 'bk-case-go':case 'bk-lab-go':case 'bk-visual-go':{
     const el=$(a.slice(0,-2)+ds.c);
     if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
     return true;
