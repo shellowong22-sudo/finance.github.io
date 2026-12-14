@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c904012613">
+<meta name="app-ver" content="c904112613">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
 <link rel="stylesheet" href="course/book-markets-study.css?v=c903812613">
 <link rel="stylesheet" href="course/book-atlas.css?v=c903912613">
-<link rel="stylesheet" href="course/folio.css?v=c904012613">
+<link rel="stylesheet" href="course/folio.css?v=c904112613">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
 <link rel="stylesheet" href="course/companion.css?v=c903012612">
@@ -5481,11 +5481,12 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/book-deep-common.js?v=c902412607"></script>
 <script src="course/book-markets-study.js?v=c903812613"></script>
 <script src="course/book-atlas-data.js?v=c903912613"></script>
-<script src="course/book-atlas.js?v=c904012613"></script>
-<script src="course/folio-counts.js?v=c904012613"></script>
-<script src="course/folio.js?v=c904012613"></script>
-<script src="course/desk-figures.js?v=c904012613"></script>
-<script src="course/atlas-lessons.js?v=c904012613"></script>
+<script src="course/book-atlas.js?v=c904112613"></script>
+<script src="course/folio-counts.js?v=c904112613"></script>
+<script src="course/folio.js?v=c904112613"></script>
+<script src="course/desk-figures.js?v=c904112613"></script>
+<script src="course/atlas-lessons.js?v=c904112613"></script>
+<script src="course/atlas-methods.js?v=c904112613"></script>
 <script src="course/book-desk.js?v=c903812613"></script>
 <script>
 'use strict';
@@ -9168,7 +9169,7 @@ function lpwFavKeyOf(w){
 }
 /* 原文寫法 → 收藏用寫法：縮寫保留大寫（HKMA、IPO），其餘轉細楷 */
 function lpwSurface(w){w=String(w).replace(/’/g,"'").replace(/'s$/i,'');return (/^[A-Z0-9&\-]{2,8}s?$/.test(w)&&/[A-Z]{2}/.test(w))?w:w.toLowerCase()}
-function lpwSrc(){try{if(SHEET)return '';if(view==='lib'&&/^book-atlas-page-\d+-\d+$/.test(viewArg))return viewArg.slice(5);if(view==='lib'&&viewArg&&/^book-c\d+$/.test(viewArg))return viewArg.slice(5);if(view==='today')return 'd'+S.cur;if(view==='day'&&viewArg)return 'd'+viewArg}catch(e){}return ''}
+function lpwSrc(host){try{if(host?.closest?.('[data-reading]'))return host.closest('[data-reading]').dataset.reading;if(SHEET)return '';if(view==='lib'&&/^book-atlas-page-\d+-\d+$/.test(viewArg))return viewArg.slice(5);if(view==='lib'&&viewArg&&/^book-c\d+$/.test(viewArg))return viewArg.slice(5);if(view==='today')return 'd'+S.cur;if(view==='day'&&viewArg)return 'd'+viewArg}catch(e){}return ''}
 
 /* 搵手指 / 滑鼠位置下面嘅英文單詞 */
 function lpwHit(host,x,y){
@@ -9393,9 +9394,9 @@ function lpwFire(host,x,y,saveWord){
   if(saveWord){LPW.firedAt=Date.now();LPW.swallow=true;try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}}
   const book=isBookView(),ex=lpwSentence(hit.T,hit.g,hit.len),ph=lpwPhrase(hit.T,hit.g),fk=lpwFavKeyOf(word);let o;
   if(fk){const f=S.fav[fk];if(!f.ex&&ex){f.ex=ex;save()}
-    o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:(book&&ex)||f.ex||ex,w:(book&&word)||f.w||word,ph:ph,src:(book&&lpwSrc())||f.src||'',dict:true}}
+    o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:(book&&ex)||f.ex||ex,w:(book&&word)||f.w||word,ph:ph,src:(book&&lpwSrc(host))||f.src||'',dict:true}}
   else{const d=lpwLookup(word),en=d?d.en:lpwSurface(word);
-    o={en:en,zh:d?d.zh:'',from:d?'dict':'',ipa:'',note:'',ex:ex,w:word,ph:ph,src:lpwSrc(),dict:!!d,sure:!!(d&&d.bk&&d.exact),added:!!saveWord};
+    o={en:en,zh:d?d.zh:'',from:d?'dict':'',ipa:'',note:'',ex:ex,w:word,ph:ph,src:lpwSrc(host),dict:!!d,sure:!!(d&&d.bk&&d.exact),added:!!saveWord};
     if(saveWord)favAdd(o)}
   LPW.rect=hit.rect;lpwShow(o);
   if(!saveWord){try{TTS.speak(o.en,{quiet:true})}catch(e){}}
@@ -9410,7 +9411,7 @@ function lpwOpenMark(m){
   const host=m.closest(LPW.SEL),T=host?host.textContent:'';let g=0;
   if(host){const r=document.createRange();try{r.setStart(host,0);r.setEnd(m,0);g=r.toString().length}catch(e){g=0}}
   const book=isBookView(),ex=host?lpwSentence(T,g,word.length):'';
-  const o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:(book&&ex)||f.ex||ex,w:(book&&word)||f.w||word,ph:null,src:(book&&lpwSrc())||f.src||'',dict:true};
+  const o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:(book&&ex)||f.ex||ex,w:(book&&word)||f.w||word,ph:null,src:(book&&lpwSrc(host))||f.src||'',dict:true};
   LPW.rect=m.getBoundingClientRect();lpwShow(o);
   try{TTS.speak(f.en,{quiet:true})}catch(e){}
 }

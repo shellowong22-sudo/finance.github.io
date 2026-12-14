@@ -123,3 +123,62 @@
 .al-reader .ic{flex:none}
 .al-fig .fo-bar:last-of-type{margin-bottom:4px}
 .al-sim{scroll-margin-top:72px}
+
+.fo-leaf{border-top:1px solid var(--line);padding-block:12px;scroll-margin-top:90px;overflow-wrap:anywhere;user-select:text}
+.fo-leaf>header,.fo-running{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}
+.fo-running{margin:4px 0 12px}
+.fo-running select{flex:1;min-width:0}
+.fo-running .btn,.fo-leaf .btn{font-size:14px;padding:7px 10px}
+.fo-leaf .bp{font-size:17px;line-height:1.7;font-family:Georgia,serif}
+.fo-leaf .fo-raw{white-space:pre-wrap}
+.fo-leaf .fo-heading{font-size:21px}
+.fo-leaf .fo-notes .bp,.fo-leaf .fo-f{font-size:15px}
+.fo-leaf details.fo-proof{border:none}
+.fo-leaf details.fo-proof summary{color:var(--jade);font-size:14px}
+.fo-proof img{display:block;width:100%}
+#fo-names{overflow-wrap:anywhere;font-size:14px;color:var(--muted);margin-bottom:12px}
+#fo-names p{margin:5px 0}
+.al-method{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.al-method .mk-eyebrow{letter-spacing:.1em}
+.al-text .al-method h3{margin-top:8px}
+.al-method .al-check{border:none;margin:8px 0}
+.al-method .al-check summary{line-height:1.55;font-size:16px}
+.al-source-note{font-size:14px;line-height:1.5;margin:16px 0 6px;color:var(--muted)}
+.al-source-note a{color:var(--jade);font-weight:600}
+.fx-study{margin:20px 0;background:var(--surface-2);border-radius:12px;padding:16px;font:15px/1.55 var(--font-body);font-variant-numeric:tabular-nums}
+.fx-study label,.fx-study .fx-line{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.fx-study input{width:100%;padding:0;margin:10px 0 18px;accent-color:var(--jade)}
+.fx-study .fx-meter{width:100%;background:var(--line);height:10px;overflow:hidden;border-radius:8px;margin:5px 0 14px}
+.fx-study .fx-meter i{height:100%;background:var(--jade);display:block;border-radius:inherit}
+.fx-study .fx-meter.alt i{background:var(--accent)}
+.fx-study small{display:block;font-size:13px;color:var(--muted)}
+.fx-study b{white-space:nowrap}
+@media(max-width:400px){.fx-study{padding:12px;font-size:14px}.fo-leaf .bp{font-size:16px}}
+.fo-crop{width:100%;background:white;display:block;border:1px solid var(--line);color:#435470;border-radius:9px;padding:0;overflow:auto;margin:14px 0 18px;cursor:zoom-in;max-height:65vh;min-height:36px;overscroll-behavior-x:contain}
+.fo-crop img{display:block;width:100%;max-width:none;height:auto}
+.fo-crop.fo-expanded{aspect-ratio:auto!important;cursor:zoom-out}
+.fo-crop.fo-expanded img{width:225%}
+.fo-leaf .fo-heading{font:700 19px/1.35 var(--font-body);margin:24px 0 8px}
+.fo-leaf .fo-heading+.fo-heading{margin-top:10px;font-size:16px;color:var(--jade)}
+.fo-leaf .fo-l{padding-left:14px;text-indent:-12px}
+.fo-leaf .fo-notes summary{font-size:14px;color:var(--muted)}
+.fo-leaf .bp{margin-block:12px}
+#fo-body{overflow-wrap:anywhere}
+#fo-image,.al-method{scroll-margin-top:75px}
+.al-source-note a{display:inline-block}
+.ap-case{border-top:1px solid var(--line);margin:24px 0 6px;padding:24px 0 0}
+.al-text .ap-case h3{margin:9px 0}
+.ap-step{font-size:15px;color:var(--jade);font-weight:650}
+.ap-case label{display:block;font:650 16px/1.55 var(--font-body)}
+.ap-answer{display:flex;gap:9px;align-items:stretch;margin-top:12px}
+.ap-answer>div{min-width:0;display:flex;align-items:center;gap:4px;flex:1;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.ap-answer>div:focus-within{outline:2px solid var(--jade)}
+.ap-answer #ap-value{background:none;margin:0;width:0;flex:1;min-width:0;border:0;color:var(--ink);font-size:16px;padding:12px 8px;outline:0}
+#ap-unit{max-width:48%;font-size:13px;line-height:1.3;color:var(--muted);padding-right:9px}
+#ap-result:not(:empty){margin-block:12px;font-weight:600;line-height:1.55;color:var(--jade)}
+.ap-answer .btn{padding-inline:14px}
+.ap-case .al-check,.ap-case .ap-path{font-size:15px;margin:4px 0;border:0;padding:0}
+.ap-path summary{cursor:pointer;color:var(--muted);padding:8px 0}
+.ap-path nav a{display:block;text-decoration:none;padding:10px 12px;font-weight:600}
+.ap-path [aria-current]{background:var(--jade-soft);border-radius:9px;color:var(--jade)}
+@media(max-width:380px){.ap-answer{flex-wrap:wrap}.ap-answer>div{min-width:100%}.ap-answer .btn{width:100%}}

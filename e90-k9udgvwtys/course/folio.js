@@ -26,7 +26,7 @@ const FOLIO = (()=>{
    '<div id="fo-root" data-k="'+esc(k)+'"><p class="card" role="status">Opening your reading…</p></div></div>';
  }
  function removeURLs(){
-  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  releaseFigures();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
  }
  function toURL(blob){const u=URL.createObjectURL(blob);urls.push(u);return u}
  async function unpack(name,key){
@@ -39,21 +39,23 @@ const FOLIO = (()=>{
   if(library)return library;
   if(loading)return loading;
   loading=(async()=>{
-    const raw=ticket||get('access');
+    const sid=session,raw=ticket||get('access');
     if(!raw)throw Error('locked');
     const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
-    const bytes=await unpack('library',key);
+    const [bytes,layout]=await Promise.all([unpack('library',key),unpack('typeset',key).then(async data=>
+     JSON.parse(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(()=>({}))]);
     const data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     if(Object.keys(data).length!==ATLAS.cases.size||!Array.from(ATLAS.cases.keys()).every(id=>data[id]?.pages.length===info(id)))throw Error('version');
-    library=data;cryptoKey=key;
+    if(session!==sid)throw Error("locked");
+    typography=layout;library=data;cryptoKey=key;
     put('access',raw);ticket='';
     return library;
   })();
-  try{return await loading}finally{loading=null}
+  const request=loading;try{return await request}finally{if(request===loading)loading=null}
  }
  window.addEventListener('storage',e=>{
   if((e.key===storeKey+'access'||e.key===null)&&!get('access')){
-   cryptoKey=library=null;ticket='';filter='';scope='all';lpwClose();mount();
+   clearPrivate();mount();
   }
  });
  function restricted(reason){
@@ -77,7 +79,7 @@ const FOLIO = (()=>{
   for(const ch of ATLAS.chapters){
    let rows='';
    for(const c of ch.items){
-    const id=c.id,item=library[id],label=item.name,byName=search&&matched(c.term+' '+label);
+    const id=c.id,item=library[id],label=item.name,byName=search&&matched(c.term+' '+label+' '+(originals?.[id]?.files||[]).join(' '));
     if(scope==='all'&&(!search||byName)){
      if(hits++<cap||!search)rows+=row(id,1,c.term,label+' · '+item.pages.length+' pp.');
      if(!search)continue;
@@ -101,12 +103,13 @@ const FOLIO = (()=>{
  function index(el){
   const pos=remember().folioLast;
   const last=pos&&library[pos[0]]?.pages[pos[1]-1]?pos:null;
-  el.innerHTML='<header class="at-head"><small>PRIVATE READING · '+count(FOLIO_INFO.total)+' PAGES</small><h1>Source library</h1></header>'+
+  el.innerHTML='<header class="at-head"><small>PRIVATE READING · '+count(FOLIO_INFO.total)+' PAGES</small><h1>Source library</h1><p>312 files · 291 distinct readings. Identical copies share a single entry.</p></header>'+
    (last?'<a class="fo-entry" href="'+doc(...last)+'"><span><small>Continue on page '+last[1]+'</small><b>'+esc(term(last[0]))+'</b></span><span>›</span></a>':'')+
    '<section class="card at-directory"><input id="fo-query" aria-label="Search the full collection" placeholder="Search titles, text and captions…" type="search" value="'+esc(filter)+'">'+
    '<div class="at-actions fo-filters">'+[['all','All'],['marked','Saved · '+bookmarks().length],['charts','Data charts'],['fig','Figures']].map(([key,label])=>action('filter',label,scope===key,'data-scope="'+key+'"')).join('')+'</div>'+
    '<div id="fo-found"></div></section><div class="at-actions">'+action('lock','Lock on this device')+'</div>';
   browse();
+  if(!originals)indexOfFiles().then(()=>{if(el.isConnected&&filter)browse()}).catch(()=>{});
  }
  const barLabels=['Annualised geometric return','Annualised volatility based on daily observations','Annualised volatility based on monthly observations','Information ratio','Monthly correlation with the estimation universe'];
  function chart(page){
@@ -129,15 +132,81 @@ const FOLIO = (()=>{
    (n<max?goLink(doc(id,n+1),'Next →'):'<span></span>')+'</div>';
  }
  function star(id,n){return action('star',hasStar(id,n)?'★ Saved':'☆ Save page',hasStar(id,n))}
- function textHTML(pg){
+ // Keep page raster data off the critical path. Charts are decoded close
+ // to the viewport and drawn at their recorded coordinates in reading order.
+ let typography={},figureQueue=[],drawing=false;
+ const observed=new IntersectionObserver(entries=>{
+  for(const item of entries){
+   const el=item.target;
+   if(!item.isIntersecting||!el.isConnected||!el.getClientRects().length)continue;
+   observed.unobserve(el);figureQueue.push(el);
+  }
+  paintFigures();
+ },{rootMargin:'480px 0px'});
+ const readyFigures=el=>el.querySelectorAll('.fo-crop').forEach(fig=>observed.observe(fig));
+ function releaseFigures(){
+  observed.disconnect();figureQueue=[];
+ }
+ async function paintFigures(){
+  if(drawing)return;
+  drawing=true;
+  while(figureQueue.length){
+   const el=figureQueue.shift();
+   if(!el.isConnected)continue;
+   let img;
+   try{
+    const {sheet,region}=el.dataset;
+    const [,x,y,w,h]=typography[sheet].fig[+region];
+    const bytes=await unpack(sheet,cryptoKey);
+    if(!el.isConnected)continue;
+    img=await createImageBitmap(new Blob([bytes],{type:'image/webp'}));
+    if(!el.isConnected)continue;
+    const canvas=document.createElement('canvas'),iw=img.width*w,ih=img.height*h;
+    const ratio=Math.min(1,1350/iw,1400/ih);
+    canvas.width=Math.round(iw*ratio);canvas.height=Math.round(ih*ratio);
+    canvas.getContext('2d').drawImage(img,x*img.width,y*img.height,iw,ih,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
+    canvas.width=canvas.height=1;
+    if(!el.isConnected)continue;
+    const pic=new Image();pic.src=toURL(blob);pic.alt=el.getAttribute('aria-label');pic.loading='lazy';
+    el.replaceChildren(pic);
+   }catch{if(el.isConnected)el.textContent='See original layout for this figure.'}
+   finally{img?.close()}
+  }
+  drawing=false;
+ }
+ document.addEventListener('click',e=>{
+  const el=e.target.closest?.('.fo-crop');if(!el)return;
+  const expanded=el.classList.toggle('fo-expanded');el.setAttribute('aria-pressed',String(expanded));
+  if(!expanded)el.scrollLeft=0;
+ });
+ function composed(pg,id,n,line){
+  const sheet=id+'-'+n,entry=typography[sheet]||{},parts=pg.b;
+  function after(j){
+   return (entry.fig||[]).map(([pos,x,y,w,h],i)=>{
+    if(pos!==j)return '';
+    const label=term(id)+' · page '+n+' · detail '+(i+1)+' · toggle zoom';
+    return '<button type="button" class="fo-crop" data-sheet="'+sheet+'" data-region="'+i+'" aria-label="'+esc(label)+'" aria-pressed="false" style="aspect-ratio:'+pg.d[0]*w+'/'+pg.d[1]*h+'">Figure '+(i+1)+'</button>';
+   }).join('');
+  }
+  const flow=entry.order||parts.map((_,j)=>j);
+  return after(-1)+flow.map(j=>{
+   const [kind,t]=parts[j],cuts=entry.cuts?.[j],fold=entry.fold?.find(([a,b])=>j>=a&&j<=b);
+   const body=cuts?cuts.map(([at,bold],k)=>line(t.slice(at,cuts[k+1]?.[0]).trim(),bold?'h':kind==='l'?'l':'p')).join(''):line(t,kind);
+   return (fold&&j===fold[0]?'<details class="fo-notes"><summary>Extracted figure text</summary>':'')+
+    body+(fold&&j===fold[1]?'</details>':'')+after(j);
+  }).join('');
+ }
+
+ function textHTML(pg,id,n){
   const line=(t,kind='p')=>kind==='h'?'<h3 class="bp fo-heading">'+esc(t)+'</h3>':'<p class="bp fo-'+kind+'">'+esc(t)+'</p>';
-  return pg.b.map(([kind,t])=>line(t,kind)).join('')+
+  return composed(pg,id,n,line)+
    (pg.ocr.length?'<details class="fo-notes" '+(pg.b.length<3?'open':'')+'><summary>Scan transcript · check against the image</summary>'+pg.ocr.map(x=>line(x)).join('')+'</details>':'')+
    (pg.n.length?'<details class="fo-notes"><summary>Notes and small print</summary>'+pg.n.map(x=>line(x)).join('')+'</details>':'')+
    (pg.raw?'<details class="fo-notes"><summary>Text with original line breaks</summary><div class="fo-raw bp">'+esc(pg.raw)+'</div></details>':'');
  }
  function modeBar(pg){
-  const options=[['read','Read'],['layout','Original'],...(pg.g.length?[['fig','Figures · '+pg.g.length]]:[]),...(pg.matrix?[['data','Chart']]:[])];
+  const options=[['read','Read'],['layout','Original'],['detail','High detail'],...(pg.g.length?[['fig','Figures · '+pg.g.length]]:[]),...(pg.matrix?[['data','Chart']]:[])];
   return options.map(([key,t])=>action('mode',t,mode===key,'data-mode="'+key+'"')).join('');
  }
  async function imageFor(id,n,el){
@@ -150,7 +219,7 @@ const FOLIO = (()=>{
    img.alt=term(id)+' · page '+n;
    await img.decode();if(!el.isConnected)return;
    const pg=library[id].pages[n-1];
-   el.innerHTML='<div class="fo-zoom">'+action('minus','−',false,'aria-label="Zoom out"')+action('fit','Fit')+action('plus','+',false,'aria-label="Zoom in"')+'<small id="fo-percent"></small></div>'+
+   el.innerHTML=zoomTools()+
     '<div class="fo-pan" tabindex="0" aria-label="Scrollable page"><img alt=""></div>';
    const pic=el.querySelector('img');
    if(focus>=0&&pg.g[focus]){
@@ -180,14 +249,15 @@ const FOLIO = (()=>{
   if(mode==='read'){
    if(auto)html+=box;
    if(pg.matrix)html+='<div class="at-actions">'+action('mode','Explore the table →',false,'data-mode="data"')+'</div>';
-   html+=textHTML(pg);
+   html+=textHTML(pg,id,n);
   }else{
    if(fig)html+='<select aria-label="Select a figure" id="fo-region">'+pg.g.map(([name],j)=>'<option value="'+j+'" '+(j===focus?'selected':'')+'>Detail '+(j+1)+' · '+esc(name||'Page '+n)+'</option>').join('')+'</select>';
    html+=box;
    if(fig)html+='<p class="small">Automatic crop · use Original to see all labels and surrounding notes.</p>';
   }
-  body.innerHTML=html;
-  if($('fo-image'))imageFor(id,n,$('fo-image'));
+  body.innerHTML=html;readyFigures(body);
+  if(mode==='detail')detail(id,n,$('fo-image'));
+  else if($('fo-image'))imageFor(id,n,$('fo-image'));
   fwSchedule();
  }
  function page(el,id,n){
@@ -199,17 +269,17 @@ const FOLIO = (()=>{
   mode=get('mode')==='layout'&&scope!=='charts'?'layout':pg.matrix?'data':'read';
   const title=term(id),headings=item.toc.length?item.toc:item.pages.map((p,i)=>[p.title,i+1]);
   el.innerHTML='<header class="at-head"><small>'+esc(ATLAS.chapters[c.g].lab[0])+'</small><h1>'+esc(title)+'</h1></header>'+
-   '<article class="card fo-page"><details class="fo-toc"><summary>Contents · '+info(id)+' '+(info(id)===1?'page':'pages')+'</summary><div><p class="fo-name">'+esc(item.name)+'</p>'+headings.map(([t,j])=>'<a href="'+doc(id,j)+'"><b>'+j+'</b> '+esc(t)+'</a>').join('')+'</div></details>'+
+   '<article class="card fo-page"><details class="fo-toc"><summary>Contents · '+info(id)+' '+(info(id)===1?'page':'pages')+'</summary><div><section id="fo-names"><p class="fo-name">'+esc(item.name)+'</p></section>'+headings.map(([t,j])=>'<a href="'+doc(id,j)+'"><b>'+j+'</b> '+esc(t)+'</a>').join('')+'</div></details>'+
    bar(id,n)+'<div class="at-actions" id="fo-modes"></div><div class="fo-links"><span id="fo-star">'+star(id,n)+'</span><a href="'+caseLink(id)+'">Study case →</a></div>'+
    '<section id="fo-body"></section>'+bar(id,n)+'</article>'+
    '<div class="at-actions">'+goLink(root+'library','All sources')+goLink(root+'ch'+(c.g+1)+'-'+(c.p+1),'Return to lesson')+'</div>';
-  draw();
+  identify($('fo-names'),id);draw();
  }
  async function mount(){
   removeURLs();const el=$('fo-root'),epoch=++run;current=null;
   const arrival=/^#lib-book-atlas-library~([A-Za-z0-9_-]{43})$/.exec(location.hash);
   if(arrival){
-   ticket=arrival[1];cryptoKey=library=null;
+   clearPrivate();ticket=arrival[1];
    history.replaceState(null,'',location.pathname+location.search+root+'library');
    go(prefix+'library');return;
   }
@@ -226,19 +296,20 @@ const FOLIO = (()=>{
  function act(a,ds){
   if(a==='folio-lock'){
    try{localStorage.removeItem(storeKey+'access')}catch{}
-   library=cryptoKey=null;ticket='';filter='';scope='all';removeURLs();lpwClose();mount();return;
+   clearPrivate();mount();return;
   }
   if(a==='folio-retry'){mount();return}
   if(a==='folio-more'){showLimit+=80;browse();return}
   if(a==='folio-filter'){showLimit=80;filter='';scope=ds.scope;index($('fo-root'));return}
+  if(a==='folio-pin'&&library?.[ds.id]?.pages[+ds.page-1]){
+   const id=+ds.id,n=+ds.page;pin(id,n);$('pin-'+id+'-'+n).innerHTML=inlineStar(id,n);return;
+  }
   if(!current)return;
   const {id,n}=current;
   switch(a){
    case 'folio-mode':mode=ds.mode;if(['read','layout'].includes(mode))put('mode',mode);focus=mode==='fig'?0:-1;draw();break;
    case 'folio-star':{
-    const key='fp'+id+'-'+n;
-    if(hasStar(id,n))delete remember()[key];else remember()[key]=1;
-    save();$('fo-star').innerHTML=star(id,n);break;
+    pin(id,n);$('fo-star').innerHTML=star(id,n);break;
    }
    case 'folio-minus':zoom=Math.max(1,zoom-.5);scale();break;
    case 'folio-plus':zoom=Math.min(8,zoom+.5);scale();break;
@@ -259,13 +330,131 @@ const FOLIO = (()=>{
   if(t.id==='fo-region'){focus=+t.value;draw()}
   if(t.id==='fo-metric'){metric=+t.value;draw()}
  });
+ // A single full-resolution source is held only during rendering. The file
+ // index is optional so an older offline copy of the reading still opens.
+ let originals,session=0;
+ function clearPrivate(){
+  ++session;typography={};originals=library=loading=cryptoKey=null;ticket='';filter='';scope='all';
+  removeURLs();lpwClose();
+  document.querySelectorAll('.fo-bindery,.al-source-note').forEach(el=>el.remove());
+ }
+ async function indexOfFiles(){
+  if(originals)return originals;
+  const key=cryptoKey,bytes=await unpack('source-index',key);
+  if(key!==cryptoKey)throw Error('locked');
+  return originals=JSON.parse(new TextDecoder().decode(bytes));
+ }
+ async function identify(slot,id){
+  try{
+   const rec=(await indexOfFiles())[id];
+   if(!slot.isConnected||!rec)return;
+   slot.innerHTML=rec.files.map(name=>'<p>'+esc(name)+'</p>').join('')+
+    '<small>'+count(rec.size)+' bytes · '+(rec.files.length>1?'Identical editions · ':'')+'SHA-256 '+esc(rec.sha)+'</small>';
+  }catch{/* Keep native text available if the additional index is offline. */}
+ }
+ async function detail(id,n,el){
+  let task;
+  try{
+   const key=cryptoKey;
+   const [engine,idx,bytes]=await Promise.all([
+    import(new URL('./course/pdfjs/pdf.js',document.baseURI).href),indexOfFiles(),unpack('source-'+id,key)
+   ]);
+   if(!el.isConnected||key!==cryptoKey)return;
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   if(idx[id].sha!==digest||idx[id].size!==bytes.byteLength)throw Error('integrity');
+   engine.GlobalWorkerOptions.workerSrc=new URL('./course/pdfjs/pdf.worker.js',document.baseURI).href;
+   task=engine.getDocument({data:new Uint8Array(bytes),isEvalSupported:false,enableXfa:false,useSystemFonts:true,disableAutoFetch:true});
+   const source=await task.promise;
+   if(source.numPages!==info(id))throw Error('pages');
+   if(!el.isConnected||cryptoKey!==key)return;
+   const sheet=await source.getPage(n),base=sheet.getViewport({scale:1});
+   const canvas=document.createElement('canvas');
+   const scaleFactor=Math.min(3950/Math.max(base.width,base.height),Math.sqrt(10400000/(base.width*base.height)));
+   const viewport=sheet.getViewport({scale:scaleFactor});
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await sheet.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
+   canvas.width=canvas.height=1;
+   if(!el.isConnected||cryptoKey!==key)return;
+   if(!blob)throw Error('image');
+   el.innerHTML=zoomTools()+'<div class="fo-pan" tabindex="0" aria-label="Scrollable detail"><img alt=""></div>'+
+    '<p class="small">Verified against the complete file · SHA-256 matched. Use Original for a comparison with the printed layout.</p>';
+   const pic=el.querySelector('img');pic.alt=term(id)+' · page '+n;pic.src=toURL(blob);scale();
+  }catch(e){
+   if(el.isConnected)el.innerHTML='<p role="alert">'+(e.message==='integrity'?'The file failed verification.':'High detail is unavailable on this device or connection.')+'</p>'+action('mode','Original',false,'data-mode="layout"');
+  }finally{if(task)await task.destroy().catch(()=>{})}
+ }
+ function zoomTools(){
+  return '<div class="fo-zoom">'+action('minus','−',false,'aria-label="Zoom out"')+action('fit','Fit')+action('plus','+',false,'aria-label="Zoom in"')+'<small id="fo-percent"></small></div>';
+ }
+ // Read a whole work in chapter order, with its own footnotes, image and
+ // bookmark per page. Do not prefetch any facsimiles on lesson load.
+ function inlineStar(id,n){
+  return action('pin',hasStar(id,n)?'★ Saved':'☆ Save page',hasStar(id,n),'data-id="'+id+'" data-page="'+n+'"');
+ }
+ function pin(id,n){
+  const k='fp'+id+'-'+n;
+  if(hasStar(id,n))delete remember()[k];else remember()[k]=1;
+  save();
+ }
+ function sourcePage(id,n,pg){
+  const needImage=pg.ocr.length||!pg.b.length;
+  return '<section id="folio-'+id+'-'+n+'" data-reading="atlas-page-'+id+'-'+n+'" class="fo-leaf">'+
+   '<header><a href="'+doc(id,n)+'">Page '+n+' / '+info(id)+' ↗</a><span id="pin-'+id+'-'+n+'">'+inlineStar(id,n)+'</span></header>'+
+   '<details class="fo-proof"'+(needImage?' open':'')+'><summary>'+(pg.g.length?'View figures & layout':'View original layout')+(pg.matrix?' · interactive table on page ↗':'')+'</summary><div></div></details>'+
+   textHTML(pg,id,n)+'</section>';
+ }
+ const proofs=new WeakMap();
+ async function preview(panel){
+  const el=panel.querySelector('div'),leaf=panel.closest('.fo-leaf');
+  const prior=proofs.get(panel);
+  if(prior){URL.revokeObjectURL(prior);urls=urls.filter(u=>u!==prior);proofs.delete(panel)}
+  el.replaceChildren();
+  if(!panel.open||!leaf.isConnected)return;
+  const token=document.createElement('span');
+  token.textContent='Loading…';el.append(token);
+  try{
+   const [id,n]=leaf.dataset.reading.split('-').slice(-2).map(Number);
+   const data=await unpack(id+'-'+n,cryptoKey);
+   if(!token.isConnected||!panel.open)return;
+   const img=new Image();img.alt=term(id)+' · page '+n;img.src=toURL(new Blob([data],{type:'image/webp'}));proofs.set(panel,img.src);
+   const a=document.createElement('a');a.href=doc(id,n);a.append(img);token.replaceWith(a);
+  }catch{if(token.isConnected)token.textContent='Image unavailable. Open the page to try again.'}
+ }
+ async function bind(panel){
+  const id=+panel.dataset.file,slot=panel.querySelector('.fo-pages');
+  if(!panel.open){
+   panel.querySelectorAll('.fo-proof[open]').forEach(p=>{p.open=false;preview(p)});
+   slot.querySelectorAll('.fo-crop').forEach(el=>{
+    observed.unobserve(el);const u=el.querySelector('img')?.src;
+    if(u){URL.revokeObjectURL(u);urls=urls.filter(v=>u!==v)}
+   });
+   slot.replaceChildren();return;
+  }
+  const token=document.createElement('p');token.textContent='Opening the reading…';slot.replaceChildren(token);
+  try{
+   const index=await readLibrary(),file=index[id];
+   if(!token.isConnected||!panel.open)return;
+   slot.innerHTML='<div class="fo-running"><select aria-label="Jump within this reading" data-jump="'+id+'">'+
+     '<option value="">Go to page…</option>'+file.pages.map((pg,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+esc(pg.title.slice(0,60))+'</option>').join('')+
+     '</select>'+goLink(doc(id),'Page view ↗')+'</div>'+file.pages.map((pg,i)=>sourcePage(id,i+1,pg)).join('')+
+     '<a class="fo-read" href="'+doc(id,file.pages.length)+'">Open last page ↗</a>';
+   readyFigures(slot);fwSchedule();
+  }catch{if(token.isConnected)slot.innerHTML=goLink(root+'library','Reopen the private collection')}
+ }
+ document.addEventListener('toggle',e=>{
+  if(e.target.matches?.('.fo-work'))bind(e.target);
+  if(e.target.matches?.('.fo-proof')&&e.target.isConnected)preview(e.target);
+ },true);
+ document.addEventListener('change',e=>{
+  if(!e.target.matches?.('[data-jump]')||!e.target.value)return;
+  $('folio-'+e.target.dataset.jump+'-'+e.target.value)?.scrollIntoView({block:'start'});e.target.value='';
+ });
  function sectionSources(items){
   if(!has())return '';
-  const pageMap={174:4,177:3,289:3,191:6,76:7,128:6,146:6,161:6,239:6,252:6,276:6,284:6,308:6};
-  return '<details class="al-gloss"><summary>Source readings <small> · '+items.reduce((s,c)=>s+info(c.id),0)+' pages</small></summary><div class="al-source">'+items.map(c=>{
-   const n=pageMap[c.id]||1;
-   return '<a href="'+doc(c.id,n)+'">'+esc(c.term)+' · p. '+n+' ↗</a>';
-  }).join('')+'</div></details>';
+  return '<details class="al-gloss fo-bindery fo"><summary>Read the full sources <small> · '+items.reduce((s,c)=>s+info(c.id),0)+' pages</small></summary>'+
+    items.map(c=>'<details class="fo-work" data-file="'+c.id+'"><summary>'+esc(c.term)+' <small> · '+info(c.id)+(info(c.id)===1?' page':' pages')+'</small></summary><div class="fo-pages"></div></details>').join('')+'</details>';
  }
- return {shell,mount,act,entry,openLink,doc,sectionSources};
+
+ return {has,shell,mount,act,entry,openLink,doc,sectionSources};
 })();
