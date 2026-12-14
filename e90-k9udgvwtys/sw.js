@@ -1,5 +1,5 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-atlas-c903912613';
+const CACHE = 'hkfe90-folio-c904012613';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
@@ -61,7 +61,12 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/book-visuals.css',
   './course/book-desk.js?v=c903812613',
   './course/book-atlas-data.js?v=c903912613',
-  './course/book-atlas.js?v=c903912613',
+  './course/book-atlas.js?v=c904012613',
+  './course/folio.js?v=c904012613',
+  './course/desk-figures.js?v=c904012613',
+  './course/atlas-lessons.js?v=c904012613',
+  './course/folio-counts.js?v=c904012613',
+  './course/folio.css?v=c904012613',
   './course/book-atlas.css?v=c903912613',
   './course/book-markets-study.js?v=c903812613',
   './course/book-markets-study.css?v=c903812613',

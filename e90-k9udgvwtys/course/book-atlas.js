@@ -28,21 +28,22 @@ const ATLAS = (() => {
    HQLA:[62,63],BI:[19,20,21,22],ESG:[51,142,168,169,203,205,212,251,253,255,257,259,261,263,267,269,271,286],
    'DL+':[230,267,268,269,270,271,275],XVA:[80,81,118,119],RBLD:[217,218,278]
  };
- const lookup=item=>[Object.keys(tags).filter(k=>tags[k].includes(item.id)).join(' '),item.term,item.text,item.path.join(' '),item.zh,chapters[item.g].lab[0]].join(' ').toLowerCase();
+ const lookup=item=>[ATLAS_TEXT[3*item.g+item.p][0],Object.keys(tags).filter(k=>tags[k].includes(item.id)).join(' '),item.term,item.text,item.path.join(' '),item.zh,chapters[item.g].lab[0]].join(' ').toLowerCase();
  function list(items){
    return items.map(c=>'<a class="at-row" href="'+link(c.id)+'"><span><b>'+esc(c.term)+'</b><small>'+esc(chapters[c.g].lab[0])+' · '+esc(c.path[0])+'</small></span><span>'+(saved(c)?'★ ':'')+(passed(c)?'✓ ':'')+'›</span></a>').join('')||'<p class="small">No examples here yet. Try another term or save an example while reading.</p>';
  }
  function index(mode){
    const st=state(),marks=all.filter(saved),retry=all.filter(c=>st['q'+c.id]===0);
    const [g,p]=st.last||[0,0],recent=chapters[g]?.parts[p],active=mode==='saved'?marks:mode==='retry'?retry:null;
-   return nav()+'<header class="at-cover"><small>MARKETS &amp; DATA &nbsp; / &nbsp; FIELD GUIDE</small><h1>Bloomberg in Practice</h1><p>Read a market story. Test the numbers. Explain what changed.</p><div class="at-actions">'+goTo(chapter(recent?g:0,recent?p:0),st.last&&recent?'Continue · '+recent.name:'Start reading  →',true)+'</div></header>'+
+   return nav()+'<header class="at-cover"><small>MARKETS &amp; DATA &nbsp; / &nbsp; FIELD GUIDE</small><h1>Bloomberg in Practice</h1><p>48 illustrated lessons on markets, portfolio decisions and financial data.</p><div class="at-actions">'+goTo(chapter(recent?g:0,recent?p:0),st.last&&recent?'Continue · '+recent.name:'Start reading  →',true)+'</div></header>'+
+    (typeof FOLIO==='undefined'?'':FOLIO.entry())+
     '<section class="card at-directory"><div class="at-actions">'+[['','Chapters'],['saved','Saved · '+marks.length],['retry','Retry · '+retry.length]].map(([key,name])=>goTo(href(key?'-'+key:''),name,mode===key)).join('')+'</div>'+
     '<input id="at-search" type="search" aria-label="Search examples" placeholder="Find a term, a workflow or a case…" autocomplete="off">'+
     '<div id="at-results" aria-live="polite"></div><div id="at-default">'+
     (active?(active.length?'<div class="at-actions">'+goTo(href('-quiz-'+mode),'Test these examples →',true)+'</div>':'')+list(active):
     '<div class="at-status">'+all.filter(passed).length+' / '+all.length+' examples recalled · '+chapters.reduce((n,c)=>n+[0,1].filter(v=>st["l"+c.g+"-"+v]).length,0)+' / 32 chart questions</div>'+
     chapters.map(c=>'<a class="at-row" href="'+chapter(c.g)+'"><em>'+num(c.g+1)+'</em><span><b>'+esc(c.lab[0])+'</b><small>'+esc(c.title)+'</small></span><span>'+c.items.filter(passed).length+'/'+c.items.length+' ›</span></a>').join(''))+
-    '</div></section><p class="small">Independent study guide · 48 desk exercises with worked solutions. Charts use simulated data. No terminal access required. '+(favKeys().length?btn('practice','Review saved words'):'')+'</p>';
+    '</div></section><p class="small">Independent study guide · 48 desk exercises with worked solutions. Lesson charts use simulated data. No terminal access required. '+(favKeys().length?btn('practice','Review saved words'):'')+'</p>';
  }
  document.addEventListener('input',e=>{
    if(e.target.id!=='at-search')return;
@@ -77,21 +78,32 @@ const ATLAS = (() => {
  }
  function example(c,solo=false){
    return '<article class="at-ex"><h3>'+(solo?esc(c.term):'<a href="'+link(c.id)+'">'+esc(c.term)+'</a>')+' '+say(c.term)+'</h3>'+
-    '<div class="at-flow"><span>'+esc(c.path[0])+'</span><b aria-hidden="true">→</b><span>'+esc(c.path[1])+'</span></div>'+para(c.text)+'<div id="at-tools-'+c.id+'">'+controls(c)+'</div>'+
+    para(c.text)+'<div id="at-tools-'+c.id+'">'+controls(c)+'</div>'+
+    (typeof FOLIO==='undefined'?'':FOLIO.openLink(c))+
     (chapterLinks[c.id]?'<a class="at-related" href="#lib-book-c'+chapterLinks[c.id]+'">Finance in English · Chapter '+chapterLinks[c.id]+' ↗</a>':'')+'</article>';
  }
  function drill(g,p){
    const [prompt,solution]=ATLAS_DRILLS[g*3+p];
    return '<aside class="at-drill"><div class="mk-eyebrow">Desk exercise · '+num(g+1)+'.'+(p+1)+'</div>'+para(prompt)+
-     '<details><summary>Show the reasoning</summary>'+para(solution)+'</details></aside>';
+     '<details><summary>Show the reasoning</summary>'+para(solution)+(typeof DESK_FIGURES!=='undefined'?DESK_FIGURES.render(g*3+p):'')+'</details></aside>';
  }
  function section(g,p){
    const ch=chapters[g],sec=ch.parts[p],next=p===2?[g+1,0]:[g,p+1];
    if(String(state().last)!==String([g,p])){state().last=[g,p];save()}
-   return nav('Chapter '+num(g+1))+'<header class="at-head"><small>'+num(g+1)+' &nbsp; / &nbsp; '+esc(ch.lab[0])+'</small><h1>'+esc(ch.title)+'</h1>'+
-     '<div class="at-actions">'+ch.parts.map((x,i)=>goTo(chapter(g,i),'Part '+(i+1),i===p)).join('')+'</div></header>'+
-     '<section class="card at-page">'+(!p?para(ch.intro)+'<section id="at-lab">'+labView(g,0)+'</section>':'')+
-     '<h2>'+esc(sec.name)+'</h2>'+para(sec.lead)+sec.items.map(c=>example(c)).join('')+drill(g,p)+'</section>'+
+   const [title,definition,rule,exampleText,interpretation]=ATLAS_TEXT[3*g+p];
+   const focus=g===7&&p===0;
+   const reading='<div class="al-text">'+
+     (!p?'<p class="bp">'+esc(ch.intro)+'</p>':'')+
+     '<p class="bp">'+esc(definition)+'</p><div class="al-rule">'+esc(rule)+'</div>'+
+     '<p class="bp">'+esc(exampleText)+'</p>'+(focus?'':atlasPlate(3*g+p))+'<p class="bp">'+esc(interpretation)+'</p>'+
+     (focus?ATTRIBUTION_LESSON.render():'')+'</div>';
+   const terms='<details class="al-gloss"><summary>Terms &amp; examples <small> · '+sec.items.length+' topics</small></summary>'+
+    sec.items.map(c=>'<details><summary>'+esc(c.term)+'</summary>'+example(c)+'</details>').join('')+'</details>';
+   const sources=typeof FOLIO!=='undefined'?FOLIO.sectionSources(sec.items):'';
+   return nav('Chapter '+num(g+1))+'<header class="at-head al-head"><small>'+num(g+1)+' &nbsp; / &nbsp; '+esc(ch.lab[0])+'</small><h1>'+esc(title)+'</h1>'+
+     '<nav class="al-path" aria-label="Chapter sections">'+ch.parts.map((x,i)=>'<a href="'+chapter(g,i)+'" title="'+esc(x.name)+'"'+(i===p?' aria-current="page"':'')+'>Part '+(i+1)+'</a>').join('')+'</nav></header>'+
+     '<section class="card at-page"><div class="al-reader"><span>'+esc(sec.name)+'</span><button type="button" class="ic" data-act="atlas-listen" aria-label="Read lesson aloud">'+BK_SPK+'</button></div>'+reading+
+     '<section class="al-practice">'+(!p?'<section id="at-lab">'+labView(g,0)+'</section>':'')+drill(g,p)+'</section>'+terms+sources+'</section>'+
      '<footer class="card"><div class="mk-eyebrow">Recall · '+sec.items.filter(passed).length+' of '+sec.items.length+'</div><div class="at-actions">'+
      goTo(href('-quiz-'+g+'-'+p),'Test this section',true)+(chapters[next[0]]?goTo(chapter(...next),'Next · '+chapters[next[0]].parts[next[1]].name+' →'):goTo(href(),'All chapters'))+'</div></footer>';
  }
@@ -112,10 +124,11 @@ const ATLAS = (() => {
  }
  function view(arg){
    const k=arg.slice('book-atlas'.length).replace(/^-/,'');let m,h;
+   if(/^(library|page-\d+-\d+)$/.test(k)&&typeof FOLIO!=='undefined')return FOLIO.shell(k);
    if((m=/^ch(\d+)-(\d+)$/.exec(k))&&chapters[m[1]-1]?.parts[m[2]-1])h=section(m[1]-1,m[2]-1);
    else if((m=/^case(\d+)$/.exec(k))&&cases.has(+m[1])){
      const c=cases.get(+m[1]),ch=chapters[c.g];
-     h=nav(ch.lab[0])+'<section class="card at-page"><div class="mk-eyebrow">'+esc(ch.parts[c.p].name)+'</div>'+example(c,true)+'<div class="at-actions">'+partLink(c,'Read full section')+goTo(href('-saved'),'Saved examples')+'</div></section>';
+     h=nav(ch.lab[0])+'<section class="card at-page"><div class="mk-eyebrow">'+esc(ch.parts[c.p].name)+'</div>'+example(c,true)+'<div class="at-actions">'+partLink(c,'Read lesson')+goTo(href('-saved'),'Saved examples')+'</div></section>';
    }else if(k.startsWith('quiz-'))h=startQuiz(k.slice(5));
    else h=index(['saved','retry'].includes(k)?k:'');
    return '<div class="at" lang="en">'+h+'</div>';
@@ -123,6 +136,14 @@ const ATLAS = (() => {
  function act(a,ds){
    const id=+ds.id,c=cases.get(id),v=+ds.v,st=state();
    switch(a){
+    case 'atlas-listen':{
+     const button=document.querySelector('[data-act="atlas-listen"]');
+     const stop=()=>{button.innerHTML=BK_SPK;button.setAttribute('aria-label','Read lesson aloud');button.removeAttribute('aria-pressed')};
+     if(button.hasAttribute('aria-pressed')){TTS.stop();stop();break}
+     const lines=Array.from(document.querySelectorAll('.al-text p.bp,.al-text h3,.al-text blockquote')).filter(p=>!p.closest('details:not([open])')).flatMap(p=>splitSentences(p.textContent));
+     button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Stop reading');button.textContent='■';
+     TTS.chain(lines,{onend:stop});break;
+    }
     case 'atlas-save':
      if(saved(c))delete st['s'+id];else st['s'+id]=1;
      save();$('at-tools-'+id).innerHTML=controls(c);break;
