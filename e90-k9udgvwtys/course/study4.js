@@ -148,6 +148,11 @@ const LEARN=(()=>{
   const illustration=()=>'<figure id="sr-photo" style="aspect-ratio:'+photo[5]+';--scale:'+(10000/photo[3])+'%;--x:'+(-100*photo[1]/photo[3])+'%;--y:'+(-100*photo[2]/photo[4])+'%"></figure>';
   let illustrated=false;
   const close=()=>{if(active)h+='</section>';active=false};
+  const previous=i===3&&n>1?data.byPage[n-1]?.[data.books[i].pages[n-2].length-1]:null;
+  if(previous&&mode==='read'){
+    active=true;
+    h+='<section class="sr-word"><a class="sr-link" href="'+link(i,n-1)+'">'+esc(previous.en)+'<span>接上頁 ↖</span></a>';
+  }
   const note=t=>/^【[^】]+】/.test(t);
   const vocab=t=>/^([A-Za-z][A-Za-z' -]{0,36})\s+([\u4e00-\u9fff/、，（）]{1,24})$/.exec(t);
   for(let j=0;j<rows.length;j++){
@@ -170,7 +175,11 @@ const LEARN=(()=>{
      }
      if(para)h+=fmt(pretty(para));continue;
     }
-    if(words?.[j]){close();active=true;h+='<section class="sr-word">'+wordUnit(words[j]);continue}
+    if(words?.[j]){
+      close();active=true;h+='<section class="sr-word">'+wordUnit(words[j]);
+      if(mode==='read'&&j===rows.length-1&&words[j].zh)h+='<p class="bp sr-meaning">'+esc(pretty(words[j].zh))+'</p>';
+      continue
+    }
     if(/^(语法笔记|核心词表|Review|实用表达|实用场景|实用词汇|学习痛点|Tips|(?:Level|Lesson|Sentence)\s*\d+.*)$/.test(t)){
      close();h+='<h3>'+esc(t)+'</h3>';continue
     }
