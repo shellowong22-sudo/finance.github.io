@@ -15,7 +15,7 @@ const SENTENCE_ORDER=(()=>{
    e:['引導詞','Introducer'],'-':['其他','Other']
  };
  const tone=k=>({u:'v',b:'v',k:'v',e:'l',i:'o'})[k]||k;
- const label=(k,en)=>labels[k][Number(en)];
+ const label=(k,en)=>labels[k][en?1:0];
  const root=document.documentElement;
  const bank={},pending=new Map();
  let verbs=new Set(),epoch=0,frame=0,queue=[],index=0;
@@ -110,7 +110,7 @@ const SENTENCE_ORDER=(()=>{
  function analyse(text){
   const result=[];
   // Never shift offsets by normalising the original sentence or reordering words.
-  for(const m of text.matchAll(/[^\u3400-\u9fff\n。；，！？：「」→\t]+/g)){
+  for(const m of text.matchAll(/[^\u3400-\u9fff\n。；，！？：「」（）→\t]+/g)){
    let from=0;
    const run=m[0],ends=[];
    for(const b of run.matchAll(/[.!?]["'”]?\s+(?=[A-Z“"‘'\d(])/g)){
@@ -119,8 +119,10 @@ const SENTENCE_ORDER=(()=>{
    ends.push(run.length);
    for(const end of ends){
     const line=run.slice(from,end),base=m.index+from;from=end;
-    const lead=/^\s*(?:(?:\d+[.)]|[A-Z][a-z]{0,9}:|[A-D]\.)\s+)?/.exec(line)[0].length;
+    const lead=/^\s*(?:Figure\s+\d+(?:\.\d+)*\s*(?:·\s*)?|Quick check\s*·\s*|\d+[.)]\s+|[A-Z][a-z]{0,9}:\s+|[A-D]\.\s+)?/.exec(line)[0].length;
     const t=line.slice(lead).trimEnd();
+    // Skip formula keys, slash-separated alternatives and unfinished prompts.
+    if(!t||/^(?:assignment|page|lesson|chapter|unit|exercise|item|case)\s+\d+\b/i.test(t)||/\.{3}|…/.test(t)&&/[\u3400-\u9fff]/.test(text)||/^\w+(?:\s*\/\s*\w+)+/.test(t)||/^[A-Za-z]{1,5}\s*=/.test(t))continue;
     const short=/^(?:[A-Z](?:-[A-Z])+|yes|no|why|sure|exactly|thanks|welcome|good|ok|impressive|interesting|hello|hi|sorry|great|please|perfect|fine|right|absolutely)[.!?]$/i.test(t);
     if(t.length>2200||/_{2,}|https?:\/\//.test(t)||!short&&(!/[a-z]/.test(t)||!/[a-zA-Z][,?!.'’]?\s+[A-Za-z0-9]/.test(t)))continue;
     const items=Array.from(t.matchAll(/[a-z]+|\d+/gi)),w=items.map(x=>x[0].toLowerCase());
@@ -128,6 +130,10 @@ const SENTENCE_ORDER=(()=>{
     const id=fingerprint(w);
     let codes=short?'f'.repeat(w.length):bank.lessons?.[id]||bank.bloom?.[id]||bank.study?.[id]||bank.main?.[id];
     const exact=codes?.length===w.length;
+    if(!/[.!?]/.test(t)&&(
+      /^[\w-]+[’']s\s+(?:manager|office|desk|account|name|job|team|boss|report|address|client|number|book|email)$/i.test(t)||
+      /[\u3400-\u9fff]/.test(text)&&!exact||
+      /^(?:[-+]|ing\b|ed\b)/i.test(t)))continue;
     if(!exact){
      if(!/[.!?]/.test(t)&&items.every(x=>/^[A-Z0-9]/.test(x[0])))continue;
      codes=infer(w,t);
@@ -162,7 +168,8 @@ const SENTENCE_ORDER=(()=>{
   req.then(value=>{
    if(secure&&(key!==epoch||!FOLIO.has()))return;
    if(name==='main'){verbs=new Set(value[1]);bank.main=value[0]}else bank[name]=value;
-   schedule();
+   if($('so-panel')?.open)showExample();
+   else schedule();
   }).catch(()=>{}).finally(()=>{if(pending.get(name)===req)pending.delete(name)});
  }
  function clear(){
