@@ -32,11 +32,12 @@ const STUDY = (() => {
     }
   }
   function source(src){
+    if(typeof LEARN!=='undefined'&&LEARN.match(src))return LEARN.origin(src);
     if(typeof COMPANION!=='undefined'&&COMPANION.matches(src))return COMPANION.origin(src);
     const m=route.exec(src);
     return m?'<a href="#lib-'+m[0]+'">'+titles[m[1]]+' · 第 '+Number(m[2])+' 頁</a>':'';
   }
-  const saved=()=>favKeys().filter(k=>route.test(S.fav[k]?.src)||(typeof COMPANION!=='undefined'&&COMPANION.matches(S.fav[k]?.src)));
+  const saved=()=>favKeys().filter(k=>route.test(S.fav[k]?.src)||(typeof LEARN!=='undefined'&&LEARN.match(S.fav[k]?.src))||(typeof COMPANION!=='undefined'&&COMPANION.matches(S.fav[k]?.src)));
   const due=(today=dnum())=>saved().filter(k=>wordReady(k,today));
   function review(){
     const n=due().length;
@@ -59,14 +60,14 @@ const STUDY = (() => {
       [['原書目錄',1],...b.toc].map(([t,p])=>'<a href="'+jump(id,p)+'"><span>'+esc(t)+'</span><small>'+p+'</small></a>').join('')+'</details>';
   }
   function home(){
-    return crumb([['英語講義']])+pageHero('英語講義','Study library · 4 books · 1,109 pages')+
+    return crumb([['英語講義']])+pageHero('英語講義','Study library · 4 books · 1,109 pages')+LEARN.entry()+
       '<div class="hs-find"><input id="hs-search" aria-label="搜尋四本講義" type="search" placeholder="搜尋四本講義中的單詞、音標或中文…" maxlength="100"><div id="hs-results" aria-live="polite"></div></div>'+
       '<a class="card xr-entry" href="#lib-workbook"><span><b>英語全語法練習冊</b><small>47 章 · 線上答題、查看解析與重練錯題</small></span><span aria-hidden="true">›</span></a>'+
       '<div class="hs-books">'+Object.entries(data.books).map(([id,b],i)=>{
         const p=Math.min(b.pages.length,Math.max(1,Number(read(progressPrefix+id))||1));
         return '<section class="card hs-book"><a class="hs-cover" href="'+jump(id,p)+'"><span>0'+(i+1)+'</span><div><h2>'+b.title+'</h2><small>'+b.pages.length+' 頁 · '+(p>1?'繼續第 '+p+' 頁':'開始閱讀')+'</small></div><b>›</b></a>'+contents(id,b)+'</section>';
       }).join('')+COMPANION.studyCard()+'</div><section class="card"><h2 class="sec-h">講義生詞</h2><p>點英文單詞聽發音、查詞義，按「☆ 收藏」加入複習。收藏後可從詞卡回到原頁。</p>'+review()+'</section>'+
-      '<div class="hs-actions"><button class="btn" data-act="hs-offline">離線保存全部原頁及 PDF</button></div>'+
+      '<div class="hs-actions"><button class="btn" data-act="hs-offline">離線保存以上 4 冊原頁及 PDF</button></div>'+
       '<p class="small muted" id="hs-status" role="status">共約 39 MB，可在此瀏覽器離線閱讀。</p>';
   }
   async function search(value){

@@ -4,9 +4,9 @@ const FOLIO = (()=>{
  const prefix='lib-book-atlas-',root='#'+prefix,storeKey='hkfe-folio-1';
  const get=k=>{try{return localStorage.getItem(storeKey+k)}catch{return null}};
  const put=(k,v)=>{try{localStorage.setItem(storeKey+k,v);return true}catch{return false}};
- let incoming=/^#lib-book-atlas-library~([A-Za-z0-9_-]{43})$/.exec(location.hash);
+ let incoming=/^#lib-(?:book-atlas-library|learn)~([A-Za-z0-9_-]{43})$/.exec(location.hash);
  let ticket=incoming?.[1]||'';
- if(incoming){history.replaceState(null,'',location.pathname+location.search+root+'library');incoming=null}
+ if(incoming){history.replaceState(null,'',location.pathname+location.search+(location.hash.startsWith('#lib-learn~')?'#lib-learn':root+'library'));incoming=null}
  let library=null,cryptoKey=null,loading=null,urls=[],run=0,filter='',scope='all',zoom=1,focus=-1,mode='read',current=null,metric=0,rank=false;
  const remember=()=>S.bkc.atlas||(S.bkc.atlas={});
  const info=id=>FOLIO_INFO.pages[id],has=()=>!!(ticket||cryptoKey||get('access'));
@@ -35,20 +35,23 @@ const FOLIO = (()=>{
   const data=new Uint8Array(await response.arrayBuffer());
   return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode('reading-1/'+name)},key,data.subarray(12));
  }
+ async function getKey(raw){
+    if(!raw&&!cryptoKey)throw Error('locked');
+    return cryptoKey||await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ }
  async function readLibrary(){
   if(library)return library;
   if(loading)return loading;
   loading=(async()=>{
     const sid=session,raw=ticket||get('access');
-    if(!raw)throw Error('locked');
-    const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+    const key=await getKey(raw);
     const [bytes,layout]=await Promise.all([unpack('library',key),unpack('typeset',key).then(async data=>
      JSON.parse(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text())).catch(()=>({}))]);
     const data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     if(Object.keys(data).length!==ATLAS.cases.size||!Array.from(ATLAS.cases.keys()).every(id=>data[id]?.pages.length===info(id)))throw Error('version');
     if(session!==sid)throw Error("locked");
     typography=layout;library=data;cryptoKey=key;
-    put('access',raw);ticket='';
+    if(raw)put('access',raw);ticket='';
     return library;
   })();
   const request=loading;try{return await request}finally{if(request===loading)loading=null}
@@ -271,17 +274,18 @@ const FOLIO = (()=>{
   el.innerHTML='<header class="at-head"><small>'+esc(ATLAS.chapters[c.g].lab[0])+'</small><h1>'+esc(title)+'</h1></header>'+
    '<article class="card fo-page"><details class="fo-toc"><summary>Contents · '+info(id)+' '+(info(id)===1?'page':'pages')+'</summary><div><section id="fo-names"><p class="fo-name">'+esc(item.name)+'</p></section>'+headings.map(([t,j])=>'<a href="'+doc(id,j)+'"><b>'+j+'</b> '+esc(t)+'</a>').join('')+'</div></details>'+
    bar(id,n)+'<div class="at-actions" id="fo-modes"></div><div class="fo-links"><span id="fo-star">'+star(id,n)+'</span><a href="'+caseLink(id)+'">Study case →</a></div>'+
-   '<section id="fo-body"></section>'+bar(id,n)+'<details class="an-review"><summary>Apply this reading</summary>'+ATLAS_NOTES.evidence(c,n)+'</details>'+'</article>'+
+   '<section id="fo-body"></section>'+bar(id,n)+'<details class="an-review"><summary>Apply this reading</summary>'+SEMINAR.recall(pg,n)+ATLAS_NOTES.evidence(c,n)+'</details>'+'</article>'+
    '<div class="at-actions">'+goLink(root+'library','All sources')+goLink(root+'ch'+(c.g+1)+'-'+(c.p+1),'Return to lesson')+'</div>';
   identify($('fo-names'),id);draw();
  }
  async function mount(){
   removeURLs();const el=$('fo-root'),epoch=++run;current=null;
-  const arrival=/^#lib-book-atlas-library~([A-Za-z0-9_-]{43})$/.exec(location.hash);
+  const arrival=/^#lib-(?:book-atlas-library|learn)~([A-Za-z0-9_-]{43})$/.exec(location.hash);
   if(arrival){
    clearPrivate();ticket=arrival[1];
-   history.replaceState(null,'',location.pathname+location.search+root+'library');
-   go(prefix+'library');return;
+   const dest=location.hash.startsWith('#lib-learn~')?'lib-learn':prefix+'library';
+   history.replaceState(null,'',location.pathname+location.search+'#'+dest);
+   go(dest);return;
   }
   if(!el)return;
   if(!has()){el.innerHTML=restricted('locked');return}
@@ -335,6 +339,7 @@ const FOLIO = (()=>{
  // index is optional so an older offline copy of the reading still opens.
  let originals,session=0;
  function clearPrivate(){
+  if(typeof LEARN!=='undefined')LEARN.reset();
   ++session;guides=null;typography={};originals=library=loading=cryptoKey=null;ticket='';filter='';scope='all';
   removeURLs();lpwClose();
   document.querySelectorAll('.fo-bindery,.al-source-note,.an-source,.fo-read,.an-guide,.an-excerpt').forEach(el=>el.remove());
@@ -522,5 +527,15 @@ const FOLIO = (()=>{
     items.map(c=>'<details class="fo-work" data-file="'+c.id+'"><summary>'+esc(c.term)+' <small> · '+info(c.id)+(info(c.id)===1?' page':' pages')+'</small></summary><div class="fo-pages"></div></details>').join('')+'</details>';
  }
 
- return {guide,has,shell,mount,act,entry,openLink,doc,sectionSources,excerpt,closeExcerpt};
+ async function lesson(name){
+  if(!/^(catalog|[0-3]-[1-9]\d{0,2})$/.test(name))throw Error('unknown reading');
+  const token=session,raw=ticket||get('access');
+  const key=await getKey(raw);
+  if(token!==session)throw Error('locked');
+  const bytes=await unpack('learn-'+name,key);
+  if(token!==session)throw Error('locked');
+  if(!cryptoKey){cryptoKey=key;if(raw)put('access',raw);ticket=''}
+  return bytes;
+ }
+ return {lesson,guide,has,shell,mount,act,entry,openLink,doc,sectionSources,excerpt,closeExcerpt};
 })();

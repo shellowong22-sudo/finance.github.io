@@ -28,7 +28,7 @@ const ATLAS = (() => {
    HQLA:[62,63],BI:[19,20,21,22],ESG:[51,142,168,169,203,205,212,251,253,255,257,259,261,263,267,269,271,286],
    'DL+':[230,267,268,269,270,271,275],XVA:[80,81,118,119],RBLD:[217,218,278]
  };
- const lookup=item=>[ATLAS_NOTES.text(item.id),ATLAS_NOTES.lead(item.g),ATLAS_TEXT[3*item.g+item.p][0],Object.keys(tags).filter(k=>tags[k].includes(item.id)).join(' '),item.term,item.text,item.path.join(' '),item.zh,chapters[item.g].lab[0]].join(' ').toLowerCase();
+ const lookup=item=>[ATLAS_NOTES.text(item.id),SEMINAR.lookup(3*item.g+item.p),ATLAS_NOTES.lead(item.g),ATLAS_TEXT[3*item.g+item.p][0],Object.keys(tags).filter(k=>tags[k].includes(item.id)).join(' '),item.term,item.text,item.path.join(' '),item.zh,chapters[item.g].lab[0]].join(' ').toLowerCase();
  function list(items){
    return items.map(c=>'<a class="at-row" href="'+link(c.id)+'"><span><b>'+esc(c.term)+'</b><small>'+esc(chapters[c.g].lab[0])+' · '+esc(c.path[0])+'</small></span><span>'+(saved(c)?'★ ':'')+(passed(c)?'✓ ':'')+'›</span></a>').join('')||'<p class="small">No topics here yet. Try another term or save a topic while reading.</p>';
  }
@@ -100,7 +100,7 @@ const ATLAS = (() => {
    const sources=typeof FOLIO!=='undefined'?FOLIO.sectionSources(sec.items):'';
    return nav('Chapter '+num(g+1))+'<header class="at-head al-head"><small>'+num(g+1)+' &nbsp; / &nbsp; '+esc(ch.lab[0])+'</small><h1>'+esc(p?title:ATLAS_NOTES.lead(g))+'</h1>'+
      '<nav class="al-path" aria-label="Chapter sections">'+ch.parts.map((x,i)=>'<a href="'+chapter(g,i)+'" title="'+esc(x.name)+'"'+(i===p?' aria-current="page"':'')+'>Part '+(i+1)+'</a>').join('')+'</nav></header>'+
-     '<section class="card at-page"><div class="al-reader"><span>'+esc(p?sec.name:'Worked case · Illustrative data')+'</span><button type="button" class="ic" data-act="atlas-listen" aria-label="Read lesson aloud">'+BK_SPK+'</button></div>'+reading+sources+
+     '<section class="card at-page"><div class="al-reader"><span>'+esc(p?sec.name:'Worked case · Illustrative data')+'</span><button type="button" class="ic" data-act="atlas-listen" aria-label="Read lesson aloud">'+BK_SPK+'</button></div>'+SEMINAR.focus(3*g+p)+reading+sources+
      '<section class="al-practice">'+(!p?'<section id="at-lab">'+labView(g,0)+'</section>':'')+drill(g,p)+'</section></section>'+
      '<footer class="card"><div class="mk-eyebrow">Recall · '+sec.items.filter(passed).length+' of '+sec.items.length+'</div><div class="at-actions">'+
      goTo(href('-quiz-'+g+'-'+p),'Test this section',true)+(chapters[next[0]]?goTo(chapter(...next),'Next · '+chapters[next[0]].parts[next[1]].name+' →'):goTo(href(),'All chapters'))+'</div></footer>';

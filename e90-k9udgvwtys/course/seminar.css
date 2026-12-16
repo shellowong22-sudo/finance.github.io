@@ -1,0 +1,44 @@
+.ap-case,#sr-copy{scroll-margin-top:76px}
+.sm-focus{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 16px;padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.sm-focus span,.sm-track,.sm-report small,.sm-compare{color:var(--muted);font:500 14px/1.6 var(--font-body)}
+.sm-focus a{font:650 16px/1.5 var(--font-body);color:var(--jade);text-decoration:none}
+.sm-focus a:hover{text-decoration:underline}
+.sm-lesson,.sm-report{margin:22px 0 18px}
+.sm-lesson h4,.sm-report h4,.sm-chart figcaption{font:700 21px/1.34 Georgia,serif;color:var(--ink);margin:8px 0}
+.ap-case .sm-rule{padding:14px 16px;background:var(--jade-soft);border-left:3px solid var(--jade);border-radius:0 9px 9px 0;color:var(--jade-ink,var(--ink));font:600 16px/1.65 var(--font-body);overflow-wrap:anywhere}
+.sm-limit{border-top:1px solid var(--line);padding:14px 0 0;margin-top:15px}
+.sm-limit b{color:var(--jade)}
+.sm-chart{background:var(--surface-2);border:1px solid var(--line);border-radius:15px;margin:22px 0 16px;padding:clamp(12px,3vw,24px);font:400 16px/1.55 var(--font-body)}
+.sm-chart figcaption{margin-top:0}
+.sm-chart svg{display:block;width:100%;max-width:490px;margin:0 auto;overflow:visible}
+.sm-chart text{font:500 14px var(--font-body);fill:var(--muted)}
+.sm-chart label,.sm-number,.sm-track{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+.sm-number{padding-top:6px;font-weight:550}
+.sm-number strong{color:var(--jade);font-size:22px}
+.sm-compare{padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.sm-chart label{font-weight:600}
+.sm-chart output{color:var(--accent-text);font-weight:700}
+.sm-chart input[type=range]{width:100%;min-height:39px;background:transparent;accent-color:var(--jade);margin:0;padding:0;border:none;cursor:pointer}
+.sm-track{align-items:center}
+.sm-track button{font:600 15px var(--font-body);color:var(--accent-text);background:transparent;min-height:38px;padding:4px 12px;border:1px solid var(--line);border-radius:10px}
+.sm-note{margin-top:12px;color:var(--ink)}
+.sm-dot{fill:var(--jade);stroke:var(--surface-2);stroke-width:2}
+.sm-base{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.7}
+.sm-zero,.sm-cut{stroke:var(--muted);stroke-dasharray:4 3}
+.sm-curve{stroke:var(--jade);stroke-width:3;fill:none;stroke-linecap:round}
+.sm-grid{stroke:var(--line)}
+.sm-report{padding-top:16px}
+.sm-report textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:152px;padding:13px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:400 17px/1.55 var(--font-body);border-radius:10px;resize:vertical}
+.sm-report small{display:block;text-align:right;margin:5px 0}
+.sm-report summary,.sm-recall summary{color:var(--accent-text);font-weight:650;padding:10px 0;cursor:pointer}
+.sm-report ul{padding-left:20px;line-height:1.6}
+.sm-report li+li{margin-top:7px}
+.sm-recall{padding:14px 0;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.sm-recall b,.sm-recall strong{color:var(--jade)}
+.sm-recall p{font:400 19px/1.65 Georgia,serif;overflow-wrap:anywhere}
+.sm-recall details{padding:2px 0}
+@media(max-width:480px){.sm-chart text{font-size:16px}.sm-number strong{font-size:20px}.sm-lesson h4,.sm-report h4{font-size:20px}}
+.sm-chart text.sm-tick{font-size:13px;font-variant-numeric:tabular-nums}
+.sm-chart .sm-reference{display:block;margin-top:8px;color:var(--jade);font:600 14px/1.6 var(--font-body);text-decoration:none}
+.sm-chart .sm-reference:hover{text-decoration:underline}
+.sm-chart,.sm-report{scroll-margin-top:74px}

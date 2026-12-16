@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c904212613">
+<meta name="app-ver" content="c904312616">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
 <link rel="stylesheet" href="course/book-markets-study.css?v=c903812613">
 <link rel="stylesheet" href="course/book-atlas.css?v=c903912613">
 <link rel="stylesheet" href="course/folio.css?v=c904212613">
+<link rel="stylesheet" href="course/study4.css?v=c904312616">
+<link rel="stylesheet" href="course/seminar.css?v=c904312616">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
 <link rel="stylesheet" href="course/companion.css?v=c903012612">
 <script src="course/companion.js?v=c903412612"></script>
-<script src="course/study.js?v=c903012612"></script>
+<script src="course/study.js?v=c904312616"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -5482,12 +5484,14 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/book-markets-study.js?v=c903812613"></script>
 <script src="course/book-atlas-data.js?v=c904212613"></script>
 <script src="course/atlas-notes.js?v=c904212613"></script>
-<script src="course/book-atlas.js?v=c904212613"></script>
+<script src="course/book-atlas.js?v=c904312616"></script>
 <script src="course/folio-counts.js?v=c904112613"></script>
-<script src="course/folio.js?v=c904212613"></script>
+<script src="course/folio.js?v=c904312616"></script>
+<script src="course/study4.js?v=c904312616"></script>
+<script src="course/seminar.js?v=c904312616"></script>
 <script src="course/desk-figures.js?v=c904112613"></script>
 <script src="course/atlas-lessons.js?v=c904112613"></script>
-<script src="course/atlas-methods.js?v=c904112613"></script>
+<script src="course/atlas-methods.js?v=c904312616"></script>
 <script src="course/book-desk.js?v=c903812613"></script>
 <script>
 'use strict';
@@ -6628,7 +6632,8 @@ function srcBar(kind){
   }
   if(kind!=='cards')opts[0]=['cur','當前第 '+S.cur+' 天'];
   if(kind==='cards'&&favKeys().length)opts.push(['fav','收藏到期 '+favDue().length]);
-  if(kind==='cards'&&typeof STUDY!=='undefined'&&(PR.src==='study'||STUDY.saved().length))opts.push(['study','講義到期 '+STUDY.due().length]);
+  if(kind==='cards'&&PR.src==='learn')opts.push(['learn','教材到期 '+LEARN.due().length]);
+  else if(kind==='cards'&&typeof STUDY!=='undefined'&&(PR.src==='study'||STUDY.saved().length))opts.push(['study','講義到期 '+STUDY.due().length]);
   return '<div class="seg hs-source'+(kind==='cards'&&opts.length>=4?' ml-sources':'')+'" style="margin:10px 0" role="group" aria-label="內容來源">'+opts.map(function(o){return '<button data-act="psrc" data-kind="'+kind+'" data-src="'+o[0]+'" aria-pressed="'+(PR.src===o[0]||(kind!=='cards'&&PR.src==='due'&&o[0]==='cur'))+'">'+esc(o[1])+'</button>'}).join('')+'</div>';
 }
 function buildCards(today,info){
@@ -6637,6 +6642,7 @@ function buildCards(today,info){
   else if(PR.src==='lexicon'&&PR.day)keys=MEMORY.plan(PR.day,undefined,info);
   else if(PR.src==='all')keys=shuffle(info.pool.map(w=>w.k).filter(ready)).slice(0,60);
   else if(PR.src==='fav')keys=favDue(today);
+  else if(PR.src==='learn')keys=LEARN.due(today);
   else if(PR.src==='study')keys=STUDY.due(today);
   else keys=info.due.slice(0,15);
   FC={keys:keys,today:today,checkedAt:Date.now(),src:PR.src,day:PR.day,i:0,show:false,a:0,b:0,c:0,f:0};
@@ -6644,7 +6650,7 @@ function buildCards(today,info){
 function flashcardWord(key){
   const lex=typeof COURSE_LEXICON==='undefined'||!key?null:COURSE_LEXICON.find(key);
   const known=WMAP[key];
-  const handout=typeof STUDY!=='undefined'&&(PR.src==='study'||PR.src==='fav'||PR.src==='due')&&(STUDY.source(S.fav[key]?.src)||/^atlas\d+$/.test(S.fav[key]?.src));
+  const handout=typeof STUDY!=='undefined'&&(PR.src==='learn'||PR.src==='study'||PR.src==='fav'||PR.src==='due')&&(STUDY.source(S.fav[key]?.src)||/^atlas\d+$/.test(S.fav[key]?.src));
   const word=handout?S.fav[key]:PR.src==='lexicon'&&lex&&lex.k===key?lex:known||S.fav[key]||lex||{en:key,zh:''};
   if(word.ex)return word;
   const sample=lex?.ex?lex:known;
@@ -6660,6 +6666,10 @@ function pCards(){
   const lex=PR.src==='lexicon';
   let h=lex?MEMORY.header(PR.day):srcBar('cards')+'<div class="ml-line"><small>到期 '+info.due.length+' · 掌握 '+masteredCount()+'</small><button class="ml-link" data-act="ml-modes" data-day="'+S.cur+'">單詞練法 ›</button></div>';
   h+='<section class="card">';
+  if(PR.src==='learn'){
+    h+='<div class="btns"><a class="btn" href="#lib-learn">返回場景英語與詞彙精讀</a></div>';
+    if(!FC.keys.length)return h+'<p>四本教材的收藏詞今天已溫完。</p></section>';
+  }
   if(PR.src==='study')h+='<div class="btns"><a class="btn" href="#lib-study">返回英語講義</a><button class="btn" data-act="ptab" data-tab="fav">查看收藏</button></div>';
   if(!FC.keys.length&&PR.src==='study')return h+'<p>'+(STUDY.saved().length?'講義收藏詞今日已溫完。':'點講義中的英文單詞，按 ☆ 收藏後即可練習。')+'</p></section>';
   if(!FC.keys.length&&PR.src==='fav'){const nf=favKeys().length;return h+'<div class="flash"><div class="ans">'+(nf?'收藏詞今日沒有到期':'未有收藏。')+'</div>'+(nf?'<button class="btn" data-act="ptab" data-tab="fav">查看收藏</button>':'<p class="muted">喺讀本或閱讀文章長按唔識嘅字，就會收藏喺度。</p><a class="btn jade" href="#lib-book">去讀金融讀本</a>')+'</div></section>'}
@@ -7020,6 +7030,8 @@ function render(){
   if(typeof STUDY!=='undefined')STUDY.mount();
   if(typeof COMPANION!=='undefined')COMPANION.mount();
   if(typeof FOLIO!=='undefined')FOLIO.mount();
+  if(typeof LEARN!=='undefined')LEARN.mount();
+  if(typeof SEMINAR!=='undefined')SEMINAR.restore();
   updateChrome();
   if(view==='lib'&&typeof ENGLISH_USAGE!=='undefined')ENGLISH_USAGE.filter();
   try{const sb=document.querySelector('.steps'),cur=sb&&sb.querySelector('[aria-current="step"]');if(sb&&cur){const x=cur.offsetLeft-sb.clientWidth/2+cur.offsetWidth/2;sb.scrollLeft=Math.max(0,x)}}catch(e){}
@@ -8485,6 +8497,7 @@ function sentRow(en,zh){const p=pplain(en);return '<div class="row"><div class="
 function vLib(arg){
   try{
     if(!arg)return libHome();
+    if(/^learn(?:-|$)/.test(arg)&&typeof LEARN!=='undefined')return LEARN.page(arg);
     if(typeof COMPANION!=='undefined'&&COMPANION.matches(arg))return COMPANION.viewPage(arg);
     if(/^study(?:-|$)/.test(arg))return STUDY.render(arg);
     if((arg==='usage'||arg.indexOf('usage-')===0)&&typeof ENGLISH_USAGE!=='undefined')return ENGLISH_USAGE.render(arg.slice(6));
@@ -8516,6 +8529,7 @@ function libHome(){
   const doneP=Object.keys(S.pr||{}).filter(function(k){return S.pr[k]}).length,totalP=HKERR.length+RHYTHM.length;
   let h=pageHero('資料庫','Library · Reference · Methods');
   h+='<a class="card hs-entry" href="#lib-study"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6q7-3 13 1 6-4 13-1v20q-7-3-13 1-6-4-13-1zM16 7v20M7 11l5 1M7 16l5 1M20 12l5-1M20 17l5-1"/></svg><span><b>英語講義</b><small>英語全語法 · 國際音標 · 口語語音</small></span><strong>›</strong></a>';
+  if(typeof LEARN!=='undefined')h+=LEARN.shelf();
   if(typeof COMPANION!=='undefined')h+=COMPANION.shelf();
   h+=cardLexicon(libraryLexDay);
   h+='<div class="srch" style="margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="srchGo" placeholder="搜尋單詞、句子、語法…" aria-label="搜尋" data-act="go-search" readonly></div>';
@@ -9211,7 +9225,7 @@ function lpwPhrase(T,g,terms){
 
 /* ---------- 收藏資料 ---------- */
 function favDue(today=dnum()){return favKeys().filter(k=>wordReady(k,today))}
-function favSyncBtns(k){if(typeof COMPANION!=='undefined')COMPANION.sync();if(typeof STUDY!=='undefined')STUDY.sync();const on=!!(S.fav&&S.fav[k]),label=isBookView()?(on?'Remove saved word':'Save word'):(on?'取消收藏':'收藏');
+function favSyncBtns(k){if(typeof LEARN!=='undefined')LEARN.sync();if(typeof COMPANION!=='undefined')COMPANION.sync();if(typeof STUDY!=='undefined')STUDY.sync();const on=!!(S.fav&&S.fav[k]),label=isBookView()?(on?'Remove saved word':'Save word'):(on?'取消收藏':'收藏');
   document.querySelectorAll('button.fav').forEach(function(b){if(favKey(b.getAttribute('data-en'))!==k)return;b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.setAttribute('title',label)})}
 function favAdd(o){
   if(!S.fav||typeof S.fav!=='object'||Array.isArray(S.fav))S.fav={};
@@ -9391,18 +9405,18 @@ function lpwClose(){const el=$('lpwPop');if(el&&!el.hidden){el.hidden=true;el.in
 /* 長按（save=true）：即刻收藏；撳一下（save=false）：只彈出生詞卡，再撳「收藏」 */
 function lpwFire(host,x,y,saveWord){
   const hit=lpwHit(host,x,y);if(!hit)return false;
-  const word=hit.word.replace(/^['’\-]+|['’\-]+$/g,'');if(word.length<2)return false;
+  const word=hit.word.replace(/^['’\-]+|['’\-]+$/g,'');if(word.length<2&&!(/^[aAiI]$/.test(word)&&/^learn-/.test(lpwSrc(host))))return false;
   if(saveWord){LPW.firedAt=Date.now();LPW.swallow=true;try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}}
   const book=isBookView(),ex=lpwSentence(hit.T,hit.g,hit.len),ph=lpwPhrase(hit.T,hit.g),fk=lpwFavKeyOf(word);let o;
   if(fk){const f=S.fav[fk];if(!f.ex&&ex){f.ex=ex;save()}
     o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:(book&&ex)||f.ex||ex,w:(book&&word)||f.w||word,ph:ph,src:(book&&lpwSrc(host))||f.src||'',dict:true}}
-  else{const d=lpwLookup(word),en=d?d.en:lpwSurface(word);
-    o={en:en,zh:d?d.zh:'',from:d?'dict':'',ipa:'',note:'',ex:ex,w:word,ph:ph,src:lpwSrc(host),dict:!!d,sure:!!(d&&d.bk&&d.exact),added:!!saveWord};
+  else{const extra=typeof LEARN!=='undefined'&&LEARN.match(lpwSrc(host)),d=extra?LEARN.resolve(word):lpwLookup(word),en=d?d.en:lpwSurface(word);
+    o={en:en,zh:d?d.zh:'',from:d?'dict':'',ipa:d?.ipa||'',note:'',ex:ex,w:word,ph:ph,src:lpwSrc(host),dict:!!d,sure:!!(d&&d.bk&&d.exact),added:!!saveWord};
     if(saveWord)favAdd(o)}
   LPW.rect=hit.rect;lpwShow(o);
   if(!saveWord){try{TTS.speak(o.en,{quiet:true})}catch(e){}}
   /* 讀本關鍵詞完全吻合就信詞典；其餘交畀 AI 按句子語境核對（例如 asks 唔係「賣出價」） */
-  if(!/^atlas-page-/.test(o.src)&&(!book||bkZh())&&AI.ns&&(typeof DS!=='object'||DS.ok())&&(book||(fk?!o.zh:!o.sure)))lpwAsk(o,!book&&!fk&&!!o.zh);
+  if(!/^(?:atlas-page-|learn-)/.test(lpwSrc(host))&&!/^atlas-page-/.test(o.src)&&(!book||bkZh())&&AI.ns&&(typeof DS!=='object'||DS.ok())&&(book||(fk?!o.zh:!o.sure)))lpwAsk(o,!book&&!fk&&!!o.zh);
   return true;
 }
 /* 撳文章入面已收藏（金色底線）嘅字 */

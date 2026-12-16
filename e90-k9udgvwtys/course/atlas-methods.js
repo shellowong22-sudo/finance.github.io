@@ -166,11 +166,11 @@ Close the batch|After all reviews finish, 200 trades are submitted. The receiver
   const group=Math.floor(i/3),p=i%3,done=solved(i);
   const where=j=>'<a href="#lib-book-atlas-ch'+(group+1)+'-'+(j+1)+'"'+(j===p?' aria-current="step"':'')+'>'+esc(problem(group*3+j)[0])+(solved(group*3+j)?' ✓':'')+'</a>';
   return '<section class="ap-case" data-step="'+i+'"><div class="mk-eyebrow">Chapter assignment · '+(p+1)+' / 3</div><h3>'+esc(lines[group*4])+'</h3>'+
-   '<div class="ap-step">'+esc(title)+'</div><p class="bp">'+esc(description)+'</p>'+
+   '<div class="ap-step">'+esc(title)+'</div><p class="bp">'+esc(description)+'</p>'+SEMINAR.explain(i)+
    '<form id="ap-form" autocomplete="off"><label for="ap-value">'+esc(question)+'</label><div class="ap-answer"><div><input type="text" inputmode="'+(i===38?'text':'decimal')+'" id="ap-value" aria-describedby="ap-unit ap-result" maxlength="24" placeholder="Your answer"><span id="ap-unit">'+esc(unit)+'</span></div><button class="btn pri" type="submit">Check</button></div></form>'+
    '<div role="status" id="ap-result">'+(done?'Solved ✓':'')+'</div>'+
-   '<details class="al-check"><summary>See the calculation and decision</summary><p class="bp">'+esc(reason)+'</p></details>'+
-   '<details class="ap-path"><summary>All three steps</summary><nav>'+[0,1,2].map(where).join('')+'</nav></details></section>';
+   '<details class="al-check"><summary>See the calculation and decision</summary><p class="bp">'+esc(reason)+'</p>'+SEMINAR.deeper(i)+'</details>'+
+   (p===2?SEMINAR.lab(group)+SEMINAR.report(group):'')+'<details class="ap-path"><summary>All three steps</summary><nav>'+[0,1,2].map(where).join('')+'</nav></details></section>';
  }
  function grade(i,raw){
   const [, , ,unit,answer,trap,hint]=problem(i);
