@@ -64,7 +64,7 @@ const FOLIO = (()=>{
  function restricted(reason){
   const locked=reason==='locked';
   return '<section class="card fo-access"><div class="mk-eyebrow">Private collection</div><h2>Source library</h2><p>'+
-   (locked?'Open your personal reading link or scan your private QR code once in this browser. It unlocks all 2,058 pages here.':
+   (locked?'Open your personal reading link once in this browser to read all 2,058 pages. You can then return here from the library.':
     reason==='browser'?'Open the reading link in a current browser with secure storage, Web Crypto and gzip support.':
     'Could not open this collection. Check your connection or reopen the personal link.')+'</p><div class="at-actions">'+
    (!locked?action('retry','Try again'):'')+goLink('#lib-book-atlas','Back to chapters',true)+'</div></section>';

@@ -35,7 +35,7 @@ const LEARN=(()=>{
  }
  function release(){++imgEpoch;if(url){URL.revokeObjectURL(url);url=''}}
  function lockScreen(){
-   return '<section class="card sr-locked"><h2>私人教材</h2><p>在這部裝置開啟私人教材連結或掃描私人二維碼，就能閱讀四本教材。</p><a class="btn" href="#lib">返回資料庫</a></section>';
+   return '<section class="card sr-locked"><h2>私人教材</h2><p>首次使用時，請在這個瀏覽器打開私人教材連結。之後就能從資料庫繼續閱讀。</p><a class="btn" href="#lib">返回資料庫</a></section>';
  }
  async function init(){
    if(data)return data;

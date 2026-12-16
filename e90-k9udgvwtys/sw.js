@@ -1,5 +1,5 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-folio-c904312616';
+const CACHE = 'hkfe90-folio-c904412616';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './course/depth.js?v=c900912602',
   './course/practice.js',
@@ -63,8 +63,8 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/book-atlas-data.js?v=c904212613',
   './course/atlas-notes.js?v=c904212613',
   './course/book-atlas.js?v=c904312616',
-  './course/folio.js?v=c904312616',
-  './course/study4.js?v=c904312616',
+  './course/folio.js?v=c904412616',
+  './course/study4.js?v=c904412616',
   './course/study4.css?v=c904312616',
   './course/seminar.js?v=c904312616',
   './course/seminar.css?v=c904312616',
