@@ -339,6 +339,7 @@ const FOLIO = (()=>{
  // index is optional so an older offline copy of the reading still opens.
  let originals,session=0;
  function clearPrivate(){
+  if(typeof SENTENCE_ORDER!=='undefined')SENTENCE_ORDER.clear();
   if(typeof LEARN!=='undefined')LEARN.reset();
   ++session;guides=null;typography={};originals=library=loading=cryptoKey=null;ticket='';filter='';scope='all';
   removeURLs();lpwClose();
@@ -528,7 +529,7 @@ const FOLIO = (()=>{
  }
 
  async function lesson(name){
-  if(!/^(catalog|[0-3]-[1-9]\d{0,2})$/.test(name))throw Error('unknown reading');
+  if(!/^(catalog|role-lessons|role-bloom|[0-3]-[1-9]\d{0,2})$/.test(name))throw Error('unknown reading');
   const token=session,raw=ticket||get('access');
   const key=await getKey(raw);
   if(token!==session)throw Error('locked');

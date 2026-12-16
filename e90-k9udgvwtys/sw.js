@@ -1,6 +1,10 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-folio-c904612616';
+const CACHE = 'hkfe90-folio-c904712616';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
+  './course/sentence-order.js?v=c904712616',
+  './course/sentence-order.css?v=c904712616',
+  './course/role-main.json?v=c904712616',
+  './course/role-study.json?v=c904712616',
   './course/depth.js?v=c900912602',
   './course/practice.js',
   './course/study-layout.js?v=c902712611',
@@ -22,7 +26,7 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/lexicon-examples-LICENSE.txt',
   './course/lexicon.js?v=c903212612',
   './course/memory.js?v=c903612613',
-  './course/read-focus.js?v=c903412612',
+  './course/read-focus.js?v=c904712616',
   './course/profile.css?v=c903512612',
   './course/read-focus.css?v=c903412612',
   './course/grammar-lab.js?v=c903312612',
@@ -63,7 +67,7 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/book-atlas-data.js?v=c904212613',
   './course/atlas-notes.js?v=c904212613',
   './course/book-atlas.js?v=c904312616',
-  './course/folio.js?v=c904412616',
+  './course/folio.js?v=c904712616',
   './course/study4.js?v=c904612616',
   './course/study4.css?v=c904612616',
   './course/seminar.js?v=c904312616',
@@ -102,7 +106,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.searchParams.has('check')) return;
   const isPage = (req.mode === 'navigate' && !url.pathname.endsWith('.pdf')) || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isPage) {
     e.respondWith(

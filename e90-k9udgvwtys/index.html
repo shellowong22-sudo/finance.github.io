@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c904612616">
+<meta name="app-ver" content="c904712616">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
@@ -82,7 +82,7 @@ a{color:var(--jade)}
 .top .pill{background:rgba(255,255,255,.12);color:var(--on-navy)}
 .top .pill.red{background:var(--accent);color:var(--accent-ink)}
 .top .pill.ok{background:rgba(98,207,146,.18);color:#bff0d3}
-.tsearch{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--on-navy);display:grid;place-items:center;padding:0;text-decoration:none;flex-shrink:0}
+.tsearch,:where(#so-btn){width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--on-navy);display:grid;place-items:center;padding:0;text-decoration:none;flex-shrink:0}
 .tsearch svg{width:18px;height:18px}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--jade-soft);color:var(--jade);white-space:nowrap}
 .pill.red{background:var(--accent-soft);color:var(--accent-text)}
@@ -767,11 +767,6 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 .sn-mt{flex:0 0 86px;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--jade);padding-top:3px}.sn-mt i{display:block;font-style:normal;font-weight:500;color:var(--muted);letter-spacing:0}
 .sn-map li.m-but .sn-mt{color:var(--bad)}.sn-map li.m-so .sn-mt,.sn-map li.m-key .sn-mt{color:var(--ok)}.sn-map li.m-eg .sn-mt,.sn-map li.m-if .sn-mt{color:var(--accent-text)}
 .sn-ms{flex:1;font-family:var(--font-display);font-size:15.5px;line-height:1.5}.sn-plain{font-size:16px;line-height:1.6;background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:0}
-.sn-gram{font-family:var(--font-display);font-size:16.5px;line-height:2.1;margin:0}
-.sn-gram span{border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.g-s{background:rgba(36,88,154,.14);border-bottom:2px solid var(--v1)}.g-v{background:rgba(208,69,42,.14);border-bottom:2px solid var(--v4);font-weight:700}.g-o{background:rgba(26,138,110,.14);border-bottom:2px solid var(--v3)}.g-m{color:var(--muted);font-style:italic}.g-cj{background:var(--accent-soft);color:var(--accent-text);font-weight:700}.g-sep{color:var(--line)}
-.g-key{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;font-size:12px}.g-key span{border-radius:6px;padding:1px 6px}
-.sn-gt{margin-top:8px}.sn-gt .zh{font-size:12px}
 .sn-why{margin:8px 0 0;padding-left:18px;font-size:14.5px;line-height:1.65}.sn-why li{margin:3px 0}.sn-why b{color:var(--jade)}
 .sn-path{margin:8px 0;background:var(--surface-2);border-radius:10px;padding:8px 12px}
 .lg-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -845,9 +840,10 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 <link rel="stylesheet" href="course/learning.css?v=c903612613">
 <link rel="stylesheet" href="course/read-focus.css?v=c903412612">
 <link rel="stylesheet" href="course/profile.css?v=c903512612">
+<link rel="stylesheet" href="course/sentence-order.css?v=c904712616">
 </head>
 <body>
-<header class="top"><div class="in"><div class="brand">180天香港金融英文<small>HK Finance English</small></div><div id="topStat" style="display:flex;gap:6px"></div><a class="tsearch" href="#lib-search" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></header>
+<header class="top"><div class="in"><div class="brand">180天香港金融英文<small>HK Finance English</small></div><div id="topStat" style="display:flex;gap:6px"></div><button type="button" id="so-btn" data-order-open aria-haspopup="dialog" aria-label="英文語序"><i aria-hidden="true"></i><span>語序</span></button><a class="tsearch" href="#lib-search" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></header>
 <main class="wrap" id="app">
   <div id="loading" class="card" style="margin-top:24px">
     <p style="margin:0"><b class="load-course">正在載入學習程式…</b><b class="load-reader">Opening reader…</b></p>
@@ -864,6 +860,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
   <a href="#me" data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>我的</a>
 </div></nav>
 <div id="sheetRoot"></div>
+<dialog id="so-panel" aria-labelledby="so-title"></dialog>
 <script>
 /* 啟動看門狗：若 6 秒後仍未啟動，給出可操作的提示 */
 window.__bootErr='';
@@ -5450,7 +5447,7 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/lexicon.js?v=c903212612"></script>
 <script src="course/memory.js?v=c903612613"></script>
 <script src="course/grammar-lab.js?v=c903312612"></script>
-<script src="course/read-focus.js?v=c903412612"></script>
+<script src="course/read-focus.js?v=c904712616"></script>
 <script src="course/transfer-foundation.js"></script>
 <script src="course/transfer-intermediate.js"></script>
 <script src="course/transfer-advanced.js?v=c901312602"></script>
@@ -5486,7 +5483,7 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/atlas-notes.js?v=c904212613"></script>
 <script src="course/book-atlas.js?v=c904312616"></script>
 <script src="course/folio-counts.js?v=c904112613"></script>
-<script src="course/folio.js?v=c904412616"></script>
+<script src="course/folio.js?v=c904712616"></script>
 <script src="course/study4.js?v=c904612616"></script>
 <script src="course/seminar.js?v=c904312616"></script>
 <script src="course/desk-figures.js?v=c904112613"></script>
@@ -6085,8 +6082,15 @@ function installCard(manual=false){
 }
 let UPD={last:0,shown:false};
 function checkUpdate(){
-  try{if(!window.__PWA||UPD.shown||!/^https?:$/.test(location.protocol)||navigator.onLine===false)return;const m=document.querySelector('meta[name="app-ver"]');const cur=m&&m.getAttribute('content');if(!cur||Date.now()-UPD.last<5*60*1000)return;UPD.last=Date.now();
-    fetch('./index.html?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){const x=String(t).match(/name="app-ver" content="([0-9a-f]+)"/);if(x&&x[1]!==cur&&!UPD.shown){UPD.shown=true;showUpdate()}}).catch(function(){})}catch(e){}
+  try{if(!window.__PWA||UPD.shown||!/^https?:$/.test(location.protocol)||navigator.onLine===false)return;const m=document.querySelector('meta[name="app-ver"]');const cur=m&&m.getAttribute('content');if(!cur||Date.now()-UPD.last<30000)return;UPD.last=Date.now();
+    fetch('./sw.js?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+      const x=String(t).match(/hkfe90-folio-(c\d+)/);
+      if(x&&x[1]!==cur&&!UPD.shown){
+        UPD.shown=true;
+        navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
+        showUpdate()
+      }
+    }).catch(function(){})}catch(e){}
 }
 function updateBannerLanguage(){
   const d=document.querySelector('.updbar');
@@ -6097,10 +6101,10 @@ function updateBannerLanguage(){
   $('updNo').textContent=later;$('updNo').setAttribute('aria-label',later);
 }
 function showUpdate(){try{const d=document.createElement('div');d.className='updbar';d.setAttribute('role','status');d.innerHTML='<span></span><button class="btn gold" id="updGo"></button><button class="btn ghost" id="updNo"></button>';document.body.appendChild(d);updateBannerLanguage();
-  $('updGo').onclick=function(){try{save()}catch(e){}location.reload()};$('updNo').onclick=function(){d.remove()}}catch(e){}}
+  $('updGo').onclick=function(){try{saveTransferDraft();saveCaseDraft();save()}catch(e){}location.reload()};$('updNo').onclick=function(){d.remove()}}catch(e){}}
 function registerSW(){
   if(!window.__PWA||!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
-  try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,4000)}catch(e){}
+  try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate()});window.addEventListener('online',checkUpdate);setInterval(()=>{if(!document.hidden)checkUpdate()},60000);setTimeout(checkUpdate,4000)}catch(e){}
   try{navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('[sw]',e&&e.message)})}catch(e){}
 }
 
@@ -6496,7 +6500,7 @@ function cardGx(key,items,title,sub){
   let h='<section class="card" id="gx-'+esc(key)+'"><h2 class="sec-h">'+esc(title)+' <span class="tag">Grammar · '+items.length+' 題</span></h2><p class="small muted" style="margin:0 0 6px">'+esc(sub)+'</p>';
   items.forEach(function(it,i){
     const order=shuffleSeed(it.o.map(function(_,k){return k}),hashStr(key)+i*7+1),pick=st[i];
-    h+='<div class="gxq"><div class="q"><b>'+(i+1)+'.</b> '+esc(it.q).replace('___','<span class="blank">____</span>')+(it.day&&(key.indexOf('r')===0||key==='mg')?' <span class="small muted">· 第 '+it.day+' 天</span>':'')+'</div><div class="seg choice" role="group">';
+    h+='<div class="gxq"><div class="q"><b>'+(i+1)+'.</b> '+(pick!==undefined&&it.q.includes('___')?'<span lang="en" class="so-solved">'+esc(it.q.replace('___',it.o[it.a]))+'</span>':esc(it.q).replace('___','<span class="blank">____</span>'))+(it.day&&(key.indexOf('r')===0||key==='mg')?' <span class="small muted">· 第 '+it.day+' 天</span>':'')+'</div><div class="seg choice" role="group">';
     order.forEach(function(k){
       let cls='';if(pick!==undefined){if(k===it.a)cls='right';else if(k===pick)cls='wrong'}
       h+='<button class="'+cls+'" data-act="gx" data-key="'+esc(key)+'" data-i="'+i+'" data-o="'+k+'"'+(pick!==undefined?' disabled':'')+'>'+esc(it.o[k])+'</button>';
@@ -7004,7 +7008,7 @@ function updateChrome(){
   document.title=title;document.documentElement.lang=english?'en':'zh-HK';
   document.documentElement.classList.remove('reader-opening');
   updateBannerLanguage();
-  const search=document.querySelector('.tsearch'),searchLabel=english?'Search':'搜尋';
+  const search=document.querySelector('a.tsearch'),searchLabel=english?'Search':'搜尋';
   search?.setAttribute('aria-label',searchLabel);search?.setAttribute('title',searchLabel);
   const st=$('topStat');
   if(st)st.innerHTML=english?'<span class="pill">Reader</span>':'<span class="pill red">第 '+S.cur+' 天</span>'+(Cloud.status==='on'?'<span class="pill ok" title="進度已雲端同步">已同步</span>':(streak()?'<span class="pill">連續 '+streak()+' 天</span>':''));
@@ -7033,6 +7037,7 @@ function render(){
   if(typeof LEARN!=='undefined')LEARN.mount();
   if(typeof SEMINAR!=='undefined')SEMINAR.restore();
   updateChrome();
+  if(typeof SENTENCE_ORDER!=='undefined')SENTENCE_ORDER.sync();
   if(view==='lib'&&typeof ENGLISH_USAGE!=='undefined')ENGLISH_USAGE.filter();
   try{const sb=document.querySelector('.steps'),cur=sb&&sb.querySelector('[aria-current="step"]');if(sb&&cur){const x=cur.offsetLeft-sb.clientWidth/2+cur.offsetWidth/2;sb.scrollLeft=Math.max(0,x)}}catch(e){}
 }
@@ -7353,6 +7358,7 @@ function boot(){
     if(word)openLexicon(word.day,word,true);
   });
   document.addEventListener('keydown',function(e){
+    if($('so-panel')?.open)return;
     if(e.key==='Escape'&&SHEET){closeSheet();return}
     if(e.key==='Enter'&&e.target&&e.target.id==='dictIn'&&DT&&!DT.checked){e.preventDefault();safe(function(){act('dict-check',{})},'dict')}
     if(e.key==='Enter'&&e.target&&e.target.id==='abcIn'&&!ABC.checked){e.preventDefault();safe(function(){act('abc-check',{})},'abc')}
@@ -7379,6 +7385,7 @@ function boot(){
   setInterval(flushDeferred,4000);
   safe(favInit,'fav');safe(lpwInit,'lpw');safe(function(){if(typeof snInit==='function')snInit()},'sn');safe(function(){UIM.resume()},'uim');uimInit();safe(tmStart,'tm');
   route();
+  safe(SENTENCE_ORDER.install,'syntax');
   safe(registerSW,'sw');
   setTimeout(function(){safe(function(){Cloud.init()},'cloud')},200);
   const ld=$('loading');if(ld)ld.remove();
@@ -9195,7 +9202,11 @@ function lpwHit(host,x,y){
     rg.selectNodeContents(n);const b=rg.getBoundingClientRect();if(!b||y<b.top-4||y>b.bottom+4||x<b.left-4||x>b.right+4)continue;
     re.lastIndex=0;let m;
     while((m=re.exec(n.data))){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);const rs=rg.getClientRects();
-      for(let i=0;i<rs.length;i++){const r=rs[i];if(x>=r.left-2&&x<=r.right+2&&y>=r.top-3&&y<=r.bottom+3)return {word:m[0],g:b0+m.index,len:m[0].length,T:host.textContent||'',rect:r}}}
+      for(let i=0;i<rs.length;i++){const r=rs[i];if(x>=r.left-2&&x<=r.right+2&&y>=r.top-3&&y<=r.bottom+3){
+        const T=host.textContent||'';let g=b0+m.index,end=g+m[0].length;
+        if(p.closest('.so-ink')){while(g>0&&/[a-z'’\-]/i.test(T[g-1]))g--;while(end<T.length&&/[a-z'’\-]/i.test(T[end]))end++}
+        return {word:T.slice(g,end),g,len:end-g,T,rect:r}
+      }}}
   }
   return null;
 }
@@ -9389,6 +9400,8 @@ function lpwRefresh(){
   const el=$('lpwPop'),o=LPW.cur;if(!el||!o||el.hidden)return;
   const a=document.activeElement,keep=a&&a.id==='lpwIn'?a.value:null;
   el.innerHTML=lpwHTML(o);
+  const example=el.querySelector('.lpw-ex');
+  if(example)example.insertAdjacentHTML('afterend',SENTENCE_ORDER.lookup(o.ex,isBookView()));
   if(keep!==null){const i=$('lpwIn');if(i){i.value=keep;try{i.focus()}catch(e){}}}
   lpwPlace();
 }
@@ -9405,11 +9418,11 @@ function lpwClose(){const el=$('lpwPop');if(el&&!el.hidden){el.hidden=true;el.in
 /* 長按（save=true）：即刻收藏；撳一下（save=false）：只彈出生詞卡，再撳「收藏」 */
 function lpwFire(host,x,y,saveWord){
   const hit=lpwHit(host,x,y);if(!hit)return false;
-  const word=hit.word.replace(/^['’\-]+|['’\-]+$/g,'');if(word.length<2&&!(/^[aAiI]$/.test(word)&&/^learn-/.test(lpwSrc(host))))return false;
+  const word=hit.word.replace(/^['’\-]+|['’\-]+$/g,'');if(word.length<2&&!/^[aAiI]$/.test(word))return false;
   if(saveWord){LPW.firedAt=Date.now();LPW.swallow=true;try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}}
   const book=isBookView(),ex=lpwSentence(hit.T,hit.g,hit.len),ph=lpwPhrase(hit.T,hit.g),fk=lpwFavKeyOf(word);let o;
   if(fk){const f=S.fav[fk];if(!f.ex&&ex){f.ex=ex;save()}
-    o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:(book&&ex)||f.ex||ex,w:(book&&word)||f.w||word,ph:ph,src:(book&&lpwSrc(host))||f.src||'',dict:true}}
+    o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:ex||f.ex||'',w:(book&&word)||f.w||word,ph:ph,src:(book&&lpwSrc(host))||f.src||'',dict:true}}
   else{const extra=typeof LEARN!=='undefined'&&LEARN.match(lpwSrc(host)),d=extra?LEARN.resolve(word):lpwLookup(word),en=d?d.en:lpwSurface(word);
     o={en:en,zh:d?d.zh:'',from:d?'dict':'',ipa:d?.ipa||'',note:'',ex:ex,w:word,ph:ph,src:lpwSrc(host),dict:!!d,sure:!!(d&&d.bk&&d.exact),added:!!saveWord};
     if(saveWord)favAdd(o)}
@@ -9426,7 +9439,7 @@ function lpwOpenMark(m){
   const host=m.closest(LPW.SEL),T=host?host.textContent:'';let g=0;
   if(host){const r=document.createRange();try{r.setStart(host,0);r.setEnd(m,0);g=r.toString().length}catch(e){g=0}}
   const book=isBookView(),ex=host?lpwSentence(T,g,word.length):'';
-  const o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:(book&&ex)||f.ex||ex,w:(book&&word)||f.w||word,ph:null,src:(book&&lpwSrc(host))||f.src||'',dict:true};
+  const o={en:f.en,zh:f.zh||'',ipa:f.ipa||'',note:f.note||'',ex:ex||f.ex||'',w:(book&&word)||f.w||word,ph:null,src:(book&&lpwSrc(host))||f.src||'',dict:true};
   LPW.rect=m.getBoundingClientRect();lpwShow(o);
   try{TTS.speak(f.en,{quiet:true})}catch(e){}
 }
@@ -9963,7 +9976,6 @@ function snPlain(en){const m=snMapBuild(),k=snNorm(en);if(m[k])return m[k];
 /* ---------- 文法角色 ---------- */
 const SN_PREP=/^(of|in|for|with|by|at|on|from|to|into|over|under|between|during|after|before|without|through|across|about|against|per|than|like|as|including|such|which|that|who|whose|where|when|because)$/i;
 const SN_PART=/^(paid|sold|held|made|known|shown|given|taken|set|kept|built|bought|called|done|seen|found|told|left|lost|won|written|chosen|brought|run|spent|lent|sent|put|cut|meant|led|read|hit|split|drawn|driven|grown|thrown|frozen|broken|spoken|stolen)$/i;
-function snModSplit(t){const w=t.split(/\s+/);for(let i=2;i<w.length;i++){if(SN_PREP.test(w[i].replace(/[^A-Za-z]/g,'')))return [w.slice(0,i).join(' '),w.slice(i).join(' ')]}return [t,'']}
 function snVerbInfo(v,rest){const w=String(v).toLowerCase().split(/\s+/),f=w[0],nx=(rest||'').toLowerCase().split(/\s+/)[0]||'',all=w.concat([nx]);
   const pp=function(x){return /(ed|en)$/.test(x)||SN_PART.test(x)};const tags=[];
   if(/^(can|could)$/.test(f))tags.push(['MODAL','can / could：表示可能或能力，不是必然']);
@@ -9979,7 +9991,7 @@ function snVerbInfo(v,rest){const w=String(v).toLowerCase().split(/\s+/),f=w[0],
   else if(/^(was|were|did|had)$/.test(f)||(!tags.length&&/ed$/.test(f)))tags.push(['PAST','過去式：講已發生的事，例如歷史事件']);
   if(!tags.length||(tags.length===1&&tags[0][0]==='PASSIVE'&&/^(is|are)$/.test(f)))tags.unshift(['PRESENT','一般現在式：講普遍事實、定義或規律——教科書最常用，因為原理不隨時間改變']);
   return tags}
-function snWhy(en,ch,sk){const s=' '+en.toLowerCase()+' ',W=[],first=en.split(/\s+/)[0].replace(/[^A-Za-z]/g,'').toLowerCase(),nw=en.split(/\s+/).length;
+function snWhy(en,ch){const s=' '+en.toLowerCase()+' ',W=[],first=en.split(/\s+/)[0].replace(/[^A-Za-z]/g,'').toLowerCase(),nw=en.split(/\s+/).length;
   if(/^(if|when|unless|once)$/.test(first))W.push(['條件放句首','先交代前提（If/When…,），讀者帶着條件去讀後面的結果。']);
   if(/^(although|though|while|despite)$/.test(first))W.push(['讓步放句首','先承認一面，真正重點在逗號之後。']);
   if(/[^.]\b(but|however|yet)\b/.test(s)&&!/^(although|though)$/.test(first))W.push(['轉折 but / however','轉折詞後面通常才是作者想強調的重點。']);
@@ -10020,16 +10032,6 @@ function snPath(ch,types,en){const R=ch.map(function(c){return (SN_ROLE[c.r]||SN
   else if(t0==='ADV')tip='給出規則或建議。讀的時候問：為甚麼要這樣做？';
   else tip='直接陳述一個事實或觀點。讀的時候問：這句最重要的一個詞是甚麼？';
   return {flow:R.join(' → '),tip:tip}}
-function snGramHTML(ch,book){
-  return '<p class="sn-gram" lang="en">'+ch.map(function(c){let t=c.t,h='';
-    if(c.w){const m=new RegExp('^(\\s*)('+c.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i').exec(t);if(m){h+='<span class="g-cj">'+esc(m[2])+'</span> ';t=t.slice(m[0].length).replace(/^[\s,]+/,'')}}
-    const sk=snSkeleton(t);
-    if(sk){const sm=snModSplit(sk.s),om=sk.o?snModSplit(sk.o):['',''];
-      h+='<span class="g-s">'+esc(sm[0])+'</span>'+(sm[1]?' <span class="g-m">'+esc(sm[1])+'</span>':'')+' <span class="g-v">'+esc(sk.v)+'</span>'+(om[0]?' <span class="g-o">'+esc(om[0])+'</span>':'')+(om[1]?' <span class="g-m">'+esc(om[1])+'</span>':'')}
-    else h+='<span class="g-m">'+esc(t)+'</span>';
-    return h}).join('<span class="g-sep"> ／ </span>')+'</p>'+
-   (book?'<div class="g-key"><span class="g-s">Subject</span><span class="g-v">Verb</span><span class="g-o">Object or complement</span><span class="g-m">Modifier</span><span class="g-cj">Linking phrase</span></div>':
-    '<div class="g-key"><span class="g-s">主語 Subject</span><span class="g-v">謂語 Verb</span><span class="g-o">賓語/補語 Object</span><span class="g-m">修飾 Modifier</span><span class="g-cj">連接詞 Linker</span></div>')}
 function snBookLogicHTML(o,k){
   const en=o.en,clauses=snChunks(en),question=snTypes(en)[0][2];
   const link=snLinkPrev(en,o.prev),source=favSrcLink(o.src);
@@ -10041,7 +10043,7 @@ function snBookLogicHTML(o,k){
   }).join('');
   return '<h3>Sentence Analysis</h3><p class="sn-q" lang="en">'+esc(en)+' '+sayBtn(en)+sayBtn(en,true)+'</p>'+
     (source?'<p class="small muted">Source '+source+'</p>':'')+
-    '<h4 class="ch">Sentence Structure</h4>'+snGramHTML(clauses,true)+
+    '<h4 class="ch">Sentence Structure</h4>'+SENTENCE_ORDER.diagram(en,true)+
     '<h4 class="ch">How the Clauses Connect</h4><div class="sn-flow">'+notes+'</div>'+
     (link?'<p class="small" style="margin:10px 0 0">'+esc(link[2])+'</p>':'')+
     (o.prev?'<p class="sn-ctx" lang="en">← '+esc(o.prev)+'</p>':'')+(o.next?'<p class="sn-ctx" lang="en">→ '+esc(o.next)+'</p>':'')+
@@ -10050,14 +10052,13 @@ function snBookLogicHTML(o,k){
 }
 function snLogicHTML(o,k){
   if(isBookView())return snBookLogicHTML(o,k);
-  const en=o.en,pl=snPlain(en),ctxp=o.prev||(pl&&pl.prev)||'',ctxn=o.next||(pl&&pl.next)||'',ch=snChunks(en),types=snTypes(en),link=snLinkPrev(en,ctxp),coreC=ch.filter(function(c){return c.r==='core'||c.r==='then'})[0]||ch[0],coreT=coreC?snStrip(coreC.t,coreC.w||''):'',sk=coreT?snSkeleton(coreT):null,rw=snRewrites(ch),terms=snTerms(en),src=typeof favSrcLink==='function'?favSrcLink(o.src||(pl&&pl.c)):'',why=snWhy(en,ch,sk),path=snPath(ch,types,en);
+  const en=o.en,pl=snPlain(en),ctxp=o.prev||(pl&&pl.prev)||'',ctxn=o.next||(pl&&pl.next)||'',ch=snChunks(en),types=snTypes(en),link=snLinkPrev(en,ctxp),coreC=ch.filter(function(c){return c.r==='core'||c.r==='then'})[0]||ch[0],coreT=coreC?snStrip(coreC.t,coreC.w||''):'',rw=snRewrites(ch),terms=snTerms(en),src=typeof favSrcLink==='function'?favSrcLink(o.src||(pl&&pl.c)):'',why=snWhy(en,ch),path=snPath(ch,types,en);
   const N=['①','②','③','④','⑤','⑥','⑦'];let n=0;const H=function(zh,en2){return '<h4 class="ch">'+N[n++]+' '+zh+' <span class="tag">'+en2+'</span></h4>'};
   let h='<h3>英文邏輯分析 <span class="tag">Think in English</span></h3><p class="sn-q" lang="en">'+esc(en)+' '+sayBtn(en)+sayBtn(en,true)+'</p>'+(src?'<p class="small muted" style="margin:0 0 6px">來自'+src+'</p>':'');
   h+=H('通俗講','Plain meaning')+(pl?'<p class="sn-plain">'+esc(pl.zh)+'</p>':'<p class="small muted" style="margin:0">呢句未有現成解釋，可以撳最底「'+(AI.ns?'AI 深入講解':'問 Claude')+'」。</p>');
-  h+=H('句子結構','Subject · Verb · Object')+snGramHTML(ch);
-  if(sk){const vi=snVerbInfo(sk.v,sk.o);h+='<div class="rows sn-gt"><div class="row"><div class="txt"><div class="zh">主語：誰／甚麼？</div><div class="en">'+esc(snModSplit(sk.s)[0])+'</div></div></div><div class="row"><div class="txt"><div class="zh">謂語動詞：做甚麼？</div><div class="en">'+esc(sk.v)+' <span class="pill grey xs">'+vi.map(function(x){return x[0]}).join(' · ')+'</span></div></div></div>'+(sk.o?'<div class="row"><div class="txt"><div class="zh">賓語／補語：對甚麼、怎樣？</div><div class="en">'+esc(snModSplit(sk.o)[0])+'</div></div></div>':'')+'</div>'+
-    '<ul class="sn-why">'+vi.map(function(x){return '<li><b>'+x[0]+'</b> '+esc(x[1])+'</li>'}).join('')+'</ul>'}
-  else h+='<p class="small muted" style="margin:6px 0 0">呢句結構較特別（例如列舉或公式），先看下面的意群拆解。</p>';
+  h+=H('句子結構','Word order')+SENTENCE_ORDER.diagram(en,false);
+  const sk=coreT?snSkeleton(coreT):null;
+  if(sk)h+='<ul class="sn-why">'+snVerbInfo(sk.v,sk.o).map(function(x){return '<li><b>'+x[0]+'</b> '+esc(x[1])+'</li>'}).join('')+'</ul>';
   if(why.length)h+=H('點解咁寫','Why it is written this way')+'<ul class="sn-why">'+why.map(function(x){return '<li><b>'+esc(x[0])+'</b>：'+esc(x[1])+'</li>'}).join('')+'</ul>';
   h+=H('邏輯思路','Logic path')+'<div class="sn-types">'+types.map(function(t){return '<span class="sn-tag"><b>'+t[0]+'</b> '+esc(t[1])+'</span>'}).join('')+'</div>'+
    '<p class="sn-path"><b>'+esc(path.flow)+'</b><br><span class="small">思路：'+esc(path.tip)+'</span></p><div class="sn-flow">'+ch.map(function(c,i){const R=SN_ROLE[c.r]||SN_ROLE.core;let t=esc(c.t);if(c.w){const re=new RegExp('^(\\s*)('+c.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');t=t.replace(re,'$1<mark class="sn-sig">$2</mark>')}
@@ -10313,7 +10314,7 @@ function lgExHTML(){const q=LG.q;if(!q)return '<p class="small muted">出題失�
     '<div class="btns"><button class="btn pri" data-act="lg-show">睇範例</button><button class="btn" data-act="lg-next">換一題</button></div>')}
   const head={conn:'揀最合適的連接詞填空：',dir:'邊一句同原句邏輯完全一樣？',job:'呢句主要做緊咩？',verb:'呢句嘅謂語動詞（主要動詞）係邊個？',head:'呢段文字最適合邊個小標題？',fall:'呢個推論犯咗咩邏輯錯誤？',think:'邊句最符合英文思維（結論先行、邏輯清楚、語氣準確）？'}[md];
   const stemEn=md!=='think',optEn=md!=='job'&&md!=='fall';
-  let h=dh+'<p style="margin:0 0 6px">'+head+'</p><p class="sn-q"'+(stemEn?' lang="en"':'')+(md==='head'?' style="font-size:15px"':'')+'>'+esc(q.stem)+(stemEn&&md!=='conn'?' '+sayBtn(q.stem):'')+'</p><div class="opts">'+q.opts.map(function(o,i){let cls='opt';if(LG.ans!=null){if(i===q.ans)cls+=' right';else if(i===LG.ans)cls+=' wrong'}return '<button class="'+cls+'" data-act="lg-ans" data-i="'+i+'"'+(LG.ans!=null?' disabled':'')+(optEn?' lang="en"':'')+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>'}).join('')+'</div>';
+  let h=dh+'<p style="margin:0 0 6px">'+head+'</p><p class="sn-q"'+(md==='verb'&&LG.ans==null?' data-so-quiz':'')+(stemEn?' lang="en"':'')+(md==='head'?' style="font-size:15px"':'')+'>'+esc(q.stem)+(stemEn&&md!=='conn'?' '+sayBtn(q.stem):'')+'</p><div class="opts">'+q.opts.map(function(o,i){let cls='opt';if(LG.ans!=null){if(i===q.ans)cls+=' right';else if(i===LG.ans)cls+=' wrong'}return '<button class="'+cls+'" data-act="lg-ans" data-i="'+i+'"'+(LG.ans!=null?' disabled':'')+(optEn?' lang="en"':'')+'>'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>'}).join('')+'</div>';
   if(LG.ans!=null){h+='<div class="sn-ai" style="margin-top:10px"><p style="margin:0"><b>'+(LG.ans===q.ans?'✓ 啱！':'✗ 正確答案係 '+String.fromCharCode(65+q.ans))+'</b>　'+esc(q.why)+'</p>'+(md==='conn'&&q.x?'<p lang="en" style="margin:6px 0 0">'+esc(q.x.en)+' '+sayBtn(q.x.en)+'</p>':'')+(q.x&&q.x.zh?'<p style="margin:6px 0 0"><b>通俗講：</b>'+esc(q.x.zh)+'</p>':'')+'</div>'+
     '<div class="btns"><button class="btn pri" data-act="lg-next">'+(LG.mode==='daily'&&LG.daily&&LG.daily.i>=10?'睇結果':'下一題')+'</button>'+(q.x&&q.x.en?'<button class="btn" data-act="lg-deep">睇呢句完整分析</button>':'')+(q.x&&q.x.c?'<a class="btn ghost" href="#lib-book-'+q.x.c+'">出自第 '+bkNum(bkById(q.x.c))+' 章</a>':'')+(AI.ns?'<button class="btn ghost" data-act="lg-why">AI 再解釋</button>':'')+'</div><div id="lgWhyOut"></div>'}
   return h}
@@ -10394,5 +10395,6 @@ function snInit(){
 <script src="usage/prepositions.js"></script>
 <script src="usage/content.js?v=c900912602"></script>
 <script src="usage/app.js"></script>
+<script src="course/sentence-order.js?v=c904712616"></script>
 </body>
 </html>

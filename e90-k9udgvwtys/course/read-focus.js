@@ -143,7 +143,7 @@ const READING_FOCUS=(()=>{
     const tips=hull?'Tap a word to look it up or save it. Colour applies to reading view only.':
       en?'Tap to look up a word. Hold to save it. Swipe across a sentence to save and analyse it.':
       '點詞查義，長按或按右鍵收藏。橫掃一句可收藏並分析句子。';
-    return '<div class="rf-tools" lang="'+(en?'en':'zh-HK')+'"><div class="rf-line">'+
+    return SENTENCE_ORDER.bar(en)+'<div class="rf-tools" lang="'+(en?'en':'zh-HK')+'"><div class="rf-line">'+
       '<details><summary><span class="rf-key">'+(en?'Key':'重點詞')+'</span><span class="rf-common">'+(en?'Common':'常用詞')+'</span><span class="rf-gold">'+(en?'Saved':'已收藏')+'</span></summary>'+
       '<div class="rf-help">'+(en?'Blue marks key terms. Teal marks common words from the course vocabulary. Gold marks your saved words. ':'藍色是課文重點，青綠色是萬詞表前 2,500 詞中選出的常用詞，金色是收藏詞。')+tips+
       (en?' Try a second read in plain text.':'第二遍切換純文字，試着回想詞義。')+'</div></details>'+
@@ -154,6 +154,6 @@ const READING_FOCUS=(()=>{
     document.documentElement.classList.toggle('rf-plain',plain);
     document.querySelectorAll('.rf-toggle').forEach(b=>b.textContent=toggleLabel(b.closest('.rf-tools').lang==='en',plain));
   }
-  function toggle(){S.set.plainReading=!S.set.plainReading;sync();save()}
+  function toggle(){S.set.plainReading=!S.set.plainReading;sync();SENTENCE_ORDER.sync();save()}
   return {context,termsFor,chapter,article,passage,bar,sync,toggle,ranges};
 })();
