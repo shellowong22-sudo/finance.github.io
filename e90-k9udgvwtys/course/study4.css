@@ -140,3 +140,15 @@
 #sr-copy h3,#sr-copy .sr-speech{scroll-margin-top:70px}
 #sr-copy .sr-frame[data-plate="0-205"]{max-width:490px}
 #sr-copy .sr-plate.sr-portrait{max-width:160px}
+.sr-books .sr-locked{max-width:560px;margin:clamp(16px,5vh,48px) auto}
+.sr-locked .sr-open{position:relative;margin:22px 0 6px}
+.sr-locked .sr-open label{display:block;padding:13px 10px;text-align:center;background:var(--jade);color:var(--jade-ink);font-weight:650;border-radius:11px}
+.sr-locked .sr-open input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.sr-locked .sr-open:focus-within{outline:3px solid var(--jade);outline-offset:3px;border-radius:12px}
+.sr-locked summary{padding:12px 0;color:var(--jade);font-weight:600;cursor:pointer}
+#sr-unlock{display:flex;gap:8px}
+#sr-unlock input{flex:1;cursor:text}
+#sr-unlock button{flex:none}
+#sr-unlock-status{color:var(--accent-text);font-size:15px}
+#sr-unlock-status:empty{display:none}
+.sr-locked .muted{border-top:1px solid var(--line);padding-top:16px}

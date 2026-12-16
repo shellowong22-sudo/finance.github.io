@@ -177,9 +177,12 @@ const SENTENCE_ORDER=(()=>{
   for(const name of ['lessons','bloom']){delete bank[name];pending.delete(name)}
  }
 
- // Ranges never split a text node, so even "I'm" remains a single lookup
- // target. Also avoid changing textContent, dictation, selection or TTS.
- const useHighlight=!!(window.Highlight&&window.CSS?.highlights);
+ // WebKit can expose the registry and accept ranges while leaving the
+ // actual glyphs unpainted. Use the same inline colours as the diagram on
+ // Apple browsers, including installed iPhone/iPad apps and in-app views.
+ const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.vendor==='Apple Computer, Inc.'||
+   /AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg\//.test(navigator.userAgent);
+ const useHighlight=!apple&&!!(window.Highlight&&window.CSS?.highlights&&CSS.supports('selector(::highlight(order-s))'));
  const mainRoles='svocal',palette=mainRoles+'f';
  const owners='.word-example-copy>span[lang=en],.hs-en,.bp,.txt .en,.passage,.ex,.sn-ms,.lpw-ex,.lg-chip,.q,.en,.usage-example,.gl-sentence,p,li,blockquote,figcaption,td,th,dd,summary,button.opt,.opts button,.hs-prose,.hs-step,.hs-bullet,.xr-opt>div,div,span[lang=en],b[lang=en],strong[lang=en],em[lang=en],.sn-q,.sn-ctx,.sn-big';
  const skip='input,textarea,select,option,script,style,code,pre,svg,canvas,nav,[hidden],[aria-hidden=true],[contenteditable],.hero,.dayhero,.rcrow,.blank,.ipa,.pill,.tag,.who,.acts,.sn-mt,.sr-head,.sr-pair,.sr-node,.sr-nav,.sr-actions,.ml-clue,.rf-tools,.hs-ipa,.hs-sound,.hs-num,.hs-label,.xr-layer,.xr-viewer,.xr-toolbar,.hs-tools,.so-protect,.so-map,.so-key,.sn-gt,.sn-arr,.sn-rl,.lpw-top,.sr-eyebrow,.sr-reader h3,.sr-ribbon,.sr-kicker,.mk-eyebrow,.so-inline,.sr-seq,.gs-head,.lex-sources,.hs-heading,.ml-tools,.bkn,.bn,.so-lookup,.sr-transcript:not([open]),[data-so-quiz],.seg.choice,.ml-opts,.sr-equation,.fo-running,.at-actions,.ml-grade,.bkhead,button:not(.xr-word,.hs-word,.opt,.lg-chip,.opts button),.wrow>.txt>.en,.lg-modes,.nbrand,.daynav';
@@ -244,9 +247,11 @@ const SENTENCE_ORDER=(()=>{
      for(const b of units(scope)){
       if(!/[a-z]/.test(b.text)||b.host.closest('.rcrow,.wrow>.txt>.en,.blank'))continue;
       for(const s of analyse(b.text)){
-       const first=locate(b,s.start,s.start+s.text.length);
-       if(!first)continue;
-       if(scope===$('app'))queue.push({...s,anchor:first});
+       const inline=!useHighlight&&mode()==='roles';
+       // A live Range collapses when its original text node is replaced.
+       // Keep an anchor on the first painted span for the sentence picker.
+       const item=scope===$('app')?{...s,anchor:inline?b.host:locate(b,s.start,s.start+s.text.length)}:null;
+       if(item?.anchor)queue.push(item);
        if(mode()!=='roles')continue;
        for(const g of s.groups){
         const key=tone(g.k);
@@ -257,7 +262,7 @@ const SENTENCE_ORDER=(()=>{
         }else for(const [node,p] of b.parts){
          if(end<=p||p+node.length<=start)continue;
          if(!splits.has(node))splits.set(node,[]);
-         splits.get(node).push([Math.max(0,start-p),Math.min(end-p,node.length),key]);
+         splits.get(node).push([Math.max(0,start-p),Math.min(end-p,node.length),key,item]);
         }
        }
       }
@@ -271,10 +276,11 @@ const SENTENCE_ORDER=(()=>{
      }
     }else for(const [node,parts] of splits){
      const frag=document.createDocumentFragment();let pos=0;
-     for(const [a,b,k] of parts){
+     for(const [a,b,k,item] of parts){
       if(a>pos)frag.append(node.data.slice(pos,a));
       const span=document.createElement('span');span.className='so-ink';span.dataset.so=k;
       span.textContent=node.data.slice(a,b);frag.append(span);pos=b;
+      if(item&&!item.painted){item.anchor=span;item.painted=true}
      }
      if(pos<node.length)frag.append(node.data.slice(pos));
      node.replaceWith(frag);

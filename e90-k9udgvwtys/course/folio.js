@@ -528,6 +528,20 @@ const FOLIO = (()=>{
     items.map(c=>'<details class="fo-work" data-file="'+c.id+'"><summary>'+esc(c.term)+' <small> · '+info(c.id)+(info(c.id)===1?' page':' pages')+'</small></summary><div class="fo-pages"></div></details>').join('')+'</details>';
  }
 
+ // Only the user-selected entry file or pasted link is read. Never execute
+ // the HTML or request its URL. Verify the embedded fragment against the
+ // encrypted catalogue before saving anything in this app's local storage.
+ async function importEntry(text,stillHere){
+  if(!text||text.length>32768)throw Error('entry');
+  const match=/#lib-(?:learn|book-atlas-library)~([A-Za-z0-9_-]{43})(?=$|[\s"'<>])/.exec(text.trim());
+  if(!match)throw Error('entry');
+  const sid=session,raw=match[1];
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+  const bytes=await unpack('learn-catalog',key);
+  if(sid!==session||!stillHere())throw Error('closed');
+  cryptoKey=key;ticket='';
+  return {bytes,stored:put('access',raw)};
+ }
  async function lesson(name){
   if(!/^(catalog|role-lessons|role-bloom|[0-3]-[1-9]\d{0,2})$/.test(name))throw Error('unknown reading');
   const token=session,raw=ticket||get('access');
@@ -538,5 +552,5 @@ const FOLIO = (()=>{
   if(!cryptoKey){cryptoKey=key;if(raw)put('access',raw);ticket=''}
   return bytes;
  }
- return {lesson,guide,has,shell,mount,act,entry,openLink,doc,sectionSources,excerpt,closeExcerpt};
+ return {importEntry,lesson,guide,has,shell,mount,act,entry,openLink,doc,sectionSources,excerpt,closeExcerpt};
 })();

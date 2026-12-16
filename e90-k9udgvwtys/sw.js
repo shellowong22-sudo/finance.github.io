@@ -1,8 +1,8 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-folio-c904812616';
+const CACHE = 'hkfe90-folio-c904912616';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './course/sentence-order.js?v=c904812616',
-  './course/sentence-order.css?v=c904712616',
+  './course/sentence-order.js?v=c904912616',
+  './course/sentence-order.css?v=c904912616',
   './course/role-main.json?v=c904712616',
   './course/role-study.json?v=c904712616',
   './course/depth.js?v=c900912602',
@@ -67,9 +67,9 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/book-atlas-data.js?v=c904212613',
   './course/atlas-notes.js?v=c904212613',
   './course/book-atlas.js?v=c904312616',
-  './course/folio.js?v=c904712616',
-  './course/study4.js?v=c904612616',
-  './course/study4.css?v=c904612616',
+  './course/folio.js?v=c904912616',
+  './course/study4.js?v=c904912616',
+  './course/study4.css?v=c904912616',
   './course/seminar.js?v=c904312616',
   './course/seminar.css?v=c904312616',
   './course/atlas-methods.js?v=c904312616',
@@ -84,7 +84,9 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './usage/styles.css', './usage/prepositions.js', './usage/content.js?v=c900912602', './usage/app.js'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(path=>
+    path==='./'||path==='./index.html'?new Request(new URL(path,self.location.href),{cache:'no-cache'}):path
+  ))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -98,7 +100,7 @@ self.addEventListener('activate', (e) => {
 function fromNetwork(req, ms) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('timeout')), ms);
-    fetch(req).then((res) => { clearTimeout(t); res && res.ok ? resolve(res) : reject(new Error('bad')); }, (err) => { clearTimeout(t); reject(err); });
+    fetch(req,{cache:'no-cache'}).then((res) => { clearTimeout(t); res && res.ok ? resolve(res) : reject(new Error('bad')); }, (err) => { clearTimeout(t); reject(err); });
   });
 }
 
@@ -110,7 +112,7 @@ self.addEventListener('fetch', (e) => {
   const isPage = (req.mode === 'navigate' && !url.pathname.endsWith('.pdf')) || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isPage) {
     e.respondWith(
-      fromNetwork(req, 4000)
+      fromNetwork(req, url.searchParams.has('refresh') ? 20000 : 4000)
         .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html').then((m) => m || caches.match('./')))
     );

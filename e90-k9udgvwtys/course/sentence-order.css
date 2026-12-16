@@ -12,7 +12,7 @@
 ::highlight(order-l){color:var(--so-l)}
 [data-so=s]{--so:var(--so-s)}[data-so=v]{--so:var(--so-v)}[data-so=o]{--so:var(--so-o)}
 [data-so=c]{--so:var(--so-c)}[data-so=a]{--so:var(--so-a)}[data-so=l]{--so:var(--so-l)}[data-so="-"]{--so:var(--so-dim)}
-.so-ink{color:var(--so)!important}
+.so-ink{color:var(--so)!important;-webkit-text-fill-color:currentColor!important;font:inherit;letter-spacing:inherit;display:inline}
 :root:is([data-order=roles],[data-order=plain]) :is(#app,#sheetRoot,#lpwPop) :is(.sr-frame-text,.sr-focus-text,.rf-prose .rf-common,.bk .rf-common,.rf-prose .rf-key,.bk .rf-key,.bk .kw,.xr-word.rf-common,.xr-word.rf-key,.lpw-ex b,.word-example mark:not(.fw)){
  color:inherit;background:none;text-decoration:none;font-weight:inherit
 }

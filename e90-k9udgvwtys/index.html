@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c904812616">
+<meta name="app-ver" content="c904912616">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
 <link rel="stylesheet" href="course/book-markets-study.css?v=c903812613">
 <link rel="stylesheet" href="course/book-atlas.css?v=c903912613">
 <link rel="stylesheet" href="course/folio.css?v=c904212613">
-<link rel="stylesheet" href="course/study4.css?v=c904612616">
+<link rel="stylesheet" href="course/study4.css?v=c904912616">
 <link rel="stylesheet" href="course/seminar.css?v=c904312616">
 <link rel="stylesheet" href="course/study.css?v=c902712611">
 <script src="course/study-layout.js?v=c902712611"></script>
@@ -840,7 +840,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 <link rel="stylesheet" href="course/learning.css?v=c903612613">
 <link rel="stylesheet" href="course/read-focus.css?v=c903412612">
 <link rel="stylesheet" href="course/profile.css?v=c903512612">
-<link rel="stylesheet" href="course/sentence-order.css?v=c904712616">
+<link rel="stylesheet" href="course/sentence-order.css?v=c904912616">
 </head>
 <body>
 <header class="top"><div class="in"><div class="brand">180天香港金融英文<small>HK Finance English</small></div><div id="topStat" style="display:flex;gap:6px"></div><button type="button" id="so-btn" data-order-open aria-haspopup="dialog" aria-label="英文語序"><i aria-hidden="true"></i><span>語序</span></button><a class="tsearch" href="#lib-search" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a></div></header>
@@ -5483,8 +5483,8 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/atlas-notes.js?v=c904212613"></script>
 <script src="course/book-atlas.js?v=c904312616"></script>
 <script src="course/folio-counts.js?v=c904112613"></script>
-<script src="course/folio.js?v=c904712616"></script>
-<script src="course/study4.js?v=c904612616"></script>
+<script src="course/folio.js?v=c904912616"></script>
+<script src="course/study4.js?v=c904912616"></script>
 <script src="course/seminar.js?v=c904312616"></script>
 <script src="course/desk-figures.js?v=c904112613"></script>
 <script src="course/atlas-lessons.js?v=c904112613"></script>
@@ -6080,17 +6080,32 @@ function installCard(manual=false){
   if(manual)return profileSection('pfInstall',profileIcon('M4 9V4h16v16H4v-5 M2 12h12 M10 8l4 4-4 4'),mobile?'加入主畫面':'安裝應用程式','查看方法',body);
   return '<details class="pf-install" id="install"><summary>將課程加入主畫面</summary>'+body+'<button class="btn ghost" data-act="no-install">不再提示</button></details>';
 }
-let UPD={last:0,shown:false};
-function checkUpdate(){
-  try{if(!window.__PWA||UPD.shown||!/^https?:$/.test(location.protocol)||navigator.onLine===false)return;const m=document.querySelector('meta[name="app-ver"]');const cur=m&&m.getAttribute('content');if(!cur||Date.now()-UPD.last<30000)return;UPD.last=Date.now();
-    fetch('./sw.js?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
-      const x=String(t).match(/hkfe90-folio-(c\d+)/);
-      if(x&&x[1]!==cur&&!UPD.shown){
-        UPD.shown=true;
-        navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
-        showUpdate()
-      }
-    }).catch(function(){})}catch(e){}
+const UPD={last:0,available:'',later:0,checking:null};
+async function checkUpdate(manual=false){
+  const cur=document.querySelector('meta[name="app-ver"]')?.content;
+  if(!cur||!window.__PWA||!/^https?:$/.test(location.protocol))return;
+  if(!manual&&(Date.now()-UPD.last<15000||document.querySelector('.updbar')))return;
+  UPD.last=Date.now();
+  if(manual&&$('pfVer'))$('pfVer').textContent='正在檢查…';
+  try{
+    if(!UPD.checking){
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+      UPD.checking=fetch('./sw.js?check='+Date.now(),{cache:'no-store',signal:controller.signal})
+        .then(r=>r.ok?r.text():'').then(t=>t.match(/hkfe90-folio-(c\d+)/)?.[1])
+        .finally(()=>{clearTimeout(timer);UPD.checking=null});
+    }
+    const ver=await UPD.checking;
+    if(!ver)throw Error('version');
+    const changed=ver!==cur;
+    if(manual&&$('pfVer'))$('pfVer').textContent=changed?'有新版本可用':'已是最新版本';
+    if(!changed||document.querySelector('.updbar'))return;
+    if(!manual&&ver===UPD.available&&Date.now()<UPD.later)return;
+    UPD.available=ver;
+    navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
+    showUpdate();
+  }catch{
+    if(manual&&$('pfVer'))$('pfVer').textContent='未能檢查，請連上網絡後重試。';
+  }
 }
 function updateBannerLanguage(){
   const d=document.querySelector('.updbar');
@@ -6101,11 +6116,25 @@ function updateBannerLanguage(){
   $('updNo').textContent=later;$('updNo').setAttribute('aria-label',later);
 }
 function showUpdate(){try{const d=document.createElement('div');d.className='updbar';d.setAttribute('role','status');d.innerHTML='<span></span><button class="btn gold" id="updGo"></button><button class="btn ghost" id="updNo"></button>';document.body.appendChild(d);updateBannerLanguage();
-  $('updGo').onclick=function(){try{saveTransferDraft();saveCaseDraft();save()}catch(e){}location.reload()};$('updNo').onclick=function(){d.remove()}}catch(e){}}
+  $('updGo').onclick=function(){
+    try{saveTransferDraft();saveCaseDraft();save()}catch(e){}
+    const url=new URL(location.href);
+    url.searchParams.set('release',UPD.available);
+    url.searchParams.set('refresh',Date.now());
+    location.replace(url.href);
+  };
+  $('updNo').onclick=function(){UPD.later=Date.now()+30*60*1000;d.remove()};
+}catch(e){}}
 function registerSW(){
-  if(!window.__PWA||!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
-  try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate()});window.addEventListener('online',checkUpdate);setInterval(()=>{if(!document.hidden)checkUpdate()},60000);setTimeout(checkUpdate,4000)}catch(e){}
-  try{navigator.serviceWorker.register('sw.js').catch(function(e){console.warn('[sw]',e&&e.message)})}catch(e){}
+  if(!window.__PWA||!/^https?:$/.test(location.protocol))return;
+  const check=()=>{if(!document.hidden)checkUpdate()};
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('pageshow',check);
+  window.addEventListener('online',()=>{UPD.last=0;check()});
+  setInterval(check,60000);setTimeout(check,4000);
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{UPD.last=0;check()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>console.warn('[sw]',e.message));
 }
 
 /* ---------- 進度計算 ---------- */
@@ -6933,7 +6962,8 @@ function profileDiagnostics(){
   const checks=[['朗讀',TTS.ok],['語音評分',voiceReady()],['錄音回放',REC.ok],['本機儲存進度',Store.ok],['雲端同步進度',Cloud.status==='on','未啟用']];
   return profileSection('voiceHelp',profileIcon('M2 12h5l3-8 4 16 3-8h5'),'功能檢測','聲音與裝置',
     '<div class="rows">'+checks.map(([label,ok,alt])=>'<div class="row"><div class="txt">'+label+'</div><span class="pill '+(ok?'ok':alt?'grey':'warn')+'">'+(ok?'可用':alt||'不可用')+'</span></div>').join('')+'</div>'+
-    '<div class="btns"><button class="btn" data-act="voice-check">'+ICON.spk+' 檢查聲音與麥克風</button></div><div id="vcRes" aria-live="polite"></div>');
+    '<div class="btns"><button class="btn" data-act="voice-check">'+ICON.spk+' 檢查聲音與麥克風</button></div><div id="vcRes" aria-live="polite"></div>'+
+    '<div class="btns"><button class="btn" data-act="check-update">檢查更新</button><span id="pfVer" class="small muted" role="status"></span></div>');
 }
 function profileBackup(){
   return profileSection('pfBackup',profileIcon('M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5 M12 3v13 M7 11l5 5 5-5'),'進度備份','匯出與還原',
@@ -7122,6 +7152,7 @@ function trItems(key){if(/^t\d+$/.test(key)){const l=L[+key.slice(1)];return l&&
 function rerenderTr(key){const items=trItems(key)||[];let title='中譯英口頭翻譯',sub='看中文，先大聲說出英文，再看答案';if(key.indexOf('rt')===0){title='綜合中譯英';const n=+key.slice(2);sub='從'+(typeOf(n)==='test'?'本階段':'本輪')+'隨機抽題'}else if(key==='ptr'){title='口頭翻譯練習';sub='從已學內容中隨機抽 10 句'}rerenderCard('tr-'+key,function(){return cardTr(key,items,title,sub)})}
 /* ---------- 事件處理 ---------- */
 function act(a,ds,el){
+  if(a==='check-update')return checkUpdate(true);
   if(a.startsWith('xr-'))return COMPANION.action(a,el);
   if(a.startsWith('hs-'))return STUDY.act(a,el);
   const n=ds.day?clampDay(ds.day):S.cur;
@@ -7385,7 +7416,7 @@ function boot(){
   setInterval(flushDeferred,4000);
   safe(favInit,'fav');safe(lpwInit,'lpw');safe(function(){if(typeof snInit==='function')snInit()},'sn');safe(function(){UIM.resume()},'uim');uimInit();safe(tmStart,'tm');
   route();
-  safe(SENTENCE_ORDER.install,'syntax');
+  if(typeof SENTENCE_ORDER!=='undefined')safe(SENTENCE_ORDER.install,'syntax');
   safe(registerSW,'sw');
   setTimeout(function(){safe(function(){Cloud.init()},'cloud')},200);
   const ld=$('loading');if(ld)ld.remove();
@@ -9547,6 +9578,10 @@ function lpwAct(a,ds){
 
 function lpwInit(){
   if(lpwInit.done)return;lpwInit.done=1;
+  // Mobile WebKit only synthesises a tap click on interactive content.
+  // A local listener lets the existing capture handler receive text taps.
+  const enableTextTaps=()=>{};
+  for(const id of ['app','sheetRoot'])$(id)?.addEventListener('click',enableTextTaps);
   const cancel=function(){if(LPW.t){clearTimeout(LPW.t);LPW.t=null}};
   const SKIP='button,input,textarea,select,a[href],#lpwPop,.acts';
   const outside=function(t){const pop=$('lpwPop');if(pop&&!pop.hidden&&!(t&&t.closest&&t.closest('#lpwPop')))lpwClose()};
@@ -10395,6 +10430,6 @@ function snInit(){
 <script src="usage/prepositions.js"></script>
 <script src="usage/content.js?v=c900912602"></script>
 <script src="usage/app.js"></script>
-<script src="course/sentence-order.js?v=c904812616"></script>
+<script src="course/sentence-order.js?v=c904912616"></script>
 </body>
 </html>

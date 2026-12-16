@@ -34,15 +34,55 @@ const LEARN=(()=>{
    const root=$('sr-root');if(root)root.innerHTML=lockScreen();
  }
  function release(){++imgEpoch;closeArt();urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
- function lockScreen(){
-   return '<section class="card sr-locked"><h2>私人教材</h2><p>首次使用時，請在這個瀏覽器打開私人教材連結。之後就能從資料庫繼續閱讀。</p><a class="btn" href="#lib">返回資料庫</a></section>';
+ function lockScreen(message=''){
+   return '<section class="card sr-locked so-protect"><div class="sr-eyebrow">私人教材 · 4 冊</div><h1>場景英語與詞彙精讀</h1>'+
+    '<p>每部裝置只需開啟一次。從 iPhone 主畫面進入時，請在這裡匯入原有的私人入口。</p>'+
+    '<div class="sr-open"><label for="sr-entry-file">選取「打开四本教材.html」</label>'+
+    '<input type="file" id="sr-entry-file" accept=".html,.htm,text/html" aria-label="選取私人入口檔案"></div>'+
+    '<details><summary>已有私人連結？貼上開啟</summary>'+
+    '<form id="sr-unlock" autocomplete="off"><input type="password" id="sr-link-input" aria-label="私人教材連結" placeholder="貼上完整私人連結" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="2048" required>'+
+    '<button type="submit">開啟教材</button></form></details>'+
+    '<p id="sr-unlock-status" role="status">'+escapeHTML(message)+'</p>'+
+    '<p class="small muted">檔案只在本機讀取。此入口也能開啟彭博原資料，請勿轉發。</p><a href="#lib">返回資料庫</a></section>';
  }
- async function init(){
+ async function unlock(field,file){
+   const root=field.closest('#sr-root'),card=field.closest('.sr-locked');
+   if(!card||card.hasAttribute('aria-busy'))return;
+   const out=card.querySelector('#sr-unlock-status');
+   card.setAttribute('aria-busy','true');
+   const active=()=>root?.isConnected&&card.isConnected;
+   out.textContent='正在開啟教材…';
+   const pasted=file?'':field.value;
+   field.value='';
+   try{
+    if(!window.crypto?.subtle||!window.DecompressionStream)throw Error('browser');
+    if(file&&file.size>32768)throw Error('entry');
+    const text=file?await file.text():pasted;
+    if(!active())return;
+    const result=await FOLIO.importEntry(text,active);
+    if(!active())return;
+    await init(result.bytes);
+    if(!active())return;
+    await mount();
+    if(!result.stored)toast('這部裝置未能儲存授權，關閉後需重新匯入。');
+   }catch(err){
+    if(active())out.textContent=err.message==='browser'?'請更新系統後再開啟教材。':
+     err.message==='entry'||err.name==='OperationError'||err.name==='DataError'?'未能驗證入口。請選取原有的 HTML 檔案，或貼上完整私人連結。':'暫時未能讀取教材，請連上網絡再試。';
+   }finally{card.removeAttribute('aria-busy')}
+ }
+ document.addEventListener('submit',e=>{
+  if(e.target.id!=='sr-unlock')return;
+  e.preventDefault();unlock(e.target.querySelector('#sr-link-input'));
+ });
+ document.addEventListener('change',e=>{
+  if(e.target.id==='sr-entry-file'&&e.target.files?.[0])unlock(e.target,e.target.files[0]);
+ });
+ async function init(catalog){
    if(data)return data;
    if(pending)return pending;
    const id=version;
    pending=(async()=>{
-    const blob=new Blob([await FOLIO.lesson('catalog')]);
+    const blob=new Blob([catalog||await FOLIO.lesson('catalog')]);
     const d=JSON.parse(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text());
     if(version!==id||!FOLIO.has())throw Error('closed');
     if(d.books.length!==4||d.books.some((b,i)=>b.pages.length!==counts[i]))throw Error('version');
@@ -885,8 +925,11 @@ const LEARN=(()=>{
     if(!n)mode='read';
     if(n&&!data.books[i].pages[n-1].length)mode='image';
     current={i,n};show();
-   }catch{
-    if(root.isConnected)root.innerHTML='<section class="card"><p>教材暫時未能載入，請檢查網絡或重新打開私人入口。</p>'+control('retry','再試一次')+'</section>';
+   }catch(err){
+    if(!root.isConnected)return;
+    if(err.name==='OperationError'||err.name==='DataError'||err.message==='locked'){
+     root.innerHTML=lockScreen('請重新匯入原有的私人入口。');
+    }else root.innerHTML='<section class="card"><p>教材暫時未能載入，請檢查網絡或重新打開私人入口。</p>'+control('retry','再試一次')+'</section>';
    }
  }
  function sync(){
