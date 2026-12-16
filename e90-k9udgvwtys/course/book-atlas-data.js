@@ -132,7 +132,7 @@ const ATLAS_DATA = `0|15|Dividend equivalent 股息等值款項|Structured note>
 137|13|Service console 服務控制台|Request ID>Job history|A user reports missing data. Follow the request through submission, processing and delivery to find where it stopped.
 138|15|Sanctions screening 制裁篩查|Entity name>Ownership review|A company name resembles a listed party. Compare identifiers, ownership and effective dates before escalating a possible match.
 139|13|Data catalogue 數據目錄|Dataset search>Sample check|An analyst needs daily fundamentals. Inspect sample fields, history and delivery timing before selecting a dataset.
-140|6|Default probability 違約概率|Borrower model>Time horizon|A company has a one-year risk estimate and a five-year estimate. Compare like horizons before ranking borrowers.
+140|6|Covered fund classification 受涵蓋基金分類|Vehicle structure>Classification evidence|A review asks which funds require a classification check. Trace each vehicle to the relevant documents and dated assessment before drawing a conclusion about its status.
 141|3|Market impact 市場衝擊|Large order>Price response|An equity order consumes several quote levels. Compare the average fill with the initial offer and consider unrelated market movement.
 142|9|ESG imputation ESG缺失值估算|Missing disclosure>DLVM estimate|A company has no reported environmental figure. Flag the inferred value and compare results with and without model-filled observations.
 143|0|Facility exposure 設施敞口|Supplier sites>Disruption area|A supplier operates five factories but only one is affected. Estimate the affected output share before marking all deliveries at risk.
@@ -190,7 +190,7 @@ const ATLAS_DATA = `0|15|Dividend equivalent 股息等值款項|Structured note>
 199|13|Server API 伺服器介面|Client request>Server response|A service returns many securities in one response. Inspect field-level errors before assuming every requested price is present.
 200|10|OpenFIGI match OpenFIGI配對|Ticker query>Candidate list|A code search returns three candidates. Filter by market and instrument type, then preserve ambiguous cases for review.
 201|15|Report submission 報告提交|Transaction ID>ARM receipt|A reporting batch is delivered successfully. Check each record’s acceptance status before closing the day.
-202|15|Report correction 報告更正|Rejected record>Linked amendment|A submission contains a wrong quantity. Trace the revised entry back to its original reference and verify final acceptance.
+202|15|Publication correction 公布更正|Rejected record>Linked amendment|A submission contains a wrong quantity. Trace the revised entry back to its original reference and verify final acceptance.
 203|9|ESG index ESG指數|Parent universe>Selection rules|A screened index beats its parent. Compare sector weights before attributing the entire gap to sustainability scores.
 204|15|Regulatory workflow 監管流程|MiFID scope>Control owner|A transaction crosses several systems. Assign responsibility for each required check and specify what evidence survives the handoff.
 205|9|Climate bond index 氣候債券指數|Issuer screen>Bond weights|A fixed-income climate portfolio excludes an issuer. Compare duration and credit quality before interpreting its performance against the parent.
@@ -235,7 +235,7 @@ const ATLAS_DATA = `0|15|Dividend equivalent 股息等值款項|Structured note>
 246|15|Benchmark register 基準名冊|Index usage>Administrator|A fund references several external indices. Record the provider and purpose of each and refer uncertain permissions for review.
 247|10|Legal entity 法律實體|Trading name>Registered party|Two subsidiaries share a brand. Verify the entity that signed the agreement before assigning counterparty exposure.
 248|8|Strategy decomposition 策略分解|Return series>Common drivers|Several strategies have different labels but all benefit from trends. Compare their underlying sensitivities before claiming diversification.
-250|6|Credit migration 信貸變化|Prior estimate>New conditions|A borrower’s modelled default risk rises in a downturn. Separate updated company inputs from changes to the macro scenario.
+250|6|Default probability and credit migration 違約概率與信用遷移|Prior estimate>New conditions|A borrower’s modelled default risk rises in a downturn. Separate updated company inputs from changes to the macro scenario.
 251|9|Emissions estimate 排放估算|Production data>Model output|A factory produces 500 units at an assumed two tonnes per unit. Label the resulting 1,000 tonnes as estimated.
 252|7|Sector concentration 行業集中度|Australian holdings>Bank weights|Four Australian banks each account for 8% of a portfolio. A common 10% decline costs 3.2% of total value if other holdings stay flat.
 253|9|Chemical safety 化工安全|Incident count>Hours worked|Two chemical firms report the same number of incidents. Compare incidents per million hours worked before ranking safety performance.

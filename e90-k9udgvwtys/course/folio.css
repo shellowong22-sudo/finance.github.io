@@ -182,3 +182,85 @@
 .ap-path nav a{display:block;text-decoration:none;padding:10px 12px;font-weight:600}
 .ap-path [aria-current]{background:var(--jade-soft);border-radius:9px;color:var(--jade)}
 @media(max-width:380px){.ap-answer{flex-wrap:wrap}.ap-answer>div{min-width:100%}.ap-answer .btn{width:100%}}
+
+/* In-chapter teaching notes and paired assumptions */
+.an-study,.an-topics{border-block-start:1px solid var(--line);padding-top:22px;margin-top:26px}
+.al-text .an-study h3{margin:8px 0 14px;line-height:1.23;font-size:clamp(22px,4vw,28px);letter-spacing:-.35px}
+.an-sheet{margin:18px 0 20px;padding:14px 16px;background:var(--surface-2);border-radius:12px;font-family:var(--font-body);font-variant-numeric:tabular-nums}
+.an-sheet [role=group]{display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:10px;gap:3px}
+.an-sheet button,.an-switch button{color:var(--jade);background:none;border:0;cursor:pointer;padding:9px 6px;min-height:42px;font:650 15px/1.35 var(--font-body);border-radius:7px;overflow-wrap:anywhere}
+.an-sheet button[aria-pressed=true]{color:var(--jade-ink);background:var(--jade)}
+.an-sheet table{margin:9px auto 0;width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.4}
+.an-sheet caption{text-align:left;font-size:13px;color:var(--muted);padding:7px 0}
+.an-sheet td,.an-sheet th{padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px;white-space:normal;overflow-wrap:anywhere}
+.an-sheet th{font-weight:500;text-align:left;width:49%}
+.an-sheet td{text-align:right;font-weight:650}
+.an-sheet tr:last-child{color:var(--jade)}
+.an-sheet tr:last-child th{font-weight:700}
+.al-text .an-table .bp{font:500 16px/1.6 var(--font-body);margin-bottom:2px}
+.an-source{display:inline-block;text-decoration:underline;text-underline-offset:3px;font:600 14px/1.6 var(--font-body);color:var(--jade);padding:6px 0}
+.an-topics{scroll-margin-top:74px}
+.an-topics>label{display:block;font:700 13px/1.6 var(--font-body);color:var(--accent-text);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:7px}
+#an-topic{font:650 16px/1.35 var(--font-body);width:100%;min-width:0;padding:11px 10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:9px}
+.an-topics .at-ex{margin:0;padding:0;border:0}
+.an-topics .at-ex h3{display:none}
+.an-copy h4{font:700 21px/1.32 Georgia,serif;color:var(--ink);margin:14px 0 8px}
+.at-ex .an-copy .bp{font-size:18px;line-height:1.65;margin:10px 0 15px}
+.an-test{padding:5px 0;border-block:1px solid var(--line);margin:10px 0}
+.an-test summary{cursor:pointer;color:var(--jade);font:650 16px/1.55 var(--font-body);padding:9px 0}
+.an-test[open] .bp{padding-inline-start:14px;border-inline-start:2px solid var(--accent)}
+.an-switch{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:4px 0;gap:4px;text-align:center}
+.an-switch a,.an-switch button{font:600 14px/1.35 var(--font-body);color:var(--jade)}
+.an-switch :first-child{text-align:left;padding-left:0}
+.an-switch :last-child{text-align:right;padding-right:0}
+.an-switch a{padding:11px 0}
+.an-intro{margin:0 0 14px;color:var(--muted);font-size:16px}
+@media(max-width:480px){
+ .an-sheet{padding:11px;margin-inline:-2px}
+ .an-sheet button,.an-sheet td,.an-sheet th{font-size:14px}
+ .an-switch a,.an-switch button{font-size:13px}
+ .at-ex .an-copy .bp{font-size:17px}
+}
+
+.an-study:first-child{margin-top:0;border:none;padding-top:0}
+.an-topics .at-ex .fo-read{display:none}
+.an-guide{margin:12px 0 26px;border-block:1px solid var(--line);padding:5px 0}
+.an-guide summary{font:650 16px/1.5 var(--font-body);color:var(--jade);cursor:pointer;padding:10px 0}
+.an-guide .fo-proof{margin:8px 0}
+.an-guide .fo-proof summary{font-size:14px}
+.an-guided h4{font:700 22px/1.35 Georgia,serif;margin:14px 0}
+.an-guided dl{margin:12px 0 20px;padding-left:16px;border-left:2px solid var(--accent)}
+.an-guided dt{color:var(--jade);font:650 15px/1.5 var(--font-body)}
+.an-guided dd.bp{margin:3px 0 18px;font-size:17px}
+.an-guide,.an-sheet,.an-study,.an-test{scroll-margin-top:76px}
+.at .at-row em{white-space:nowrap;flex:0 0 1.35em;font-variant-numeric:tabular-nums}
+.at .at-row span:first-of-type{min-width:0}
+.an-switch button:not(:disabled):hover,.an-switch a:hover{text-decoration:underline}
+
+.an-compare{padding-top:14px;font:500 14px/1.35 var(--font-body);border-top:1px solid var(--line);margin-top:14px}
+.an-compare>b{display:block;font-size:15px;margin-bottom:12px}
+.an-series{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;margin:10px 0;color:var(--muted);overflow-wrap:anywhere}
+.an-series.here{color:var(--jade);font-weight:700}
+.an-series>div{position:relative;height:9px;background:var(--line);grid-column:1/-1;border-radius:3px}
+.an-series i,.an-series u{position:absolute;inset-block:0;border-radius:3px;background:var(--muted)}
+.an-series.here i{background:var(--jade)}
+.an-series u{width:1px;inset-block:-3px;background:var(--ink)}
+.an-calc{margin:16px 0 20px;padding:16px 0 4px;border-block:1px solid var(--line);font:600 16px/1.5 var(--font-body);color:var(--ink)}
+.an-calc .an-line{display:flex;gap:8px;margin:12px 0 6px}
+.an-line input{width:0;min-width:0;flex:1;font:500 16px/1.4 var(--font-body);color:var(--ink);background:var(--surface-2);padding:10px 12px;border:1px solid var(--line);border-radius:9px}
+.an-line button{border:none;color:var(--jade-ink);background:var(--jade);padding:9px 17px;font:650 16px/1.45 var(--font-body);border-radius:9px;cursor:pointer}
+.an-calc summary,.an-calc [role=status]{color:var(--jade);font-size:15px}
+.an-calc summary{cursor:pointer;padding:10px 0}
+.an-calc details{border:0;margin:0;padding:0}
+.al-text .an-calc p.bp{font-weight:400;font-size:18px;border-left:2px solid var(--accent);padding-left:14px;margin:4px 0 18px}
+.an-calc #an-unit{display:block;font-weight:500;font-size:14px;color:var(--muted);margin-top:5px}
+.at .an-excerpt{border:none;padding:0;margin:2px 0 5px;min-width:0}
+.an-excerpt>summary{font:600 15px/1.55 var(--font-body);color:var(--jade);padding:9px 0;cursor:pointer}
+.an-excerpt .fo-leaf{padding-bottom:8px}
+.an-topics .an-excerpt .fo-heading{display:block}
+.an-excerpt .fo-leaf .bp{font-size:16px;line-height:1.68;overflow-wrap:anywhere}
+.an-excerpt .fo-leaf .fo-heading{font-size:19px;line-height:1.36}
+.an-excerpt .fo-leaf .fo-notes .bp{font-size:15px}
+.at .an-excerpt:not([open]){display:inline-block;margin-right:18px}
+.an-copy .an-excerpt+.an-source{font-size:14px}
+.an-copy .an-excerpt[open]+.an-source{display:none}

@@ -271,7 +271,7 @@ const FOLIO = (()=>{
   el.innerHTML='<header class="at-head"><small>'+esc(ATLAS.chapters[c.g].lab[0])+'</small><h1>'+esc(title)+'</h1></header>'+
    '<article class="card fo-page"><details class="fo-toc"><summary>Contents · '+info(id)+' '+(info(id)===1?'page':'pages')+'</summary><div><section id="fo-names"><p class="fo-name">'+esc(item.name)+'</p></section>'+headings.map(([t,j])=>'<a href="'+doc(id,j)+'"><b>'+j+'</b> '+esc(t)+'</a>').join('')+'</div></details>'+
    bar(id,n)+'<div class="at-actions" id="fo-modes"></div><div class="fo-links"><span id="fo-star">'+star(id,n)+'</span><a href="'+caseLink(id)+'">Study case →</a></div>'+
-   '<section id="fo-body"></section>'+bar(id,n)+'</article>'+
+   '<section id="fo-body"></section>'+bar(id,n)+'<details class="an-review"><summary>Apply this reading</summary>'+ATLAS_NOTES.evidence(c,n)+'</details>'+'</article>'+
    '<div class="at-actions">'+goLink(root+'library','All sources')+goLink(root+'ch'+(c.g+1)+'-'+(c.p+1),'Return to lesson')+'</div>';
   identify($('fo-names'),id);draw();
  }
@@ -302,7 +302,8 @@ const FOLIO = (()=>{
   if(a==='folio-more'){showLimit+=80;browse();return}
   if(a==='folio-filter'){showLimit=80;filter='';scope=ds.scope;index($('fo-root'));return}
   if(a==='folio-pin'&&library?.[ds.id]?.pages[+ds.page-1]){
-   const id=+ds.id,n=+ds.page;pin(id,n);$('pin-'+id+'-'+n).innerHTML=inlineStar(id,n);return;
+   const id=+ds.id,n=+ds.page;pin(id,n);
+   document.querySelectorAll('[data-act="folio-pin"][data-id="'+id+'"][data-page="'+n+'"]').forEach(b=>b.outerHTML=inlineStar(id,n));return;
   }
   if(!current)return;
   const {id,n}=current;
@@ -334,9 +335,9 @@ const FOLIO = (()=>{
  // index is optional so an older offline copy of the reading still opens.
  let originals,session=0;
  function clearPrivate(){
-  ++session;typography={};originals=library=loading=cryptoKey=null;ticket='';filter='';scope='all';
+  ++session;guides=null;typography={};originals=library=loading=cryptoKey=null;ticket='';filter='';scope='all';
   removeURLs();lpwClose();
-  document.querySelectorAll('.fo-bindery,.al-source-note').forEach(el=>el.remove());
+  document.querySelectorAll('.fo-bindery,.al-source-note,.an-source,.fo-read,.an-guide,.an-excerpt').forEach(el=>el.remove());
  }
  async function indexOfFiles(){
   if(originals)return originals;
@@ -397,20 +398,21 @@ const FOLIO = (()=>{
   if(hasStar(id,n))delete remember()[k];else remember()[k]=1;
   save();
  }
- function sourcePage(id,n,pg){
+ function sourcePage(id,n,pg,short=false){
+  const ref=(short?'excerpt-':'folio-')+id+'-'+n;
   const needImage=pg.ocr.length||!pg.b.length;
-  return '<section id="folio-'+id+'-'+n+'" data-reading="atlas-page-'+id+'-'+n+'" class="fo-leaf">'+
-   '<header><a href="'+doc(id,n)+'">Page '+n+' / '+info(id)+' ↗</a><span id="pin-'+id+'-'+n+'">'+inlineStar(id,n)+'</span></header>'+
+  return '<section id="'+ref+'" data-reading="atlas-page-'+id+'-'+n+'" class="fo-leaf">'+
+   '<header><a href="'+doc(id,n)+'">Page '+n+' / '+info(id)+' ↗</a><span id="'+(short?'excerpt-pin-':'pin-')+id+'-'+n+'">'+inlineStar(id,n)+'</span></header>'+
    '<details class="fo-proof"'+(needImage?' open':'')+'><summary>'+(pg.g.length?'View figures & layout':'View original layout')+(pg.matrix?' · interactive table on page ↗':'')+'</summary><div></div></details>'+
    textHTML(pg,id,n)+'</section>';
  }
  const proofs=new WeakMap();
  async function preview(panel){
-  const el=panel.querySelector('div'),leaf=panel.closest('.fo-leaf');
+  const el=panel.querySelector('div'),leaf=panel.closest('[data-reading]');
   const prior=proofs.get(panel);
   if(prior){URL.revokeObjectURL(prior);urls=urls.filter(u=>u!==prior);proofs.delete(panel)}
   el.replaceChildren();
-  if(!panel.open||!leaf.isConnected)return;
+  if(!panel.open||!leaf?.isConnected)return;
   const token=document.createElement('span');
   token.textContent='Loading…';el.append(token);
   try{
@@ -421,16 +423,39 @@ const FOLIO = (()=>{
    const a=document.createElement('a');a.href=doc(id,n);a.append(img);token.replaceWith(a);
   }catch{if(token.isConnected)token.textContent='Image unavailable. Open the page to try again.'}
  }
- async function bind(panel){
-  const id=+panel.dataset.file,slot=panel.querySelector('.fo-pages');
-  if(!panel.open){
+ function disposePanel(panel){
+   const slot=panel.querySelector('.fo-pages');
    panel.querySelectorAll('.fo-proof[open]').forEach(p=>{p.open=false;preview(p)});
    slot.querySelectorAll('.fo-crop').forEach(el=>{
     observed.unobserve(el);const u=el.querySelector('img')?.src;
     if(u){URL.revokeObjectURL(u);urls=urls.filter(v=>u!==v)}
    });
-   slot.replaceChildren();return;
-  }
+   slot.replaceChildren();
+ }
+ function excerpt(id,n){
+  if(!has())return '';
+  return '<details class="an-excerpt fo" data-file="'+id+'" data-n="'+n+'"><summary>Source · p. '+n+'</summary><div class="fo-pages"></div></details>';
+ }
+ async function showExcerpt(panel){
+  disposePanel(panel);
+  if(!panel.open||!has())return;
+  const id=+panel.dataset.file,n=+panel.dataset.n,slot=panel.querySelector('.fo-pages');
+  const pending=document.createElement('small');
+  pending.textContent='Opening page…';slot.append(pending);
+  try{
+   const index=await readLibrary(),page=index[id]?.pages[n-1];
+   if(!pending.isConnected||!panel.open||index!==library)return;
+   if(!page)throw Error('page');
+   slot.innerHTML=sourcePage(id,n,page,true);
+   readyFigures(slot);fwSchedule();
+  }catch{if(pending.isConnected)slot.innerHTML=goLink(root+'library','Reopen the private collection')}
+ }
+ function closeExcerpt(root){
+  root.querySelectorAll('.an-excerpt').forEach(disposePanel);
+ }
+ async function bind(panel){
+  const id=+panel.dataset.file,slot=panel.querySelector('.fo-pages');
+  if(!panel.open){disposePanel(panel);return}
   const token=document.createElement('p');token.textContent='Opening the reading…';slot.replaceChildren(token);
   try{
    const index=await readLibrary(),file=index[id];
@@ -443,6 +468,7 @@ const FOLIO = (()=>{
   }catch{if(token.isConnected)slot.innerHTML=goLink(root+'library','Reopen the private collection')}
  }
  document.addEventListener('toggle',e=>{
+  if(e.target.matches?.('.an-excerpt')&&e.target.isConnected)showExcerpt(e.target);
   if(e.target.matches?.('.fo-work'))bind(e.target);
   if(e.target.matches?.('.fo-proof')&&e.target.isConnected)preview(e.target);
  },true);
@@ -450,11 +476,51 @@ const FOLIO = (()=>{
   if(!e.target.matches?.('[data-jump]')||!e.target.value)return;
   $('folio-'+e.target.dataset.jump+'-'+e.target.value)?.scrollIntoView({block:'start'});e.target.value='';
  });
+ // Keep edition-specific walkthroughs under the same encryption as the source.
+ let guides=null;
+ function guide(g){
+  return has()?'<details class="an-guide" data-guide="'+g+'"><summary>Read the source with a worked explanation</summary><div class="an-guided"></div></details>':'';
+ }
+ async function guidePage(el){
+  const slot=el.querySelector('.an-guided');
+  slot.replaceChildren();
+  if(!el.open||!has())return;
+  const pending=document.createElement('small');
+  pending.textContent='Opening the annotated reading…';slot.append(pending);
+  try{
+   await readLibrary();
+   const key=cryptoKey;
+   if(!guides){
+    const bytes=await unpack('guides',key);
+    if(cryptoKey!==key||!key)return;
+    guides=JSON.parse(new TextDecoder().decode(bytes));
+   }
+   if(!pending.isConnected||!el.open||key!==cryptoKey)return;
+   const g=+el.dataset.guide,[k,title,setup,...steps]=guides[g];
+   const [id,n]=k.split('.').map(Number),c=ATLAS.cases.get(id);
+   if(c?.g!==g||!library[id]?.pages[n-1])throw Error('source');
+   const end=steps.pop();
+   slot.dataset.reading='atlas-page-'+id+'-'+n;
+   slot.innerHTML='<h4>'+esc(title)+'</h4><p class="bp">'+esc(setup)+'</p>'+
+    '<a class="an-source" href="'+doc(id,n)+'">'+esc(term(id))+' · p. '+n+' ↗</a>'+
+    '<details class="fo-proof"><summary>Inspect the source page</summary><div></div></details>'+
+    '<dl>'+steps.map(row=>{const [label,t]=row.split('~');return '<dt>'+esc(label)+'</dt><dd class="bp">'+esc(t)+'</dd>'}).join('')+'</dl>'+
+    '<p class="bp">'+esc(end)+'</p>';
+   fwSchedule();
+  }catch{if(pending.isConnected)slot.innerHTML=goLink(root+'library','Reopen the private collection')}
+ }
+ document.addEventListener('toggle',e=>{
+  if(!e.target.matches?.('.an-guide')||!e.target.isConnected)return;
+  const prior=e.target.querySelector('.fo-proof[open]');
+  if(prior){prior.open=false;preview(prior)}
+  guidePage(e.target);
+ },true);
+
  function sectionSources(items){
   if(!has())return '';
   return '<details class="al-gloss fo-bindery fo"><summary>Read the full sources <small> · '+items.reduce((s,c)=>s+info(c.id),0)+' pages</small></summary>'+
     items.map(c=>'<details class="fo-work" data-file="'+c.id+'"><summary>'+esc(c.term)+' <small> · '+info(c.id)+(info(c.id)===1?' page':' pages')+'</small></summary><div class="fo-pages"></div></details>').join('')+'</details>';
  }
 
- return {has,shell,mount,act,entry,openLink,doc,sectionSources};
+ return {guide,has,shell,mount,act,entry,openLink,doc,sectionSources,excerpt,closeExcerpt};
 })();
