@@ -8,8 +8,8 @@ const COURSE_LEXICON = (() => {
   const keys = new Map();
   const entries = data.map(([en, zh, ipa, alias], i) => {
     const k = en.toLowerCase();
-    const [ex, exzh, exId, exAuthor] = Object.hasOwn(examples, k) ? examples[k] : [];
-    const word = { en, zh, ipa, alias, k, ex, exzh, exId, exAuthor, rank: i + 1, day: Math.ceil((i + 1) * days / total) };
+    const [ex, exzh, exId, exAuthor, machine] = Object.hasOwn(examples, k) ? examples[k] : [];
+    const word = { en, zh, ipa, alias, k, ex, exzh, exId, exAuthor, machine, rank: i + 1, day: Math.ceil((i + 1) * days / total) };
     keys.set(k, word);
     if (alias) keys.set(alias, word);
     return word;
@@ -19,8 +19,11 @@ const COURSE_LEXICON = (() => {
     return [Math.floor((day - 1) * total / days), Math.floor(day * total / days)];
   }
 
+  const groups = LESSON_ORDER.map((ids,i)=>ids.map(id=>{
+    const w=entries[id-1];w.day=i+1;return w;
+  }));
   function words(day) {
-    return entries.slice(...bounds(day));
+    return groups[day-1]?.slice()||[];
   }
 
   function find(en) {

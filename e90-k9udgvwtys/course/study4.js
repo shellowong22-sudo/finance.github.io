@@ -934,5 +934,5 @@ const LEARN=(()=>{
  document.addEventListener('change',e=>{if(e.target.id==='sr-unit'&&current)go(link(current.i,+e.target.value).slice(1))});
  let searchTimer;
  document.addEventListener('input',e=>{if(e.target.id==='sr-filter'){clearTimeout(searchTimer);searchTimer=setTimeout(search,140)}});
- return {due,shelf,entry,origin,match:s=>route.test(s),page,mount,sync,resolve,find};
+ return {publicBooks:async()=>({titles,books:(await init()).books}),due,shelf,entry,origin,match:s=>route.test(s),page,mount,sync,resolve,find};
 })();

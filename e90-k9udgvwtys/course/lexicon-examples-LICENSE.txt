@@ -13,3 +13,9 @@ https://creativecommons.org/licenses/by/2.0/fr/
 
 The Tatoeba project does not endorse this course. Definitions are sourced separately,
 as described in lexicon-LICENSE.txt.
+
+Chinese reference translations marked 機譯 are machine translations of the
+corresponding English examples, produced locally with the Argos English to
+Chinese model (1.9). They are study aids and may contain errors. The original
+attribution and licence apply to each adapted Tatoeba example. Original
+course examples and translations are identified separately in the data.

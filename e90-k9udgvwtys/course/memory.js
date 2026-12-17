@@ -30,20 +30,37 @@ const MEMORY=(()=>{
   let filter=null;
   function levels(n){
     if(!groups.has(n)){
-      const topic=new Set(dailyThemes(n).flatMap(w=>w.en.toLowerCase().split(/\s+/)));
-      const score=w=>5*Number(topic.has(w.k))+2*Number(/銀行|金融|貸款|會計|資金|市場|商業|經濟|資產|交易|投資|成本|預算|利率|風險|客戶|公司|管理|業務|利潤|證券|財務|債券|付款|股[價份票]|合同|收入|報告|稅務|貨幣|保險|資本|預測|匯率|銷售/.test(w.zh))+Number(!!WMAP[w.k]?.day&&!WMAP[w.k]?.fav);
-      const all=COURSE_LEXICON.words(n).sort((a,b)=>score(b)-score(a)||a.rank-b.rank);
-      groups.set(n,[all.slice(0,15),all.slice(15,35),all.slice(35)]);
+      const bank=COURSE_LEXICON.words(n);
+      // Collocations are a teaching unit. Do not count multiword phrases as extra dictionary headwords.
+      let themes=dailyThemes(n);
+      if(typeOf(n)!=='lesson'){
+        const units=srcDays(n).map(d=>L[d+(n%2?0:1)].themes);
+        const take=typeOf(n)==='test'?6:10;
+        themes=Array.from({length:take},(_,j)=>{
+          const list=units[Math.floor(j*units.length/take)];
+          return list[(n+j*3)%Math.min(12,list.length)];
+        });
+      }
+      const focus=themes.slice(0,15).map(w=>{
+        const k=w.en.toLowerCase(),lex=COURSE_LEXICON.find(k);
+        const focus={...w,k,day:n,ipa:lex?.ipa||ipaOf(w.en),alias:lex?.alias,topic:true};
+        if(k==='asset allocation')Object.assign(focus,{ex:'We reviewed the asset allocation after the client changed her retirement date.',exzh:'客戶更改退休日期後，我們重新檢視了資產配置。'});
+        return focus;
+      });
+      const chosen=new Set(focus.map(w=>w.k));
+      const rest=bank.filter(w=>!chosen.has(w.k));
+      groups.set(n,[focus,rest.slice(0,20),rest.slice(20)]);
     }
     return groups.get(n);
   }
-  const current=n=>selected.get(n)??Math.max(0,levels(n).findIndex(group=>group.some(w=>!seen(S.srs[w.k]))));
+  const current=n=>selected.get(n)??0;
+  const focusWord=(n,k)=>n&&filter!==-1?levels(n)[0].find(w=>w.k===k):null;
   function plan(n,group=filter,info=dueInfo(),method=mode){
-    const words=group===null?levels(n).flat():levels(n)[group];
-    const due=group===null?info.due:[];
+    const words=group===-1?COURSE_LEXICON.words(n):group===null?levels(n).flat():levels(n)[group];
+    const due=group===null?info.due.slice(0,5):[];
     const today=dnum();
     const available=words.filter(w=>wordReady(w.k,today)).map(w=>w.k);
-    const ordered=[...new Set([...due,...available.filter(k=>S.srs[k]),...available])];
+    const ordered=[...new Set([...due,...available])];
     // Untranslated personal notes stay in the review deck, outside automatic marking.
     const eligible=[];
     for(const k of ordered){
@@ -95,24 +112,24 @@ const MEMORY=(()=>{
   function wordList(n){
     const i=current(n),group=levels(n)[i];
     return '<div id="lexicon-'+n+'"><div class="ml-levels" role="group" aria-label="單詞層級">'+levels(n).map((xs,j)=>
-      '<button data-act="ml-level" data-day="'+n+'" data-id="'+j+'" aria-pressed="'+(i===j)+'">'+names[j]+' <b>'+xs.length+'</b></button>').join('')+
-      '</div><div class="ml-line"><small>'+tips[i]+'</small><button data-act="ml-start" data-day="'+n+'" class="ml-link">練本組 ›</button></div>'+
+      '<button data-act="ml-level" data-day="'+n+'" data-id="'+j+'" aria-pressed="'+(i===j)+'">'+(j===0&&typeOf(n)!=='lesson'?'重溫':names[j])+' <b>'+xs.length+'</b></button>').join('')+
+      '</div><div class="ml-line"><small>'+(i?tips[i]:'先聽例句，再遮住中文說一次')+'</small><button data-act="ml-start" data-day="'+n+'" class="ml-link">練本組 ›</button></div>'+
       '<div class="wlist'+(S.set.hidezh?' hidezh':'')+'">'+group.map(w=>
       '<div class="wrow" id="lex-word-'+esc(w.k)+'" tabindex="-1"><div class="txt"><div class="en"><span lang="en">'+esc(w.en)+'</span>'+
       (w.ipa?'<span class="ipa">/'+esc(w.ipa)+'/</span>':'')+'</div><div class="zh">'+esc(w.zh)+(w.alias?' · '+esc(w.alias):'')+'</div></div>'+
-      '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh)+'</div>'+wordExample(w,false)+aid(w)+'</div>').join('')+'</div>'+
-      '<p class="lex-sources"><a href="course/lexicon-examples-LICENSE.txt" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p></div>';
+      '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh)+'</div>'+wordExample(w,!!w.topic)+aid(w)+'</div>').join('')+'</div>'+
+      '<p class="lex-sources">萬詞分組 '+COURSE_LEXICON.words(n).length+' 詞 · 核心搭配另計 · <a href="course/lexicon-examples-LICENSE.txt" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p></div>';
   }
   function daily(n,topics,hide){
-    const words=COURSE_LEXICON.words(n),info=dueInfo(),due=info.due.length;
+    const words=levels(n)[0],info=dueInfo(),due=info.due.length;
     const count=words.filter(w=>seen(S.srs[w.k])).length,master=words.filter(w=>mastered(S.srs[w.k])).length;
-    const next=plan(n,null,info,0).length;
-    return '<section class="card ml-daily" id="words"><div class="ml-line"><h2>今日單詞</h2><span class="ml-count">已練 <b>'+count+'</b> / '+words.length+' 詞</span></div>'+
+    const next=plan(n,0,info,0).length;
+    return '<section class="card ml-daily" id="words"><div class="ml-line"><h2>今日單詞</h2><span class="ml-count">核心已練 <b>'+count+'</b> / '+words.length+' 詞</span></div>'+
       '<div class="course-progress"><progress aria-label="今日已練" value="'+count+'" max="'+words.length+'"></progress></div>'+
-      '<div class="ml-line"><small>'+(due?'到期 '+due+' 詞優先':'暫無到期詞')+' · 本課掌握 '+master+'</small>'+
-      '<button class="btn pri" data-act="lex-cards" data-day="'+n+'">'+(next?'練 '+next+' 詞':'查看進度')+' ›</button></div>'+
+      '<div class="ml-line"><small>核心掌握 '+master+' · 到期 '+due+' 詞</small>'+
+      '<button class="btn pri" data-act="ml-core" data-day="'+n+'">'+(next?(typeOf(n)==='lesson'?'練核心 ':'重溫 ')+next:'複習與擴展')+' ›</button></div>'+
       '<div class="ml-line ml-tools"><button class="ml-link" data-act="ml-modes" data-day="'+n+'">切換練法</button><button class="ml-link" data-act="lex-say-day" data-day="'+n+'">'+ICON.play+' 朗讀本組</button>'+hide+'</div>'+
-      topics+wordList(n)+'</section>';
+      wordList(n)+topics+'</section>';
   }
   const modes=['英 → 中','中 → 英','聽音辨義','聽音拼寫','例句填空','固定搭配'];
   let mode=0,quiz=null;
@@ -127,7 +144,7 @@ const MEMORY=(()=>{
     if(view==='practice'){render();window.scrollTo(0,0)}else go('practice');
   }
   function header(n){
-    return '<div class="ml-line ml-hd"><button class="ml-link" data-act="lex-return" data-day="'+n+'">‹ 第 '+n+' 天'+(filter===null?'單詞':' · '+names[filter])+'</button>'+
+    return '<div class="ml-line ml-hd"><button class="ml-link" data-act="lex-return" data-day="'+n+'">‹ 第 '+n+' 天'+(filter===null?'單詞':filter===-1?' · 萬詞詞庫':' · '+names[filter])+'</button>'+
       '<button class="ml-link" data-act="ml-modes" data-day="'+n+'">'+modes[mode]+' ﹀</button></div>';
   }
   function gradeButtons(k,wrong=false){
@@ -216,6 +233,8 @@ const MEMORY=(()=>{
   function action(a,ds,n){
     switch(a){
       case 'ml-level':selected.set(n,+ds.id);rerenderCard('lexicon-'+n,()=>wordList(n));break;
+      case 'ml-bank':start(n,0,-1);break;
+      case 'ml-core':start(n,0,plan(n,0).length?0:null);break;
       case 'ml-start':start(n,0,current(n));break;
       case 'ml-modes':openSheet(()=>menu(n));break;
       case 'ml-mode':closeSheet();if(+ds.id===5)phraseStart(n);else start(n,+ds.id,view==='practice'&&PR.src==='lexicon'&&PR.day===n?filter:null);break;
@@ -232,7 +251,7 @@ const MEMORY=(()=>{
   document.addEventListener('keydown',e=>{
     if(e.target.id==='ml-input'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();check({},false)}
   });
-  return {cardMeta,blank,daily,wordList,levels,current,selectWord,plan,schedule,ready,seen,mastered,when,grade,gradeButtons,action,start,header,exercise,feedback,retryGrade,aid,
+  return {focusWord,cardMeta,blank,daily,wordList,levels,current,selectWord,plan,schedule,ready,seen,mastered,when,grade,gradeButtons,action,start,header,exercise,feedback,retryGrade,aid,
     wrong:()=>quiz?.round===FC&&quiz.key===FC.keys[FC.i]&&quiz.result===false,
     testing:()=>PR.src==='lexicon'&&mode>0,
     reset:()=>{filter=null;mode=0;quiz=null}};
