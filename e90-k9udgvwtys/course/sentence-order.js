@@ -161,9 +161,9 @@ const SENTENCE_ORDER=(()=>{
  }
  function load(name){
   if(bank[name]||pending.has(name))return;
-  const key=epoch,secure=name==='lessons'||name==='bloom';
-  const req=secure?FOLIO.lesson('role-'+name).then(bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()):
-    fetch('course/role-'+name+'.json?v=c904712616').then(r=>{if(!r.ok)throw Error('load');return r.json()});
+  const key=epoch,secure=name==='bloom';
+  const req=secure?FOLIO.bloomRoles().then(bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()):
+    fetch(name==='lessons'?'course/learn-open/roles.json':'course/role-'+name+'.json?v=c904712616').then(r=>{if(!r.ok)throw Error('load');return r.json()});
   pending.set(name,req);
   req.then(value=>{
    if(secure&&(key!==epoch||!FOLIO.has()))return;
@@ -174,7 +174,7 @@ const SENTENCE_ORDER=(()=>{
  }
  function clear(){
   epoch++;queue=[];if($('so-panel')?.open)$('so-panel').close();
-  for(const name of ['lessons','bloom']){delete bank[name];pending.delete(name)}
+  delete bank.bloom;pending.delete('bloom');
  }
 
  // WebKit can expose the registry and accept ranges while leaving the
@@ -237,8 +237,8 @@ const SENTENCE_ORDER=(()=>{
    if(mode()==='roles'||$('so-panel')?.open||sheet?.querySelector('.so-map')){
     load('main');
     if(document.querySelector('.hs-text,.xr-prompt,.xr-feedback')||view==='practice'&&PR.src==='study')load('study');
+    if(document.querySelector('#sr-copy')||view==='practice')load('lessons');
     if(typeof FOLIO!=='undefined'&&FOLIO.has()){
-     if(document.querySelector('#sr-copy')||view==='practice')load('lessons');
      if(document.querySelector('.fo-leaf,.fo-page,.fo-p,.an-guided')||view==='practice')load('bloom');
     }
     const byRole=Object.fromEntries([...palette].map(k=>[k,[]])),splits=new Map();

@@ -1,9 +1,9 @@
-// The URL fragment is consumed by FOLIO. Fetch encrypted material only on demand.
+// Public English readers. The text index is shared, page images load on demand.
 const LEARN=(()=>{
  const titles=['祖成英語 · 場景','祖成英語 · 認知課','35 大高頻話題','100 個句子記完 7000 個雅思單詞'];
  const counts=[292,131,36,965], labels=['35 堂場景課','30 堂認知與方法課','35 組中英表達','100 個長句與詞彙單元'];
  const tag=['Everyday English','Learning strategies','Useful expressions','Sentence vocabulary'];
- const first=[7,5,2,14], prefix='learn',route=/^learn-([0-3])-(\d+)$/;
+ const first=[7,5,2,14], route=/^learn-([0-3])-(\d+)$/;
  const state=()=>S.bkc.learn||(S.bkc.learn={});
  const link=(i,n)=>'#lib-learn-'+i+(n?'-'+n:'');
  const control=(a,t,more='')=>'<button type="button" data-learn="'+a+'" '+more+'>'+t+'</button>';
@@ -11,8 +11,8 @@ const LEARN=(()=>{
  const escapeHTML=escText=>esc(String(escText??''));
  const shelf=()=>'<a class="card hs-entry" href="#lib-learn"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h6v24H5zM12 4h6v24h-6zM19 7l5-1 4 20-5 1zM6 9h4m3 12h4"/></svg><span><b>場景英語與詞彙精讀</b><small>祖成場景與認知 · 35 大話題 · 100 句詞彙</small></span><strong>›</strong></a>';
  const entry=()=>'<a class="sr-link" href="#lib-learn">場景英語與詞彙精讀 · 4 冊 <span>›</span></a>';
- let data=null,pending=null,urls=[],imgEpoch=0,mode='read',wide=false,larger=false,mask=false,current=null;
- let version=0;
+ let data=null,pending=null,imgEpoch=0,mode='read',wide=false,larger=false,mask=false,current=null;
+ const assets='course/learn-open/';
  const searchNormalize=v=>String(v).toLowerCase().replace(/[\s’'‘]/g,'');
  const hasWord=w=>Object.hasOwn(data?.dict||{},w);
  const countFav=()=>favKeys().filter(k=>route.test(S.fav[k]?.src));
@@ -29,62 +29,14 @@ const LEARN=(()=>{
    const result=lpwLookup(w);
    return result?.zh?result:match||result;
  }
- function reset(){
-   ++version;release();data=pending=current=null;
-   const root=$('sr-root');if(root)root.innerHTML=lockScreen();
- }
- function release(){++imgEpoch;closeArt();urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
- function lockScreen(message=''){
-   return '<section class="card sr-locked so-protect"><div class="sr-eyebrow">私人教材 · 4 冊</div><h1>場景英語與詞彙精讀</h1>'+
-    '<p>每部裝置只需開啟一次。從 iPhone 主畫面進入時，請在這裡匯入原有的私人入口。</p>'+
-    '<div class="sr-open"><label for="sr-entry-file">選取「打开四本教材.html」</label>'+
-    '<input type="file" id="sr-entry-file" accept=".html,.htm,text/html" aria-label="選取私人入口檔案"></div>'+
-    '<details><summary>已有私人連結？貼上開啟</summary>'+
-    '<form id="sr-unlock" autocomplete="off"><input type="password" id="sr-link-input" aria-label="私人教材連結" placeholder="貼上完整私人連結" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="2048" required>'+
-    '<button type="submit">開啟教材</button></form></details>'+
-    '<p id="sr-unlock-status" role="status">'+escapeHTML(message)+'</p>'+
-    '<p class="small muted">檔案只在本機讀取。此入口也能開啟彭博原資料，請勿轉發。</p><a href="#lib">返回資料庫</a></section>';
- }
- async function unlock(field,file){
-   const root=field.closest('#sr-root'),card=field.closest('.sr-locked');
-   if(!card||card.hasAttribute('aria-busy'))return;
-   const out=card.querySelector('#sr-unlock-status');
-   card.setAttribute('aria-busy','true');
-   const active=()=>root?.isConnected&&card.isConnected;
-   out.textContent='正在開啟教材…';
-   const pasted=file?'':field.value;
-   field.value='';
-   try{
-    if(!window.crypto?.subtle||!window.DecompressionStream)throw Error('browser');
-    if(file&&file.size>32768)throw Error('entry');
-    const text=file?await file.text():pasted;
-    if(!active())return;
-    const result=await FOLIO.importEntry(text,active);
-    if(!active())return;
-    await init(result.bytes);
-    if(!active())return;
-    await mount();
-    if(!result.stored)toast('這部裝置未能儲存授權，關閉後需重新匯入。');
-   }catch(err){
-    if(active())out.textContent=err.message==='browser'?'請更新系統後再開啟教材。':
-     err.message==='entry'||err.name==='OperationError'||err.name==='DataError'?'未能驗證入口。請選取原有的 HTML 檔案，或貼上完整私人連結。':'暫時未能讀取教材，請連上網絡再試。';
-   }finally{card.removeAttribute('aria-busy')}
- }
- document.addEventListener('submit',e=>{
-  if(e.target.id!=='sr-unlock')return;
-  e.preventDefault();unlock(e.target.querySelector('#sr-link-input'));
- });
- document.addEventListener('change',e=>{
-  if(e.target.id==='sr-entry-file'&&e.target.files?.[0])unlock(e.target,e.target.files[0]);
- });
- async function init(catalog){
+ function release(){++imgEpoch;closeArt()}
+ async function init(){
    if(data)return data;
    if(pending)return pending;
-   const id=version;
    pending=(async()=>{
-    const blob=new Blob([catalog||await FOLIO.lesson('catalog')]);
-    const d=JSON.parse(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text());
-    if(version!==id||!FOLIO.has())throw Error('closed');
+    const response=await fetch(assets+'catalog.json');
+    if(!response.ok)throw Error('catalog');
+    const d=await response.json();
     if(d.books.length!==4||d.books.some((b,i)=>b.pages.length!==counts[i]))throw Error('version');
     d.heads=new Set();d.byPage={};
     for(const [n,l,w,ipa,zh] of d.books[3].words){
@@ -93,7 +45,7 @@ const LEARN=(()=>{
     }
     data=d;return data;
    })();
-   try{return await pending}finally{if(id===version)pending=null}
+   try{return await pending}finally{pending=null}
  }
  function page(arg){
    return '<div class="sr-books"><div id="sr-root" data-route="'+esc(arg)+'"><p class="card" role="status">正在打開教材…</p></div></div>';
@@ -115,17 +67,19 @@ const LEARN=(()=>{
   return '<input id="sr-filter" type="search" placeholder="'+(i==null?'搜尋四本教材':'在本書搜尋')+' · 單詞或句子" aria-label="搜尋教材"><div id="sr-matches" aria-live="polite"></div>';
  }
  function home(){
-  const m=savedPages();
+  const m=data?savedPages():[];
   return crumb([['場景英語與詞彙精讀']])+
-   '<section class="card sr-home"><div class="sr-eyebrow">Personal library</div><h1>場景英語與詞彙精讀</h1>'+tools()+
+   '<section class="card sr-home"><div class="sr-eyebrow">English readers</div><h1>場景英語與詞彙精讀</h1>'+tools()+
    '<div id="sr-cards">'+titles.map((t,i)=>{
-     const n=state()['last'+i];
-     return '<div class="sr-book sr-'+i+'"><a href="'+link(i)+'"><em>0'+(i+1)+'</em><span><small>'+tag[i]+'</small><b>'+t+'</b><small>'+labels[i]+' · '+counts[i]+' 頁</small></span></a><div><a href="'+link(i)+'">目錄</a><a href="'+link(i,n||first[i])+'">'+(n?'續讀 p. '+n:'開始學習')+' →</a></div></div>';
+     const n=state()['last'+i],start=link(i,n||first[i]);
+     return '<div class="sr-book sr-'+i+'"><a href="'+start+'"><em>0'+(i+1)+'</em><span><small>'+tag[i]+'</small><b>'+t+'</b><small>'+labels[i]+' · '+counts[i]+' 頁</small></span></a><div><a href="'+link(i)+'">目錄</a><a href="'+start+'">'+(n?'續讀 p. '+n:'開始學習')+' →</a></div></div>';
    }).join('')+'</div><div class="sr-bar"><span>'+control('favorites','全部收藏詞 · '+favKeys().length)+'</span>'+review()+'</div>'+
-   (m.length?'<details><summary>我的書籤 · '+m.length+'</summary>'+m.map(k=>{
+   '<div id="sr-bookmarks">'+bookmarks(m)+'</div></section>';
+ }
+ function bookmarks(m=savedPages()){
+   return m.length?'<details><summary>我的書籤 · '+m.length+'</summary>'+m.map(k=>{
     const [i,n]=k.slice(1).split('-').map(Number);return row(i,n,titles[i],data.books[i].units[unitNum(i,n)][1])
-   }).join('')+'</details>':'')+
-   '<div class="sr-end">'+control('lock','鎖上私人資料')+'</div></section>';
+   }).join('')+'</details>':'';
  }
  const heading=(i,n)=>crumb([['教材','lib-learn'],[titles[i],n?'lib-learn-'+i:null]]);
  function contents(i){
@@ -660,10 +614,10 @@ const LEARN=(()=>{
  async function loadArt(source,slots,token){
   const [a,b]=source.split('-').map(Number);
   try{
-   const bytes=await FOLIO.lesson(source);
-   if(token!==imgEpoch||!slots.some(slot=>slot.isConnected))return;
-   const obj=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));urls.push(obj);
-   const im=new Image();im.src=obj;await im.decode();
+   if(!Number.isInteger(a)||!Number.isInteger(b)||!counts[a]||b<1||b>counts[a])throw Error('page');
+   const im=new Image();
+   im.src=assets+a+'/'+b+'.webp';
+   await im.decode();
    if(token!==imgEpoch)return;
    for(const slot of slots){
     if(!slot.isConnected)continue;
@@ -916,20 +870,24 @@ const LEARN=(()=>{
  async function mount(){
    release();current=null;
    const root=$('sr-root');if(!root)return;
-   if(!FOLIO.has()){root.innerHTML=lockScreen();return}
    const m=/^learn(?:-([0-3])(?:-(\d+))?)?$/.exec(root.dataset.route);
    const i=m?.[1]===undefined?null:+m[1],n=i===null?0:Math.min(counts[i],+(m[2]||0));
+   // Show all four titles immediately, even on a cold mobile connection.
+   if(i===null){
+    current={i,n};mode='read';root.innerHTML=home();
+   }
    try{
     await init();
-    if(!root.isConnected||!FOLIO.has())return;
+    if(!root.isConnected)return;
+    if(i===null){$('sr-bookmarks').innerHTML=bookmarks();search();return}
     if(!n)mode='read';
     if(n&&!data.books[i].pages[n-1].length)mode='image';
     current={i,n};show();
-   }catch(err){
+   }catch{
     if(!root.isConnected)return;
-    if(err.name==='OperationError'||err.name==='DataError'||err.message==='locked'){
-     root.innerHTML=lockScreen('請重新匯入原有的私人入口。');
-    }else root.innerHTML='<section class="card"><p>教材暫時未能載入，請檢查網絡或重新打開私人入口。</p>'+control('retry','再試一次')+'</section>';
+    const retry='<p role="status">未能載入教材，請連上網絡再試。</p>'+control('retry','再試一次');
+    if(i===null)$('sr-matches').innerHTML=retry;
+    else root.innerHTML='<section class="card">'+retry+'<a class="btn" href="#lib-learn">返回書架</a></section>';
    }
  }
  function sync(){
@@ -942,11 +900,11 @@ const LEARN=(()=>{
   const el=e.target.closest?.('[data-learn]');if(!el)return;
   const a=el.dataset.learn;
   if(a==='retry'){mount();return}
-  if(a==='lock'){FOLIO.act('folio-lock',{});return}
-  if(!current||!data)return;
+  if(!current)return;
   const {i,n}=current;
   if(a==='favorites'){PR.tab='fav';UIM.d.pt='fav';UIM.save();go('practice');return}
   if(a==='review'){PR.tab='cards';PR.src='learn';PR.day=0;MEMORY.reset();FC=null;UIM.d.pt='cards';UIM.save();go('practice');return}
+  if(!data||!n)return;
   if(a==='mark'){
    const key='p'+i+'-'+n;
    if(state()[key])delete state()[key];else state()[key]=Date.now();
@@ -976,5 +934,5 @@ const LEARN=(()=>{
  document.addEventListener('change',e=>{if(e.target.id==='sr-unit'&&current)go(link(current.i,+e.target.value).slice(1))});
  let searchTimer;
  document.addEventListener('input',e=>{if(e.target.id==='sr-filter'){clearTimeout(searchTimer);searchTimer=setTimeout(search,140)}});
- return {due,shelf,entry,origin,match:s=>route.test(s),page,mount,reset,sync,resolve,find};
+ return {due,shelf,entry,origin,match:s=>route.test(s),page,mount,sync,resolve,find};
 })();

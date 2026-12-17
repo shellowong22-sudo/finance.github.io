@@ -4,9 +4,21 @@ const FOLIO = (()=>{
  const prefix='lib-book-atlas-',root='#'+prefix,storeKey='hkfe-folio-1';
  const get=k=>{try{return localStorage.getItem(storeKey+k)}catch{return null}};
  const put=(k,v)=>{try{localStorage.setItem(storeKey+k,v);return true}catch{return false}};
- let incoming=/^#lib-(?:book-atlas-library|learn)~([A-Za-z0-9_-]{43})$/.exec(location.hash);
- let ticket=incoming?.[1]||'';
- if(incoming){history.replaceState(null,'',location.pathname+location.search+(location.hash.startsWith('#lib-learn~')?'#lib-learn':root+'library'));incoming=null}
+ // An old English bookmark may still contain the former shared fragment.
+ // Discard it without granting access to the private Bloomberg collection.
+ function consumeEntry(){
+  if(/^#lib-learn~/.test(location.hash)){
+   history.replaceState(null,'',location.pathname+location.search+'#lib-learn');
+   return 'learn';
+  }
+  const incoming=/^#lib-book-atlas-library~([A-Za-z0-9_-]{43})$/.exec(location.hash);
+  if(!incoming)return '';
+  history.replaceState(null,'',location.pathname+location.search+root+'library');
+  ticket=incoming[1];
+  return 'library';
+ }
+ let ticket='';
+ consumeEntry();
  let library=null,cryptoKey=null,loading=null,urls=[],run=0,filter='',scope='all',zoom=1,focus=-1,mode='read',current=null,metric=0,rank=false;
  const remember=()=>S.bkc.atlas||(S.bkc.atlas={});
  const info=id=>FOLIO_INFO.pages[id],has=()=>!!(ticket||cryptoKey||get('access'));
@@ -280,12 +292,12 @@ const FOLIO = (()=>{
  }
  async function mount(){
   removeURLs();const el=$('fo-root'),epoch=++run;current=null;
-  const arrival=/^#lib-(?:book-atlas-library|learn)~([A-Za-z0-9_-]{43})$/.exec(location.hash);
+  const arrival=consumeEntry();
   if(arrival){
-   clearPrivate();ticket=arrival[1];
-   const dest=location.hash.startsWith('#lib-learn~')?'lib-learn':prefix+'library';
-   history.replaceState(null,'',location.pathname+location.search+'#'+dest);
-   go(dest);return;
+   if(arrival==='library'){
+    const raw=ticket;clearPrivate();ticket=raw;
+   }
+   go(arrival==='learn'?'lib-learn':prefix+'library');return;
   }
   if(!el)return;
   if(!has()){el.innerHTML=restricted('locked');return}
@@ -340,7 +352,6 @@ const FOLIO = (()=>{
  let originals,session=0;
  function clearPrivate(){
   if(typeof SENTENCE_ORDER!=='undefined')SENTENCE_ORDER.clear();
-  if(typeof LEARN!=='undefined')LEARN.reset();
   ++session;guides=null;typography={};originals=library=loading=cryptoKey=null;ticket='';filter='';scope='all';
   removeURLs();lpwClose();
   document.querySelectorAll('.fo-bindery,.al-source-note,.an-source,.fo-read,.an-guide,.an-excerpt').forEach(el=>el.remove());
@@ -528,29 +539,14 @@ const FOLIO = (()=>{
     items.map(c=>'<details class="fo-work" data-file="'+c.id+'"><summary>'+esc(c.term)+' <small> · '+info(c.id)+(info(c.id)===1?' page':' pages')+'</small></summary><div class="fo-pages"></div></details>').join('')+'</details>';
  }
 
- // Only the user-selected entry file or pasted link is read. Never execute
- // the HTML or request its URL. Verify the embedded fragment against the
- // encrypted catalogue before saving anything in this app's local storage.
- async function importEntry(text,stillHere){
-  if(!text||text.length>32768)throw Error('entry');
-  const match=/#lib-(?:learn|book-atlas-library)~([A-Za-z0-9_-]{43})(?=$|[\s"'<>])/.exec(text.trim());
-  if(!match)throw Error('entry');
-  const sid=session,raw=match[1];
-  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
-  const bytes=await unpack('learn-catalog',key);
-  if(sid!==session||!stillHere())throw Error('closed');
-  cryptoKey=key;ticket='';
-  return {bytes,stored:put('access',raw)};
- }
- async function lesson(name){
-  if(!/^(catalog|role-lessons|role-bloom|[0-3]-[1-9]\d{0,2})$/.test(name))throw Error('unknown reading');
+ async function bloomRoles(){
   const token=session,raw=ticket||get('access');
   const key=await getKey(raw);
   if(token!==session)throw Error('locked');
-  const bytes=await unpack('learn-'+name,key);
+  const bytes=await unpack('learn-role-bloom',key);
   if(token!==session)throw Error('locked');
   if(!cryptoKey){cryptoKey=key;if(raw)put('access',raw);ticket=''}
   return bytes;
  }
- return {importEntry,lesson,guide,has,shell,mount,act,entry,openLink,doc,sectionSources,excerpt,closeExcerpt};
+ return {bloomRoles,guide,has,shell,mount,act,entry,openLink,doc,sectionSources,excerpt,closeExcerpt};
 })();
