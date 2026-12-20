@@ -68,6 +68,28 @@ usage.apply(Object.keys(course),course,{});
   assert.equal(saved.zhId,undefined);
   assert.equal(saved.note,old.note);
   assert.equal(saved.zh,old.zh);
+  // Changes of tense and inserted names should not prevent cloze practice.
+  for(const [day,en,ex,form] of [
+    [3,'grow up in','I grew up in Shenzhen and moved here last year.','grew up in'],
+    [4,'speak … at home','We speak Cantonese at home.','speak Cantonese at home'],
+    [10,'put back by','Can we put the start time back by fifteen minutes?','put the start time back by']
+  ]){
+    const unit={themes:[{en,ex}]};
+    usage.apply([day],{[day]:unit},{});
+    const cloze=memory.blank(unit.themes[0]);
+    assert.equal(cloze.form,form);
+    assert.equal(cloze.sentence.replace('____',form),ex);
+  }
+  const deck=bank.find('deck');
+  const draft={ex:"The car's deck is too hot to touch right now.",exzh:'現在車尾箱太熱，觸摸不到。',machine:2,note:'keep'};
+  const edited={...draft,exzh:'私人譯文'};
+  usage.refreshSaved(deck.k,edited,deck.day);
+  assert.equal(edited.exzh,'私人譯文');
+  usage.refreshSaved(deck.k,draft,deck.day);
+  assert.equal(draft.ex,deck.ex);
+  assert.equal(draft.exzh,deck.exzh);
+  assert.equal(draft.machine,undefined);
+  assert.equal(draft.note,'keep');
   context.hashStr=stub;
 }
 context.ipaOf=()=>'';
@@ -113,6 +135,7 @@ for(const id of ['l:d2','r:d2','l:w60','r:60','r:doc-doc01']){
 }
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const pairs=JSON.parse(html.match(/const MEANING=(\[[\s\S]*?\]);/)[1]);
+assert(pairs.length>=112);
 assert.equal(new Set(pairs.map(x=>x[0])).size,pairs.length);
 for(const [head,day,desk,en,zh,finance,translation] of pairs){
   assert(day&&desk&&zh&&translation&&en!==finance,head);
