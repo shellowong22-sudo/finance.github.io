@@ -36,6 +36,35 @@ const usage=read('WORD_USAGE');
 const sets={2:['sorry'],10:['quarter'],22:['exchange'],29:['write'],50:['reschedule'],51:['share'],53:['quarter'],80:['balance'],82:['share'],143:['rally']};
 const course=context.L=Object.fromEntries(Object.entries(sets).map(([day,items])=>[day,{themes:items.map(en=>({en,ex:en==='rally'?'Tech stocks rallied after two days of losses.':''}))}]));
 usage.apply(Object.keys(course),course,{});
+// Examples stay usable in cloze mode and migrate only from course material.
+{
+  const stub=context.hashStr;
+  context.hashStr=read(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/function hashStr\(s\)\{[^\n]+/)[0]+'\nhashStr');
+  for(const [key,pattern] of [['joint',/joint account/],['variable',/interest rate/],['model',/valuation model/],['solvent',/company stay solvent/],['split',/split the bill/]]){
+    const w=bank.find(key),cloze=memory.blank(w);
+    assert.match(w.ex,pattern);
+    assert.equal(cloze.sentence.replace('____',cloze.form),w.ex);
+    assert.match(w.exzh,/[\u3400-\u9fff]/);
+  }
+  const w=bank.find('model');
+  const old={en:'model',ex:'I made a model plane.',exzh:'我造了一架模型飛機。',exId:261960,exAuthor:'CK',zhId:340090,zhAuthor:'nickyeow',zh:'我的詞義',note:'keep',src:'d'+w.day};
+  for(const patch of [{ex:'My own example.'},{exzh:'自己的翻譯'},{sourceText:'book'}]){
+    const copy={...old,...patch};
+    usage.refreshSaved(w.k,copy,w.day);
+    assert.deepEqual(copy,{...old,...patch});
+  }
+  const saved={...old};
+  usage.refreshSaved(w.k,saved,w.day+1);
+  assert.deepEqual(saved,old);
+  usage.refreshSaved(w.k,saved,w.day);
+  assert.equal(saved.ex,w.ex);
+  assert.equal(saved.exzh,w.exzh);
+  assert.equal(saved.exId,undefined);
+  assert.equal(saved.zhId,undefined);
+  assert.equal(saved.note,old.note);
+  assert.equal(saved.zh,old.zh);
+  context.hashStr=stub;
+}
 context.ipaOf=()=>'';
 context.dailyThemes=n=>course[n].themes;
 context.typeOf=()=> 'lesson';

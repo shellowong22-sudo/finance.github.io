@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c905212617">
+<meta name="app-ver" content="c905312620">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
@@ -372,6 +372,7 @@ details.dd>summary .small{font-weight:500}
 .word-example-copy>span{display:block}
 .word-example .zh{font-size:13px;margin-top:2px}
 .word-example mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding-inline:2px;font-weight:700}
+.word-example-source{display:inline-block;margin-inline-start:.55em;font-size:11px;font-weight:400;white-space:nowrap;color:var(--muted)}
 .word-example-credit{display:inline-block;margin-top:2px;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .word-example .ic{background:var(--surface);width:36px;height:36px}
 .vocab-pager{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;text-align:center;margin:8px 0 2px}
@@ -5507,16 +5508,16 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/feedback.js?v=c903112612"></script>
 <script src="course/vocabulary.js"></script>
 <script src="course/sequence.js?v=c905112617"></script>
-<script src="course/recall.js?v=c905212617"></script>
+<script src="course/recall.js?v=c905312620"></script>
 <script src="course/briefings.js?v=c905112617"></script>
 <script src="course/fieldwork.js?v=c905112617"></script>
 <script src="course/discovery.js?v=c905112617"></script>
 <script src="course/term-examples.js?v=c905112617"></script>
-<script src="course/lexicon-data.js?v=c905212617"></script>
-<script src="course/lexicon-examples.js?v=c905212617"></script>
-<script src="course/lexicon.js?v=c905212617"></script>
-<script src="course/word-usage.js?v=c905212617"></script>
-<script src="course/memory.js?v=c905212617"></script>
+<script src="course/lexicon-data.js?v=c905312620"></script>
+<script src="course/lexicon-examples.js?v=c905312620"></script>
+<script src="course/lexicon.js?v=c905312620"></script>
+<script src="course/word-usage.js?v=c905312620"></script>
+<script src="course/memory.js?v=c905312620"></script>
 <script src="course/grammar-lab.js?v=c905112617"></script>
 <script src="course/read-focus.js?v=c904712616"></script>
 <script src="course/transfer-foundation.js"></script>
@@ -6442,7 +6443,8 @@ function wordExample(w,record){
   const credit=/^[1-9][0-9]*$/.test(w.exId)?'<a class="word-example-credit" href="https://tatoeba.org/en/sentences/show/'+esc(w.exId)+'" target="_blank" rel="noopener noreferrer">Tatoeba'+(w.exAuthor?' · '+esc(w.exAuthor):'')+'</a>':'';
   const translated=/^[1-9][0-9]*$/.test(w.zhId)?'<a class="word-example-credit" href="https://tatoeba.org/en/sentences/show/'+esc(w.zhId)+'" target="_blank" rel="noopener noreferrer">中文 · '+esc(w.zhAuthor)+'</a>':'';
   return '<div class="word-example"><div class="word-example-copy"><span lang="en">'+marked+'</span>'+
-    (w.exzh?w.machine?'<details class="zh gloss"><summary>參考譯文 · 機譯</summary>'+esc(w.exzh)+'</details>':'<span class="zh">'+esc(w.exzh)+translated+'</span>':'')+credit+
+    (w.exzh?'<span class="zh">'+esc(w.exzh)+translated+
+      (w.machine?'<small class="word-example-source">'+(w.machine===2?'AI 例句':'機譯')+'</small>':'')+'</span>':'')+credit+
     '</div><div class="acts"><button class="ic" data-say="'+esc(w.ex)+'" aria-label="朗讀例句" title="朗讀例句">'+ICON.spk+'</button>'+
     (record?micBtn(w.ex,w.exzh):'')+'</div></div>';
 }
@@ -6481,7 +6483,7 @@ function lexiconWordRows(words,day,courseList){
   '<button class="btn" data-act="lex-page" data-day="'+day+'" data-target="'+Math.max(0,offset-limit)+'"'+(offset?'':' disabled')+'>‹ 上一批</button>'+
   '<span class="small muted">'+(offset+1)+'–'+next+' / '+words.length+'</span>'+
   '<button class="btn" data-act="lex-page" data-day="'+day+'" data-target="'+next+'"'+(next<words.length?'':' disabled')+'>下一批 ›</button></nav>'+
-  '<p class="lex-sources small muted"><a href="course/lexicon-examples-LICENSE.txt?v=c905212617" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p>';
+  '<p class="lex-sources small muted"><a href="course/lexicon-examples-LICENSE.txt?v=c905312620" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p>';
 }
 function dailyLexiconList(day){
   return MEMORY.wordList(day);
@@ -10578,6 +10580,6 @@ function snInit(){
 <script src="usage/prepositions.js"></script>
 <script src="usage/content.js?v=c900912602"></script>
 <script src="usage/app.js"></script>
-<script src="course/sentence-order.js?v=c905212617"></script>
+<script src="course/sentence-order.js?v=c905312620"></script>
 </body>
 </html>

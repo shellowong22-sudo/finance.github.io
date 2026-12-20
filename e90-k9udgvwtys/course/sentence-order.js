@@ -163,7 +163,7 @@ const SENTENCE_ORDER=(()=>{
   if(bank[name]||pending.has(name))return;
   const key=epoch,secure=name==='bloom';
   const req=secure?FOLIO.bloomRoles().then(bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()):
-    fetch(name==='lessons'?'course/learn-open/roles.json':'course/role-'+name+'.json?v='+(name==='main'?'c905212617':'c904712616')).then(r=>{if(!r.ok)throw Error('load');return r.json()});
+    fetch(name==='lessons'?'course/learn-open/roles.json':'course/role-'+name+'.json?v='+(name==='main'?'c905312620':'c904712616')).then(r=>{if(!r.ok)throw Error('load');return r.json()});
   pending.set(name,req);
   req.then(value=>{
    if(secure&&(key!==epoch||!FOLIO.has()))return;
