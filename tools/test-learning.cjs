@@ -11,7 +11,7 @@ function load(name){
 const read=code=>vm.runInContext(code,context);
 for(const name of ['sequence','lexicon-data','lexicon-examples','lexicon','term-examples','word-usage','memory','briefings','recall'])load(name);
 const bank=read('COURSE_LEXICON'),memory=read('MEMORY'),recall=read('RECALL');
-const ids=new Set(),keys=new Set();
+const ids=new Set(),keys=new Set(),sentences=new Set();
 for(let day=1;day<=180;day++){
   const words=bank.words(day);
   assert([55,56].includes(words.length));
@@ -19,6 +19,11 @@ for(let day=1;day<=180;day++){
     assert.equal(w.day,day);assert.equal(bank.at(w.rank),w);
     assert.ok(w.ipa&&w.zh&&w.ex&&w.exzh&&memory.blank(w),w.k);
     assert(!/[⁇�▁]/.test(w.exzh),w.k);
+    const cloze=memory.blank(w);
+    assert.equal(cloze.sentence.replaceAll('____',cloze.form).toLowerCase(),w.ex.toLowerCase(),w.k);
+    assert.match(w.exzh,/[\u3400-\u9fff]/,w.k);
+    assert(!sentences.has(w.ex.toLowerCase()),'Repeated example for '+w.k);
+    sentences.add(w.ex.toLowerCase());
     ids.add(w.rank);keys.add(w.k);
   }
   if(day%2===0){
