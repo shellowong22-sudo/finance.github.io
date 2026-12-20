@@ -9,7 +9,7 @@ function load(name){
   vm.runInContext(fs.readFileSync(path.join(root,'course/'+name+'.js'),'utf8'),context,{filename:name});
 }
 const read=code=>vm.runInContext(code,context);
-for(const name of ['sequence','lexicon-data','lexicon-examples','lexicon','term-examples','memory','briefings','recall'])load(name);
+for(const name of ['sequence','lexicon-data','lexicon-examples','lexicon','term-examples','word-usage','memory','briefings','recall'])load(name);
 const bank=read('COURSE_LEXICON'),memory=read('MEMORY'),recall=read('RECALL');
 const ids=new Set(),keys=new Set();
 for(let day=1;day<=180;day++){
@@ -31,6 +31,43 @@ for(let day=1;day<=180;day++){
   }
 }
 assert.equal(ids.size,10000);assert.equal(keys.size,10000);
+// Check the course decks against the words students actually see.
+const usage=read('WORD_USAGE');
+const sets={2:['sorry'],10:['quarter'],22:['exchange'],29:['write'],50:['reschedule'],51:['share'],53:['quarter'],80:['balance'],82:['share'],143:['rally']};
+const course=context.L=Object.fromEntries(Object.entries(sets).map(([day,items])=>[day,{themes:items.map(en=>({en,ex:en==='rally'?'Tech stocks rallied after two days of losses.':''}))}]));
+usage.apply(Object.keys(course),course,{});
+context.ipaOf=()=>'';
+context.dailyThemes=n=>course[n].themes;
+context.typeOf=()=> 'lesson';
+context.S.srs={};
+context.wordReady=(key,t)=>memory.ready(context.S.srs[key],t);
+const primary=day=>memory.levels(day)[0][0];
+for(const [day,form] of [[29,'writing'],[82,'shares'],[143,'rallied']]){
+  const w=primary(day),blank=memory.blank(w);
+  assert.equal(blank.form,form);
+  assert.equal(blank.sentence.replace('____',form),w.ex);
+}
+for(const [query,key] of [['药物','drug'],['账户结余','balance'],['银行','bank']]){
+  assert(bank.search(query,100).items.some(w=>w.k===key),query);
+}
+assert.match(bank.find('drug').ex,/prescription for this drug/);
+assert.match(bank.find('drug').exzh,/處方/);
+assert.match(bank.find('balance').ex,/Octopus/);
+assert.match(primary(80).ex,/outstanding balance/);
+assert.match(primary(22).ex,/larger size/);
+assert.match(primary(50).ex,/reschedule.*meeting/);
+assert.match(primary(10).ex,/quarter to three/);
+assert.match(primary(53).ex,/last quarter/);
+assert.notEqual(primary(10).k,primary(53).k);
+assert.equal(primary(51).k,'share');
+assert.equal(primary(82).k,'share::equity');
+memory.grade(primary(51).k,3);
+assert.equal(memory.plan(82,0,{due:[]},0)[0],primary(82).k);
+memory.grade(primary(82).k,2);
+assert.equal(memory.plan(82,0,{due:[]},0).length,0);
+context.today++;
+assert.equal(memory.plan(82,0,{due:[]},0)[0],primary(82).k);
+assert.equal(memory.plan(51,0,{due:[]},0).length,0);
 for(const [key,ex] of Object.entries(read('TERM_EXAMPLES')))assert(ex.toLowerCase().includes(key),key);
 for(const id of ['l:d2','r:d2','l:w60','r:60','r:doc-doc01']){
   recall.record(id,0,false);recall.record(id,0,false);
@@ -41,6 +78,14 @@ for(const id of ['l:d2','r:d2','l:w60','r:60','r:doc-doc01']){
   recall.record(id,0,true);assert.equal(recall.pending().length,0);
 }
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+const pairs=JSON.parse(html.match(/const MEANING=(\[[\s\S]*?\]);/)[1]);
+assert.equal(new Set(pairs.map(x=>x[0])).size,pairs.length);
+for(const [head,day,desk,en,zh,finance,translation] of pairs){
+  assert(day&&desk&&zh&&translation&&en!==finance,head);
+  for(const term of head.split(' / ')){
+    for(const sentence of [en,finance])assert(memory.blank({en:term,ex:sentence}),term);
+  }
+}
 for(const [,url] of html.matchAll(/(?:src|href)="(course\/[\w.-]+\.(?:js|css)(?:\?v=\w+)?)"/g)){
   assert(sw.includes("'./"+url+"'"),url);
 }

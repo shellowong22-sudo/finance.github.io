@@ -92,7 +92,7 @@ const RECALL=(()=>{
       if(!rows.length)return;
       const pool=learnedPool().concat(COURSE_LEXICON.words(S.cur));
       const items=shuffle(rows).slice(0,15).map(w=>{
-        const opts=shuffle([w.zh,...shuffle([...new Set(pool.map(x=>x.zh).filter(x=>x&&x!==w.zh))]).slice(0,3)]);
+        const opts=shuffle([w.zh,...shuffle([...new Set(pool.filter(x=>x.en.toLowerCase()!==w.en.toLowerCase()).map(x=>x.zh).filter(x=>x&&x!==w.zh))]).slice(0,3)]);
         return {w,opts,ans:opts.indexOf(w.zh)};
       });
       QZ.p={items,i:0,right:0,pick:-1,done:false,correction:true};PR.tab='quiz';render();return;

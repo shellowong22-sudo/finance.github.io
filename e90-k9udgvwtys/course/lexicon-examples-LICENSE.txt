@@ -19,3 +19,13 @@ corresponding English examples, produced locally with the Argos English to
 Chinese model (1.9). They are study aids and may contain errors. The original
 attribution and licence apply to each adapted Tatoeba example. Original
 course examples and translations are identified separately in the data.
+
+Additional bilingual pairs are from Tatoeba's directly linked English and
+Mandarin Chinese sentences (https://tatoeba.org/en/downloads), CC BY 2.0 FR.
+The course links each sentence to its author and original Tatoeba record.
+English and Chinese sentence IDs and authors are stored separately in
+lexicon-examples.js. Chinese has been converted to traditional characters
+with OpenCC and lightly localised for Hong Kong. Sentence pairs are selected
+automatically where the wording and context match. Corrections and new
+course examples are distinguished from unreviewed machine translations.
+https://creativecommons.org/licenses/by/2.0/fr/

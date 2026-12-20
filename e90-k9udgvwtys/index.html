@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c905112617">
+<meta name="app-ver" content="c905212617">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
@@ -475,7 +475,13 @@ details.aff[open]>summary::after{transform:rotate(-135deg)}
 .mday{font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px 8px}
 .marr{color:var(--muted)}
 .mfin{font-size:13.5px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);border-radius:7px;padding:3px 8px}
-.mex{font-size:14px;margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.sense-line{margin-top:10px;min-width:0;text-align:left}
+.sense-line+.sense-line{border-top:1px solid var(--line);padding-top:12px}
+.sense-line>.word-example{background:transparent;border:0;margin:5px 0 0;padding:2px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;line-height:1.55;align-items:start;max-width:100%;font-size:16px}
+.sense-line .word-example-copy{min-width:0;overflow-wrap:anywhere;font-size:16px;line-height:1.55}
+.sense-line .word-example-copy .zh{font-size:14px;line-height:1.6}
+.sense-pair.wcard{padding:14px 16px}
+.sense-pair .mfin,.sense-pair .mday,.ml-aid .sense-line>span{display:inline-block}
 .qword{font-family:var(--font-display);font-size:30px;font-weight:700;margin:6px 0 0}
 /* 金融英文讀本 */
 .bkcover,.bkhead{margin-top:14px;padding:20px 18px;border-radius:var(--radius);background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:var(--on-navy);box-shadow:var(--shadow)}
@@ -2952,16 +2958,74 @@ const FAMILY=[
  ["sign",["sign|v. 簽名","signature|n. 簽名","signal|n. 信號","significant|adj. 顯著的"]]
 ];
 /* 熟詞生義：日常意思 vs 金融意思 */
+// Headword, everyday and professional meanings, then the two bilingual examples.
 const MEANING=[
- ["interest","興趣","利息","The interest rate is 4 percent."],["share","分享","股份","He bought 1,000 shares of HSBC."],["security","安全","證券","Government securities are low risk."],["return","回來","回報","The fund's annual return was 6 percent."],
- ["position","位置","持倉；職位","We closed half of the position."],["bond","紐帶","債券","Bond prices fall when rates rise."],["yield","讓步","孳息率／收益率","The bond yield is 4.2 percent."],["capital","首都","資本","The bank raised new capital."],
- ["premium","高檔的","保費；溢價","The monthly premium is 800 dollars."],["statement","聲明","銀行結單","Your monthly statement is ready."],["balance","平衡","餘額","What's my account balance?"],["margin","邊緣","利潤率；保證金","The profit margin improved to 35 percent."],
- ["exposure","暴露","風險承擔","Our exposure to property is high."],["stock","庫存","股票","Stocks rallied today."],["option","選項","期權","He trades stock options."],["future","未來","期貨","Oil futures rose sharply."],
- ["policy","政策","保單","Please check your insurance policy."],["cover","覆蓋","承保","Does the policy cover surgery?"],["issue","問題","發行","The company will issue new bonds."],["offer","提供","發售；賣盤價","The IPO offer period ends on Friday."],
- ["listing","列表","上市","The listing is planned for May."],["note","筆記","票據","The bank issued a structured note."],["book","書","賬簿；預訂","We need to close the books by Friday."],["deal","處理","交易","The deal is worth 2 billion dollars."],
- ["volume","音量","成交量","Trading volume was low today."],["fund","資助","基金","She invests in a bond fund."],["principal","校長","本金","The principal is protected."],["mature","成熟","到期","The bond matures in 2030."],
- ["hedge","樹籬","對沖","We hedge the currency risk."],["long / short","長 / 短","看好 / 看淡（好倉 / 淡倉）","We are long Asian stocks."]
+ ["interest","興趣","利息","I have a keen interest in banking.","我對銀行業很感興趣。","How much interest will I pay over the full term?","整個貸款期我要付多少利息？"],
+ ["share","分享","股份","Could you share your screen?","可以分享一下你的螢幕嗎？","The client bought 1,000 shares at HK$20 each.","客戶以每股 20 港元買入 1,000 股。"],
+ ["security","保安","證券","Please leave your pass with security.","請把通行證交給保安。","Can I sell this security before it matures?","這項證券可以在到期前賣出嗎？"],
+ ["return","退回","投資回報","Can I return this without a receipt?","沒有收據可以退貨嗎？","Does this return include dividends?","這個回報包括股息嗎？"],
+ ["position","職位","持倉","Is the analyst position still open?","分析員的職位還在招聘嗎？","We cut our position in the stock by half.","我們把這隻股票的持倉減半了。"],
+ ["bond","情感連結","債券","I have a close bond with my sister.","我跟姐姐感情很好。","When does this bond mature?","這隻債券何時到期？"],
+ ["yield","讓路","收益率","Please yield to pedestrians at the crossing.","在過路處請讓行人先行。","What's the yield on this bond at today's price?","按今天的價格計算，這隻債券的收益率是多少？"],
+ ["capital","大寫的","資本","Does your surname start with a capital W?","你的姓氏是以大寫 W 開頭嗎？","How much capital do we need to raise?","我們需要籌集多少資本？"],
+ ["premium","高級的","保費","Is there a premium version of this app?","這個程式有高級版嗎？","Can I pay the premium monthly?","保費可以按月繳交嗎？"],
+ ["statement","聲明","銀行結單","Has the company issued a public statement?","公司發表了公開聲明嗎？","I don't recognise this payment on my statement.","我不記得月結單上有這筆付款。"],
+ ["balance","儲值卡餘額","未清償餘額","What's the balance on my Octopus card?","我的八達通還有多少餘額？","Could you confirm the outstanding balance?","能否確認一下尚未繳清的餘額？"],
+ ["margin","頁邊空白","利潤率","Please leave a wider margin on the left.","左邊請多留一點空白。","Our operating margin rose from 12% to 14%.","我們的營業利潤率由 12% 升至 14%。"],
+ ["exposure","接觸；體驗","風險敞口","I had little exposure to English at home.","我在家很少接觸英語。","How much exposure do we have to this borrower?","我們對這名借款人的風險敞口有多大？"],
+ ["stock","庫存","股票","Do you have this size in stock?","這個尺碼還有貨嗎？","Why did the stock fall after the results?","為甚麼業績公布後股價反而跌了？"],
+ ["option","選擇","期權","Is there a cheaper option?","有較便宜的選擇嗎？","When does this option expire?","這份期權何時到期？"],
+ ["future","將來","期貨（複數）","Can we meet online in future?","以後我們可以在網上開會嗎？","Oil futures rose after the announcement.","消息公布後，原油期貨上升。"],
+ ["policy","政策","保單","What's your refund policy?","你們的退款政策是怎樣的？","Does this policy cover lost luggage?","這份保單保障行李遺失嗎？"],
+ ["cover","代班","承保","Can you cover my shift tomorrow?","明天可以替我當值嗎？","Does my insurance cover dental treatment?","我的保險涵蓋牙科治療嗎？"],
+ ["issue","問題","發行","I'm having an issue with the app.","我用這個程式時遇到問題。","When will the bank issue the new bonds?","銀行何時發行新債券？"],
+ ["offer","提供","賣盤價","Do you offer home delivery?","你們提供送貨上門服務嗎？","What's the best offer for this stock?","這隻股票現在的最低賣盤價是多少？"],
+ ["listing","放租廣告","上市","Is the flat in this listing still available?","這個放租廣告裏的單位還可以租嗎？","Has the company applied for a listing in Hong Kong?","公司申請在香港上市了嗎？"],
+ ["note","筆記","票據","Let me make a note of the time.","我把時間記下來。","Who issued this structured note?","這張結構性票據是誰發行的？"],
+ ["book","預訂","賬簿（複數）","Can I book a table for two at seven?","我可以訂一張七點的雙人桌嗎？","We need to close the books by Friday.","我們最遲要在星期五結賬。"],
+ ["deal","處理","交易","I'll deal with it after lunch.","我午飯後會處理。","When do you expect the deal to close?","你預計交易何時完成？"],
+ ["volume","音量","成交量","Could you turn up the volume a little?","可以把音量調高一點嗎？","Trading volume rose to two million shares.","成交量上升至 200 萬股。"],
+ ["fund","資助","基金","How did you fund your studies?","你怎樣支付學費和生活費？","Does this fund pay a dividend every month?","這隻基金每月都派息嗎？"],
+ ["principal","校長","本金","I have a meeting with the school principal.","我約了校長見面。","How much of each payment goes towards the principal?","每次供款有多少用來償還本金？"],
+ ["mature","成熟的","到期","She's very mature for her age.","以她的年紀來說，她很成熟。","When will these bonds mature?","這些債券甚麼時候到期？"],
+ ["hedge","樹籬","對沖","Could you trim the hedge by the gate?","可以修剪一下大門旁的樹籬嗎？","How do we hedge our currency risk?","我們怎樣對沖匯率風險？"],
+ ["long / short","長／短","持有好倉／淡倉","Is it a long walk or a short one?","走過去遠不遠？","Are we long or short the index?","我們持有的是指數好倉還是淡倉？"],
+ ["quarter","一刻鐘","季度","Let's meet at a quarter to three.","我們兩點四十五分見吧。","How did sales compare with last quarter?","銷售額跟上季相比怎麼樣？"],
+ ["order","點餐","交易指令","Are you ready to order?","你們準備好點餐了嗎？","The broker filled the order at HK$35 per share.","經紀以每股 35 港元執行了這筆交易指令。"],
+ ["table","餐桌","表格","A table for two, please.","麻煩安排一張雙人桌。","The table compares fees across three funds.","表格比較了三隻基金的收費。"],
+ ["deposit","按金","存入","How much is the rental deposit?","租屋按金是多少？","I'd like to deposit this cheque, please.","我想存入這張支票。"],
+ ["charge","充電","收費","Can I charge my phone here?","我的手機可以在這裏充電嗎？","Will the bank charge a fee for this transfer?","這筆轉賬銀行會收手續費嗎？"],
+ ["credit","功勞","可用信用額","The whole team deserves credit for catching that error.","能找出那個錯誤，整個團隊都有功勞。","Could you check my available credit?","能否幫我查一下可用信用額？"],
+ ["account","網上賬號","銀行戶口","I can't sign in to my account.","我登入不了賬號。","Which account should I transfer the money to?","這筆錢應該轉到哪個戶口？"],
+ ["due","應交的","到期應付的","When is the report due?","報告甚麼時候要交？","Your next payment is due on Friday.","下一筆款項星期五到期。"],
+ ["term","學期","期限","When does the new term start?","新學期何時開始？","Can I choose a shorter loan term?","我可以選較短的貸款期嗎？"],
+ ["settle","結賬","交收","Can I settle the bill by card?","可以刷卡結賬嗎？","When will this trade settle?","這筆交易何時交收？"],
+ ["rate","收費標準","利率","What's the hourly rate for this room?","這個房間每小時收費多少？","Is the interest rate fixed for the first year?","首年的利率是固定的嗎？"],
+ ["exchange","換貨","兌換","Can I exchange this for a larger size?","我可以換大一個碼嗎？","Where can I exchange US dollars for Hong Kong dollars?","我可以在哪裏把美元兌換成港元？"],
+ ["bill","賬單","短期票據","Could we have the bill, please?","可以結賬嗎？","When does this Treasury bill mature?","這張短期國庫券何時到期？"],
+ ["branch","分店","分行","Is your Mong Kok branch open on Sundays?","你們旺角分店星期日有營業嗎？","Do I need to visit a branch in person?","我需要親自去分行嗎？"],
+ ["call","打電話","認購期權","Can I call you back in ten minutes?","我十分鐘後回電給你好嗎？","What's the strike price of this call option?","這份認購期權的行使價是多少？"],
+ ["forecast","天氣預報","預測","The forecast says it'll rain after lunch.","天氣預報說午飯後會下雨。","How do you forecast next quarter's revenue?","你怎樣預測下一季的收入？"],
+ ["project","項目","預計","When does the project start?","項目何時開始？","We project higher demand next year.","我們預計明年的需求會增加。"],
+ ["spread","塗抹","差價","Can you spread some butter on my toast?","能幫我在多士上塗點牛油嗎？","Has the bid-ask spread widened today?","今天買賣差價擴大了嗎？"]
 ];
+const MEANING_INDEX=new Map(MEANING.map(m=>[m[0],m]));
+function meaningLine(m,work){
+  const i=work?5:3,term=m[0].split(' / ')[0];
+  return '<div class="sense-line"><span class="'+(work?'mfin':'mday')+'">'+(work?'金融':'日常')+' · '+esc(m[work?2:1])+'</span>'+
+    wordExample({en:term,k:term,ex:m[i],exzh:m[i+1]},false)+'</div>';
+}
+// Link each card to its other setting, including the dictionary version of the word.
+const everydayBank=new Set('book table order project future share quarter balance volume bill forecast'.split(' '));
+const everydayLessons=new Set('bill book call call::phone credit exchange forecast order policy position project quarter share table'.split(' '));
+function compareUsage(w){
+  const name=w.en.toLowerCase(),m=MEANING_INDEX.get(name);
+  if(!m)return '';
+  const inBank=w.rank||COURSE_LEXICON.find(name)?.ex===w.ex;
+  const daily=inBank?everydayBank.has(name):everydayLessons.has(w.k||name);
+  const work=w.ex===m[3]||(w.ex!==m[5]&&daily);
+  return meaningLine(m,work);
+}
 
 /* 補充語法點（補齊語法體系）：c = GCAT 分類序號；gx 第 0 個選項為正確答案（程式會打亂順序） */
 const GEX=[
@@ -5443,15 +5507,16 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/feedback.js?v=c903112612"></script>
 <script src="course/vocabulary.js"></script>
 <script src="course/sequence.js?v=c905112617"></script>
-<script src="course/recall.js?v=c905112617"></script>
+<script src="course/recall.js?v=c905212617"></script>
 <script src="course/briefings.js?v=c905112617"></script>
 <script src="course/fieldwork.js?v=c905112617"></script>
 <script src="course/discovery.js?v=c905112617"></script>
 <script src="course/term-examples.js?v=c905112617"></script>
-<script src="course/lexicon-data.js?v=c905112617"></script>
-<script src="course/lexicon-examples.js?v=c905112617"></script>
-<script src="course/lexicon.js?v=c905112617"></script>
-<script src="course/memory.js?v=c905112617"></script>
+<script src="course/lexicon-data.js?v=c905212617"></script>
+<script src="course/lexicon-examples.js?v=c905212617"></script>
+<script src="course/lexicon.js?v=c905212617"></script>
+<script src="course/word-usage.js?v=c905212617"></script>
+<script src="course/memory.js?v=c905212617"></script>
 <script src="course/grammar-lab.js?v=c905112617"></script>
 <script src="course/read-focus.js?v=c904712616"></script>
 <script src="course/transfer-foundation.js"></script>
@@ -5609,8 +5674,9 @@ function dailyThemes(n){
 }
 function ipaOf(en){try{return (typeof IPA_MAP==='object'&&IPA_MAP&&IPA_MAP[String(en).toLowerCase()])||''}catch(e){return ''}}
 function dlgOf(n,w){return L[n]?(w===1?(L[n].dlg2||[]):L[n].dlg):[]}
+WORD_USAGE.apply(themeDays(DAY_COUNT),L,IPA_MAP);
 const WMAP={};
-themeDays(DAY_COUNT).forEach(function(d){L[d].themes.forEach(function(w){const k=w.en.toLowerCase();if(!WMAP[k])WMAP[k]={en:w.en,zh:w.zh,day:d,ex:w.ex||'',exzh:w.exzh||''}})});
+themeDays(DAY_COUNT).forEach(d=>L[d].themes.forEach(w=>{if(!WMAP[w.k])WMAP[w.k]={...w,day:d}}));
 /* 讀本關鍵詞：可以加入單詞卡（例句取自該章第一次出現嘅句子） */
 const BKW={};
 try{BOOK.forEach(function(c){const sents=[];c.s.forEach(function(it){if(it[0]==='p')splitSentences(it[1]).forEach(function(x){sents.push(x)});if(it[0]==='b')splitSentences(it[2]).forEach(function(x){sents.push(x)})});
@@ -5622,7 +5688,7 @@ function balanceReading(r,seed){try{if(!r||!Array.isArray(r.q)||r.bal)return;con
   r.q=r.q.map(function(q,i){const a=q[4]+1;if(!(a>=1&&a<=3))return q;if(q[1]==='True'&&q[2]==='False'&&q[3]==='Not given')return q;const t=PAT[(seed+i)%PAT.length],ok=q[a],rest=[1,2,3].filter(function(k){return k!==a}).map(function(k){return q[k]}),o=[];let j=0;for(let k=0;k<3;k++)o.push(k===t?ok:rest[j++]);return [q[0],o[0],o[1],o[2],t].concat(q.slice(5))});r.bal=1}catch(e){}}
 lessonDaysIn(1,DAY_COUNT).forEach(function(d){if(L[d].read)balanceReading(L[d].read,d)});
 try{if(typeof READ==='object'&&READ)Object.keys(READ).forEach(function(k){balanceReading(READ[k],+k+4)})}catch(e){}
-function wordsOf(days,daily=false){const seen={},r=[];days.forEach(function(d){if(!L[d])return;(daily?L[d].themes:L[d].words).forEach(function(w){const k=w.en.toLowerCase();if(!seen[k]){seen[k]=1;r.push({en:w.en,zh:w.zh,day:d,k:k})}})});return r}
+function wordsOf(days,daily=false){const seen={},r=[];days.forEach(function(d){if(!L[d])return;(daily?L[d].themes:L[d].words).forEach(function(w){const k=w.k||w.en.toLowerCase();if(!seen[k]){seen[k]=1;r.push({...w,day:d,k})}})});return r}
 function sentsOf(days,withDlg){const r=[];days.forEach(function(d){if(!L[d])return;L[d].sents.forEach(function(s){r.push({en:s.en,zh:s.zh,day:d})});if(withDlg){L[d].dlg.concat(L[d].dlg2||[]).forEach(function(l){r.push({en:l.en,zh:l.zh,day:d})})}});return r}
 
 const BLOCKS=[
@@ -6374,23 +6440,24 @@ function wordExample(w,record){
   }
   marked+=esc(w.ex.slice(end));
   const credit=/^[1-9][0-9]*$/.test(w.exId)?'<a class="word-example-credit" href="https://tatoeba.org/en/sentences/show/'+esc(w.exId)+'" target="_blank" rel="noopener noreferrer">Tatoeba'+(w.exAuthor?' · '+esc(w.exAuthor):'')+'</a>':'';
+  const translated=/^[1-9][0-9]*$/.test(w.zhId)?'<a class="word-example-credit" href="https://tatoeba.org/en/sentences/show/'+esc(w.zhId)+'" target="_blank" rel="noopener noreferrer">中文 · '+esc(w.zhAuthor)+'</a>':'';
   return '<div class="word-example"><div class="word-example-copy"><span lang="en">'+marked+'</span>'+
-    (w.exzh?w.machine?'<details class="zh gloss"><summary>參考譯文 · 機譯</summary>'+esc(w.exzh)+'</details>':'<span class="zh">'+esc(w.exzh)+'</span>':'')+credit+
+    (w.exzh?w.machine?'<details class="zh gloss"><summary>參考譯文 · 機譯</summary>'+esc(w.exzh)+'</details>':'<span class="zh">'+esc(w.exzh)+translated+'</span>':'')+credit+
     '</div><div class="acts"><button class="ic" data-say="'+esc(w.ex)+'" aria-label="朗讀例句" title="朗讀例句">'+ICON.spk+'</button>'+
     (record?micBtn(w.ex,w.exzh):'')+'</div></div>';
 }
 function wordRow(w,compact,n){
-  const ip=ipaOf(w.en),key=w.en.toLowerCase(),known=WMAP[key],f=n&&known;
+  const ip=w.ipa||ipaOf(w.en),key=w.k||w.en.toLowerCase(),known=WMAP[key],f=n&&known;
   const sample=w.ex?w:known?.ex?known:typeof COURSE_LEXICON==='undefined'?null:COURSE_LEXICON.find(key);
   const rv=f&&f.day<n?' <span class="rv" title="第 '+f.day+' 天學過，今天在新場景複習">複習</span>':'';
   return '<div class="wrow"><div class="txt"><div class="en"><span lang="en">'+esc(w.en)+'</span>'+(ip?'<span class="ipa">/'+esc(ip)+'/</span>':'')+rv+'</div><div class="zh">'+esc(w.zh)+'</div></div>'+
-    '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh)+'</div>'+(sample?.ex?wordExample({...sample,en:w.en},!compact):'')+(compact?'':MEMORY.aid(w))+'</div>';
+    '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh,key)+'</div>'+(sample?.ex?wordExample({...sample,en:w.en},!compact):'')+(compact?'':MEMORY.aid(w))+'</div>';
 }
 const vocabDetailsOpen=new Set();
 function vocabDetailsAttrs(key){return ' data-vocab-details="'+key+'"'+(vocabDetailsOpen.has(key)?' open':'')}
 function dailyTopicWords(n){
   const type=typeOf(n),compact=type!=='lesson';
-  const focus=new Set(MEMORY.levels(n)[0].map(w=>w.k));const words=dailyThemes(n).filter(w=>!focus.has(w.en.toLowerCase()));
+  const focus=new Set(MEMORY.levels(n)[0].map(w=>w.k));const words=dailyThemes(n).filter(w=>!focus.has(w.k||w.en.toLowerCase()));
   const title=compact?(type==='test'?'本階段主題複習':'本輪主題複習'):'更多主題搭配';
   const extension=compact?[]:words.filter(w=>w.extension);
   const core=extension.length?words.filter(w=>!w.extension):words;
@@ -6409,12 +6476,12 @@ function lexiconWordRows(words,day,courseList){
     return '<div class="wrow" id="lex-word-'+esc(w.k)+'" data-rank="'+esc(w.rank)+'" tabindex="-1"><div class="txt"><div class="en"><span lang="en">'+esc(w.en)+'</span>'+
       (w.ipa?'<span class="ipa">/'+esc(w.ipa)+'/</span>':'')+(courseList?'':'<span class="small muted">'+w.rank.toLocaleString('en-HK')+'</span>')+
       '</div><div class="zh">'+esc(w.zh)+(w.alias?'<div class="small muted">亦見拼寫 <span lang="en">'+esc(w.alias)+'</span></div>':'')+
-      '</div></div><div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh)+'</div>'+wordExample(w,false)+MEMORY.aid(w)+'</div>';
+      '</div></div><div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh,w.k,true)+'</div>'+wordExample(w,false)+MEMORY.aid(w)+'</div>';
   }).join('')+'</div><nav class="vocab-pager" aria-label="詞表分頁">'+
   '<button class="btn" data-act="lex-page" data-day="'+day+'" data-target="'+Math.max(0,offset-limit)+'"'+(offset?'':' disabled')+'>‹ 上一批</button>'+
   '<span class="small muted">'+(offset+1)+'–'+next+' / '+words.length+'</span>'+
   '<button class="btn" data-act="lex-page" data-day="'+day+'" data-target="'+next+'"'+(next<words.length?'':' disabled')+'>下一批 ›</button></nav>'+
-  '<p class="lex-sources small muted"><a href="course/lexicon-examples-LICENSE.txt?v=c905112617" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p>';
+  '<p class="lex-sources small muted"><a href="course/lexicon-examples-LICENSE.txt?v=c905212617" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p>';
 }
 function dailyLexiconList(day){
   return MEMORY.wordList(day);
@@ -6600,9 +6667,15 @@ function cardFinish(n){
 }
 
 /* 詞彙測驗（選擇題） */
+// Give enough context to distinguish two valid meanings, without revealing the translation.
+function sensePrompt(w){
+  if(!WORD_USAGE.multiple(w.en))return '';
+  const text=w.ex||WMAP[w.k]?.ex;
+  return text?'<p lang="en" class="ml-clue">'+esc(text)+'</p>':'';
+}
 function buildQuiz(words,count){
   const pool=words.filter(function(w){return w.zh});const items=shuffle(pool).slice(0,Math.min(count,pool.length));
-  return {items:items.map(function(w){const others=shuffle([...new Set(pool.map(o=>o.zh).filter(zh=>zh!==w.zh))]).slice(0,3);const opts=shuffle(others.concat([w.zh]));return {w:w,opts:opts,ans:opts.indexOf(w.zh)}}),i:0,right:0,pick:-1,done:false};
+  return {items:items.map(function(w){const others=shuffle([...new Set(pool.filter(o=>favKey(o.en)!==favKey(w.en)).map(o=>o.zh).filter(zh=>zh!==w.zh))]).slice(0,3);const opts=shuffle(others.concat([w.zh]));return {w:w,opts:opts,ans:opts.indexOf(w.zh)}}),i:0,right:0,pick:-1,done:false};
 }
 function cardQuiz(id,words,count,title){
   const q=QZ[id];const best=q?.correction?null:S.quiz[id];if(q?.correction){title='錯詞複測';count=q.items.length}
@@ -6612,7 +6685,7 @@ function cardQuiz(id,words,count,title){
     if(q.correction)return h+'<p>答對 '+q.right+' / '+q.items.length+' 題。</p><button class="btn" data-act="ptab" data-tab="mis">返回錯題本</button></section>';
     h+='<div style="text-align:center"><div class="score '+scoreClass(pct)+'">'+pct+'%</div><p>答對 '+q.right+' / '+q.items.length+'</p><button class="btn jade" data-act="qz-start" data-id="'+id+'" data-count="'+count+'">再測一次</button></div>';return h+'</section>'}
   const it=q.items[q.i];
-  h+='<p class="small muted" style="margin:0">第 '+(q.i+1)+' / '+q.items.length+' 題 · 已答對 '+q.right+'</p><div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="font-family:var(--font-display);font-size:26px;font-weight:700">'+esc(it.w.en)+'</span>'+sayBtn(it.w.en)+'</div><div class="opts">';
+  h+='<p class="small muted" style="margin:0">第 '+(q.i+1)+' / '+q.items.length+' 題 · 已答對 '+q.right+'</p><div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="font-family:var(--font-display);font-size:26px;font-weight:700">'+esc(it.w.en)+'</span>'+sayBtn(it.w.en)+'</div>'+sensePrompt(it.w)+'<div class="opts">';
   it.opts.forEach(function(o,oi){let cls='opt';if(q.pick>=0){if(oi===it.ans)cls+=' right';else if(oi===q.pick)cls+=' wrong'}h+='<button class="'+cls+'" data-act="qz-ans" data-id="'+id+'" data-o="'+oi+'"'+(q.pick>=0?' disabled':'')+'>'+esc(o)+'</button>'});
   h+='</div>';
   if(q.pick>=0){
@@ -6680,7 +6753,7 @@ function srcBar(kind){
 }
 function buildCards(today,info){
   const ready=k=>wordReady(k,today);let keys;
-  if(PR.src==='day'&&PR.day)keys=dailyThemes(PR.day).map(w=>w.en.toLowerCase()).filter(ready);
+  if(PR.src==='day'&&PR.day)keys=dailyThemes(PR.day).map(w=>w.k||w.en.toLowerCase()).filter(ready);
   else if(PR.src==='lexicon'&&PR.day)keys=MEMORY.plan(PR.day,undefined,info);
   else if(PR.src==='all')keys=shuffle(info.pool.map(w=>w.k).filter(ready)).slice(0,60);
   else if(PR.src==='fav')keys=favDue(today);
@@ -6692,9 +6765,16 @@ function buildCards(today,info){
 function flashcardWord(key){
   const lex=typeof COURSE_LEXICON==='undefined'||!key?null:COURSE_LEXICON.find(key);
   const known=WMAP[key];
-  if(PR.src==='lexicon'){const focus=MEMORY.focusWord(PR.day,key);if(focus)return focus}
+  if(PR.src==='lexicon'){
+    const focus=MEMORY.focusWord(PR.day,key);
+    if(focus)return focus;
+    if(lex?.k===key&&lex.day===PR.day)return lex;
+  }
+  if((PR.src==='fav'||PR.src==='due')&&S.fav[key]?.src&&String(S.fav[key].src).match(/^d\d+$/)&&S.fav[key]?.ex){
+    const f=S.fav[key];return {...known,...f,day:+f.src.slice(1),k:key,exzh:f.exzh||(known?.ex===f.ex?known.exzh:''),answerForm:f.answerForm||(known?.ex===f.ex?known.answerForm:null)};
+  }
   const handout=typeof STUDY!=='undefined'&&(PR.src==='learn'||PR.src==='study'||PR.src==='fav'||PR.src==='due')&&(STUDY.source(S.fav[key]?.src)||/^atlas\d+$/.test(S.fav[key]?.src));
-  const word=handout?S.fav[key]:PR.src==='lexicon'&&lex&&lex.k===key?lex:known||S.fav[key]||lex||{en:key,zh:''};
+  const word=handout?S.fav[key]:known||S.fav[key]||lex||{en:WORD_USAGE.base(key),zh:''};
   if(word.ex)return word;
   const sample=lex?.ex?lex:known;
   return sample?.ex?{...word,ex:sample.ex,exzh:sample.exzh,exId:sample.exId,exAuthor:sample.exAuthor,machine:sample.machine}:word;
@@ -6740,7 +6820,8 @@ function pCards(){
   h+=MEMORY.cardMeta(source+(fav?' · ★ 收藏':''));
   const longest=Math.max(12,...w.en.split(/\s+/).map(t=>t.length));
   h+='<div class="flash ml-word"><div class="big" lang="en" style="--word-length:'+longest+'">'+esc(w.en)+'</div>'+(ip?'<div class="ipa">/'+esc(ip)+'/</div>':'')+
-    '<div class="acts">'+sayBtn(w.en)+sayBtn(w.en,true)+favBtn(w.en,w.zh)+'</div>';
+    '<div class="acts">'+sayBtn(w.en)+sayBtn(w.en,true)+favBtn(w.en,w.zh,k)+'</div>';
+  if(!FC.show)h+=sensePrompt({...w,k});
   if(FC.show)h+='<div class="ans">'+(w.zh?esc(w.zh):'<span class="muted" style="font-size:15px">（未有中文解釋，可以喺「收藏」頁補上）</span>')+'</div>'+
     (fav?.note?'<div class="ml-note muted">'+esc(fav.note)+'</div>':'')+wordExample(w,false) +MEMORY.aid(w)+(w.bk&&bkById(w.bk)?'<a class="ml-link" href="#lib-book-'+esc(w.bk)+'">回到原章節 ›</a>':'');
   if(FC.show&&typeof STUDY!=='undefined'&&STUDY.source(w.src))h+='<div class="small muted">來自'+favSrcLink(w.src)+'</div>';
@@ -7186,7 +7267,7 @@ function act(a,ds,el){
   case 'import-data-confirm':{
     if(!pendingImport)break;
     const incoming=pendingImport;pendingImport=null;closeSheet();
-    S=migrate(incoming);clearGrammarSession();save();toast('匯入成功，當前第 '+S.cur+' 天');FC=null;DT=null;TK=null;renderKeep();break}
+    S=migrate(incoming);clearGrammarSession();favInit();save();toast('匯入成功，當前第 '+S.cur+' 天');FC=null;DT=null;TK=null;renderKeep();break}
   case 'blk':{const d=S.done[n]||(S.done[n]={});if(!d[ds.k]&&!pgConfirm(n,ds.k))break;d[ds.k]=d[ds.k]?0:1;if(d[ds.k]){S.log[dkey()]=1;S.max=Math.max(S.max,n)}save();renderKeep();
     if(blocksDone(n)===blocksFor(n).length&&!S.fin[n])toast(blocksFor(n).length+' 個學習步驟已完成，點「完成第 '+n+' 天」');break}
   case 'setcur':S.cur=n;S.max=Math.max(S.max,n);save();toast('已設為當前學習日：第 '+n+' 天');go('today');break;
@@ -8177,19 +8258,24 @@ function localTalkFree(id,o){
 function favKey(en){return String(en||'').trim().toLowerCase()}
 function favOn(en){return !!(S.fav&&S.fav[favKey(en)])}
 function favKeys(){const f=S.fav||{};return Object.keys(f).sort(function(a,b){return (f[b].t||0)-(f[a].t||0)})}
-function favWmap(k,f){const w=WMAP[k];if(w&&!w.fav)return;const bk=/^c\d+$/.test(f.src||'')?f.src:'',dm=/^d(\d+)$/.exec(f.src||'');WMAP[k]={en:f.en,zh:f.zh||'',day:dm?+dm[1]:0,bk:bk,ex:f.ex||'',exzh:'',fav:1}}
-function favBtn(en,zh){const on=favOn(en),label=isBookView()?(on?'Remove saved word':'Save word'):(on?'取消收藏':'收藏');
-  return '<button class="ic fav'+(on?' on':'')+'" data-act="fav" data-en="'+esc(en)+'" data-zh="'+esc(zh||'')+'" aria-pressed="'+on+'" aria-label="'+label+'" title="'+label+'">'+(on?'★':'☆')+'</button>'}
+function favWmap(k,f){const w=WMAP[k];if(w&&!w.fav)return;const bk=/^c\d+$/.test(f.src||'')?f.src:'',dm=/^d(\d+)$/.exec(f.src||'');WMAP[k]={en:f.en,zh:f.zh||'',day:dm?+dm[1]:0,bk:bk,ex:f.ex||'',exzh:f.exzh||'',machine:f.machine,exId:f.exId,exAuthor:f.exAuthor,zhId:f.zhId,zhAuthor:f.zhAuthor,ipa:f.ipa,answerForm:f.answerForm,fav:1}}
+function favBtn(en,zh,key=favKey(en),bank=false){const on=!!S.fav?.[key],label=isBookView()?(on?'Remove saved word':'Save word'):(on?'取消收藏':'收藏');
+  return '<button class="ic fav'+(on?' on':'')+'" data-act="fav" '+(bank?'data-bank="1" ':'')+'data-key="'+esc(key)+'" data-en="'+esc(en)+'" data-zh="'+esc(zh||'')+'" aria-pressed="'+on+'" aria-label="'+label+'" title="'+label+'">'+(on?'★':'☆')+'</button>'}
 function favToggle(en,zh,el){
-  const k=favKey(en);if(!k)return;
+  const k=el?.dataset?.key||favKey(en);if(!k)return;
   const english=isBookView();
   if(S.fav&&S.fav[k]){favRemove(k);toast(english?'Saved word removed':'已取消收藏')}
-  else{const w=(view==='day'&&viewArg?MEMORY.levels(+viewArg)[0].find(t=>t.k===k):null)||WMAP[k]||COURSE_LEXICON.find(k)||{};favAdd({en:String(en).trim(),zh:String(zh||'').trim()||w.zh||'',ex:w.ex||'',src:english&&viewArg?.startsWith('book-c')?viewArg.slice(5):w.bk||(w.day?'d'+w.day:'')});toast(english?'Word saved for review':'★ 已收藏：'+String(en).trim()+'（已排入複習）')}
+  else{
+    const day=view==='day'&&+viewArg;
+    const visible=day&&(MEMORY.levels(day)[0].find(t=>t.k===k)||L[day]?.themes.find(t=>t.k===k));
+    const card=view==='practice'&&PR.tab==='cards'&&FC?.keys?.[FC.i]===k&&flashcardWord(k);
+    const w=(el?.dataset?.bank==='1'&&COURSE_LEXICON.find(k))||(visible&&{...visible,day})||card||WMAP[k]||COURSE_LEXICON.find(k)||{};
+    favAdd({key:k,answerForm:w.answerForm,ipa:w.ipa,exzh:w.exzh,machine:w.machine,exId:w.exId,exAuthor:w.exAuthor,zhId:w.zhId,zhAuthor:w.zhAuthor,en:String(en).trim(),zh:String(zh||'').trim()||w.zh||'',ex:w.ex||'',src:english&&viewArg?.startsWith('book-c')?viewArg.slice(5):w.bk||(w.day?'d'+w.day:'')});toast(english?'Word saved for review':'★ 已收藏：'+String(en).trim()+'（已排入複習）')}
   if(view==='practice'&&PR.tab==='fav')renderKeep();
 }
 function favRowHTML(k,t){const f=S.fav[k],ip=f.ipa||ipaOf(f.en),c=S.srs[k],src=favSrcLink(f.src);
   const st=wordReady(k,t)?'<span class="pill red xs">今日溫</span>':'<span class="pill grey xs">'+MEMORY.when(c)+'</span>';
-  return '<div class="row favrow"><div class="txt"><div class="en">'+esc(f.en)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+' '+st+'</div><div class="zh">'+(f.zh?esc(f.zh):'<span class="muted">未有解釋 · 撳 ✎ 補上</span>')+'</div>'+(f.ex?'<div class="ex">'+favExHTML(f.ex,f)+'</div>':'')+(src?'<div class="small muted">來自'+src+'</div>':'')+'</div><div class="acts">'+sayBtn(f.en)+'<button class="ic" data-act="fav-edit" data-k="'+esc(k)+'" aria-label="編輯解釋" title="編輯解釋">✎</button>'+favBtn(f.en,f.zh)+'</div></div>'}
+  return '<div class="row favrow"><div class="txt"><div class="en">'+esc(f.en)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+' '+st+'</div><div class="zh">'+(f.zh?esc(f.zh):'<span class="muted">未有解釋 · 撳 ✎ 補上</span>')+'</div>'+(f.ex?'<div class="ex">'+favExHTML(f.ex,f)+'</div>':'')+(src?'<div class="small muted">來自'+src+'</div>':'')+'</div><div class="acts">'+sayBtn(f.en)+'<button class="ic" data-act="fav-edit" data-k="'+esc(k)+'" aria-label="編輯解釋" title="編輯解釋">✎</button>'+favBtn(f.en,f.zh,k)+'</div></div>'}
 function pFav(){
   const ks=favKeys();
   if(!ks.length)return '<section class="card"><h2 class="sec-h">我的收藏 <span class="tag">生詞本</span></h2><p style="margin:0">未有收藏。收藏方法：</p><ul class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>喺<b>金融讀本、閱讀文章、對話、例句</b>入面，<b>長按</b>任何唔識嘅英文單詞（電腦可撳右鍵），即刻收藏。</li><li>喺單詞旁邊撳 <b>☆</b> 都得。</li><li>收藏咗嘅詞會按記憶曲線（按記憶程度由 10 分鐘至 90 天）提你複習。</li></ul><div class="btns"><a class="btn pri" href="#lib-book">去讀金融讀本</a></div></section>';
@@ -8202,8 +8288,26 @@ function pFav(){
   h+='<section class="card"><div class="rows">'+ks.map(function(k){return favRowHTML(k,t)}).join('')+'</div></section>';
   return h;
 }
-function favInit(){try{if(!S.fav||typeof S.fav!=='object'||Array.isArray(S.fav))S.fav={};const t=dnum();Object.keys(S.fav).forEach(function(k){const f=S.fav[k];if(!f||typeof f!=='object'||!f.en){delete S.fav[k];return}
+function restoreTopicFavorites(){
+  for(const [key,f] of Object.entries(S.fav)){
+    if(typeof f?.en!=='string'||!f.en||key!==favKey(f.en)||!WORD_USAGE.multiple(f.en))continue;
+    const day=/^d(\d+)$/.exec(f.src||'');
+    const w=day&&L[+day[1]]?.themes.find(x=>x.sense&&favKey(x.en)===key);
+    if(!w||S.fav[w.k]||!f.ex&&f.zh!==w.zh)continue;
+    if(f.zh!==w.zh&&f.ex!==w.ex&&(!f.ex||hashStr(f.ex)!==w.previous))continue;
+    S.fav[w.k]={...f,ex:f.ex||w.ex,ipa:f.ipa||w.ipa};
+    delete S.fav[key];
+    // Copy a dated grade only when the saved card identifies the later sense.
+    if(S.srs[key]&&!S.srs[w.k]&&(f.zh===w.zh||f.ex===w.ex)&&MEMORY.seen(S.srs[key])){
+      S.srs[w.k]={...S.srs[key]};
+    }else if(S.srs[key]&&!MEMORY.seen(S.srs[key])&&!S.srs[key].at&&!S.srs[w.k]){
+      S.srs[w.k]=S.srs[key];delete S.srs[key];
+    }
+  }
+}
+function favInit(){try{if(!S.fav||typeof S.fav!=='object'||Array.isArray(S.fav))S.fav={};restoreTopicFavorites();const t=dnum();Object.keys(S.fav).forEach(function(k){const f=S.fav[k];if(!f||typeof f!=='object'||!f.en){delete S.fav[k];return}
     if(/^book-hull-\d+$/.test(f.src)&&typeof COMPANION!=='undefined')f.zh=COMPANION.hullMeaning(f.en,f.zh);
+    if(/^d\d+$/.test(f.src||''))WORD_USAGE.refreshSaved(k,f,+f.src.slice(1));
     favWmap(k,f);if(!S.srs[k])S.srs[k]={b:0,d:t}});FWV++}catch(e){}}
 
 /* ---------- 記住上次去到邊：頁面、捲動位置、練習分頁（只存喺本機） ---------- */
@@ -8716,7 +8820,7 @@ function buildIndex(){
   const r=[],seenW={},seenS={};
   function addS(type,en,zh,d){const k=type+'|'+en;if(!en||seenS[k])return;seenS[k]=1;r.push({t:type,en:en,zh:zh||'',d:d,l:(en+' '+(zh||'')).toLowerCase()})}
   lessonDaysIn(1,DAY_COUNT).forEach(function(d){const l=L[d];
-    l.words.forEach(function(w){const k=w.en.toLowerCase();if(seenW[k])return;seenW[k]=1;r.push({t:'w',en:w.en,zh:w.zh,ex:w.ex||'',d:WMAP[k]?.day||d,l:(w.en+' '+w.zh+' '+(w.ex||'')).toLowerCase()})});
+    l.words.forEach(function(w){const k=w.k||w.en.toLowerCase();if(seenW[k])return;seenW[k]=1;r.push({t:'w',k,ipa:w.ipa,en:w.en,zh:w.zh,ex:w.ex||'',d:WMAP[k]?.day||d,l:(w.en+' '+w.zh+' '+(w.ex||'')).toLowerCase()})});
     l.sents.forEach(function(s){addS('s',s.en,s.zh,d)});
     (l.pt||[]).forEach(function(p){p.subs.forEach(function(x){addS('s',p.p.replace('{x}',x),p.zh,d)})});
     (l.tr||[]).forEach(function(t){addS('s',t.en,t.zh,d+1)});
@@ -8755,7 +8859,7 @@ function searchResults(q){
       sayBtn(w.en)+'<button class="btn" data-act="lex-open-term" data-word="'+esc(w.k)+'">第 '+w.day+' 組</button></div></div>';
   }).join('')+'</div>';
   if(G.u.length)h+='<div class="grp">介詞、冠詞與搭配 · '+G.u.length+'</div><div class="rows">'+G.u.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+'</div></div><div class="acts"><a class="btn" href="'+esc(x.h)+'">查看用法</a></div></div>'}).join('')+'</div>';
-  if(G.w.length)h+='<div class="grp">單詞 · '+G.w.length+'</div><div class="rows">'+G.w.slice(0,lim).map(function(x){const ip=ipaOf(x.en);return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div>'+(x.ex?'<div class="ex">'+hlText(x.ex,q)+'</div>':'')+'</div><div class="acts">'+sayBtn(x.en)+(x.ex?sayBtn(x.ex,true):'')+favBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
+  if(G.w.length)h+='<div class="grp">單詞 · '+G.w.length+'</div><div class="rows">'+G.w.slice(0,lim).map(function(x){const ip=x.ipa||ipaOf(x.en);return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div>'+(x.ex?'<div class="ex">'+hlText(x.ex,q)+'</div>':'')+'</div><div class="acts">'+sayBtn(x.en)+(x.ex?sayBtn(x.ex,true):'')+favBtn(x.en,x.zh,x.k)+'</div></div>'}).join('')+'</div>';
   if(G.s.length)h+='<div class="grp">句子 · '+G.s.length+'</div><div class="rows">'+G.s.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div></div><div class="acts">'+sayBtn(x.en)+micBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
   if(G.c.length)h+='<div class="grp">對話 · '+G.c.length+'</div><div class="rows">'+G.c.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh,q)+' · <a href="#day-'+x.d+'">第 '+x.d+' 天</a></div></div><div class="acts">'+sayBtn(x.en)+micBtn(x.en,x.zh)+'</div></div>'}).join('')+'</div>';
   if(G.g.length)h+='<div class="grp">語法 · '+G.g.length+'</div><div class="rows">'+G.g.slice(0,lim).map(function(x){return '<div class="row"><div class="txt"><div class="en">'+hlText(x.en,q)+'</div><div class="zh">'+hlText(x.zh.slice(0,80),q)+'…</div></div><div class="acts"><a class="btn" href="#gram-'+x.d+'">第 '+x.d+' 天</a></div></div>'}).join('')+'</div>';
@@ -8840,8 +8944,8 @@ function rootsPage(){
       f[1].map(function(x){const p=x.split('|'),m=(p[1]||'').match(/^([a-z./]+)\s*(.*)$/),pos=m?m[1]:'',zh=m?m[2]:p[1],k=POS_K[pos]||'r';return '<span class="chip '+k+'"><b>'+esc(p[0])+'</b><i>'+esc((pos?pos+' ':'')+zh)+'</i></span>'}).join('<span class="plus">→</span>')+'</div></div>'});
     return h+'</div></section>'}
   if(RTAB==='mean'){
-    h+='<section class="card"><p class="small muted" style="margin:0 0 8px">這些是你早就認識的簡單詞，但在金融工作中意思完全不同。聽到時要立刻切換到金融意思。</p><div class="wgrid">';
-    MEANING.forEach(function(m){h+='<div class="wcard"><div class="wtop"><div class="wtxt"><b class="ww">'+esc(m[0])+'</b></div>'+sayBtn(pplain(m[0]).replace(' / ',' '))+'</div><div class="mcmp"><span class="mday">日常：'+esc(m[1])+'</span><span class="marr">→</span><span class="mfin">金融：'+esc(m[2])+'</span></div><div class="mex">'+esc(m[3])+' '+sayBtn(m[3])+'</div></div>'});
+    h+='<section class="card"><p class="small muted" style="margin:0 0 8px">先聽日常用法，再聽金融用法。留意哪個搭配改變了詞義。</p><div class="wgrid">';
+    MEANING.forEach(m=>{h+='<div class="wcard sense-pair"><div class="wtop"><div class="wtxt"><b class="ww">'+esc(m[0])+'</b></div>'+sayBtn(pplain(m[0]).replace(' / ',' '))+'</div>'+meaningLine(m,false)+meaningLine(m,true)+'</div>'});
     return h+'</div></section>'}
   return h+rootQuiz();
 }
@@ -9258,7 +9362,7 @@ function lpwLookup(w){const d=lpwDict(),fs=lpwForms(w);for(let i=0;i<fs.length;i
 function lpwFavKeyOf(w){
   const f=S.fav||{},lw=String(w||'').toLowerCase().replace(/’/g,"'");if(f[lw])return lw;
   const fs=lpwForms(w);for(let i=0;i<fs.length;i++)if(f[fs[i]])return fs[i];
-  const ks=Object.keys(f);for(let i=0;i<ks.length;i++){const x=f[ks[i]];if(x&&x.w&&String(x.w).toLowerCase()===lw)return ks[i]}
+  const ks=Object.keys(f);for(let i=0;i<ks.length;i++){const x=f[ks[i]];if(x&&((x.w&&String(x.w).toLowerCase()===lw)||(x.en&&fs.includes(favKey(x.en)))))return ks[i]}
   return '';
 }
 /* 原文寫法 → 收藏用寫法：縮寫保留大寫（HKMA、IPO），其餘轉細楷 */
@@ -9309,19 +9413,22 @@ function lpwPhrase(T,g,terms){
 /* ---------- 收藏資料 ---------- */
 function favDue(today=dnum()){return favKeys().filter(k=>wordReady(k,today))}
 function favSyncBtns(k){if(typeof LEARN!=='undefined')LEARN.sync();if(typeof COMPANION!=='undefined')COMPANION.sync();if(typeof STUDY!=='undefined')STUDY.sync();const on=!!(S.fav&&S.fav[k]),label=isBookView()?(on?'Remove saved word':'Save word'):(on?'取消收藏':'收藏');
-  document.querySelectorAll('button.fav').forEach(function(b){if(favKey(b.getAttribute('data-en'))!==k)return;b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.setAttribute('title',label)})}
+  document.querySelectorAll('button.fav').forEach(function(b){if((b.dataset.key||favKey(b.dataset.en))!==k)return;b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',label);b.setAttribute('title',label)})}
 function favAdd(o){
   if(!S.fav||typeof S.fav!=='object'||Array.isArray(S.fav))S.fav={};
-  const en=String(o.en||'').trim(),k=favKey(en);if(!k)return '';
+  const en=String(o.en||'').trim(),k=o.key||favKey(en);if(!k)return '';
   const f=S.fav[k]||{en:en,zh:'',t:Date.now()};
   if(!f.zh&&o.zh)f.zh=String(o.zh).trim();
   if(!f.ex&&o.ex){
     f.ex=String(o.ex).slice(0,240);
+    if(o.answerForm)f.answerForm=o.answerForm;
+    if(o.exzh){f.exzh=o.exzh;f.machine=o.machine}
+    if(o.zhId){f.zhId=o.zhId;f.zhAuthor=o.zhAuthor}
     if(o.exId){f.exId=o.exId;f.exAuthor=o.exAuthor||''}
   }
   if(!f.src&&o.src)f.src=o.src;
   if(!f.w&&o.w&&favKey(o.w)!==k)f.w=String(o.w);
-  if(!f.ipa&&o.ipa&&!ipaOf(en))f.ipa=o.ipa;
+  if(!f.ipa&&o.ipa&&o.ipa!==ipaOf(en))f.ipa=o.ipa;
   if(!f.note&&o.note)f.note=o.note;
   S.fav[k]=f;
   if(!S.srs[k])S.srs[k]={b:0,d:dnum()};
@@ -10471,6 +10578,6 @@ function snInit(){
 <script src="usage/prepositions.js"></script>
 <script src="usage/content.js?v=c900912602"></script>
 <script src="usage/app.js"></script>
-<script src="course/sentence-order.js?v=c905012616"></script>
+<script src="course/sentence-order.js?v=c905212617"></script>
 </body>
 </html>

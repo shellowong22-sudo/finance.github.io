@@ -42,12 +42,11 @@ const MEMORY=(()=>{
         });
       }
       const focus=themes.slice(0,15).map(w=>{
-        const k=w.en.toLowerCase(),lex=COURSE_LEXICON.find(k);
-        const focus={...w,k,day:n,ipa:lex?.ipa||ipaOf(w.en),alias:lex?.alias,topic:true};
-        if(k==='asset allocation')Object.assign(focus,{ex:'We reviewed the asset allocation after the client changed her retirement date.',exzh:'客戶更改退休日期後，我們重新檢視了資產配置。'});
+        const k=w.k||w.en.toLowerCase(),lex=COURSE_LEXICON.find(w.en);
+        const focus={...w,k,day:n,ipa:w.ipa||ipaOf(w.en)||lex?.ipa,alias:lex?.alias,topic:true};
         return focus;
       });
-      const chosen=new Set(focus.map(w=>w.k));
+      const chosen=new Set(focus.map(w=>w.en.toLowerCase()));
       const rest=bank.filter(w=>!chosen.has(w.k));
       groups.set(n,[focus,rest.slice(0,20),rest.slice(20)]);
     }
@@ -76,11 +75,12 @@ const MEMORY=(()=>{
     selected.set(w.day,levels(w.day).findIndex(xs=>xs.some(x=>x.k===w.k)));
   }
   function aid(w){
-    const k=w.k||w.en.toLowerCase();
+    const k=w.en.toLowerCase();
     if(!PARTS)PARTS=buildParts();
     const part=PARTS[k],links=phrases().filter(r=>r[1].toLowerCase().split(/\s+/).includes(k)).slice(0,3);
     const extra=notes[k];
     let body=extra?'<p>'+esc(extra[0])+'</p><p lang="en">'+esc(extra[1])+'</p>':'';
+    body+=compareUsage(w);
     if(part?.eq.length)body+=chips(part.eq[0].b);
     if(part?.fam)body+='<p>'+esc(part.fam)+'</p>';
     for(const r of links)body+='<p><b lang="en">'+esc(r[1])+'</b> · '+esc(r[2])+'<br>'+esc(r[5])+'</p>';
@@ -95,7 +95,11 @@ const MEMORY=(()=>{
     finance:['finance 指金融或提供資金，financial 是形容詞。','work in finance · financial statements'],
     capital:['capital 可指資本或首都。籌集資本用 raise。','raise capital · working capital'],
     rate:['rate 指比率或價格，ratio 用來比較兩個量。','exchange rate · interest rate · debt-to-equity ratio'],
-    balance:['balance 在戶口指餘額，在報表名稱中指平衡。','account balance · balance sheet'],
+    balance:['available balance 是可用結餘，outstanding balance 是還未付清的金額。','check your balance · pay the outstanding balance'],
+    drug:['在藥房可以用 medicine 泛指藥物。prescription 是醫生處方，prescription drug 是處方藥。','a prescription drug · an over-the-counter medicine'],
+    dealer:['談報價時，dealer 是交易員。two-way quote 同時列出買入價和賣出價。','ask the dealer for a quote · a car dealer'],
+    schedule:['先講原本安排，再用 for 提出新時間。by 表示最遲完成的時間。','reschedule a meeting for Friday · send the schedule by noon'],
+    reschedule:['用 for 接新時間。說明前後兩個時間時，可用 from … to …。','reschedule our call from Monday to Wednesday'],
     charge:['銀行收費用 charge，客戶付費用 pay。','charge a fee · pay a fee'],
     yield:['yield 作名詞可指收益率，作動詞可指產生。','bond yield · yield a return'],
     profit:['profit 是扣除成本後的利潤。profitable 形容有盈利的業務。','net profit · profit margin'],
@@ -117,7 +121,7 @@ const MEMORY=(()=>{
       '<div class="wlist'+(S.set.hidezh?' hidezh':'')+'">'+group.map(w=>
       '<div class="wrow" id="lex-word-'+esc(w.k)+'" tabindex="-1"><div class="txt"><div class="en"><span lang="en">'+esc(w.en)+'</span>'+
       (w.ipa?'<span class="ipa">/'+esc(w.ipa)+'/</span>':'')+'</div><div class="zh">'+esc(w.zh)+(w.alias?' · '+esc(w.alias):'')+'</div></div>'+
-      '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh)+'</div>'+wordExample(w,!!w.topic)+aid(w)+'</div>').join('')+'</div>'+
+      '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh,w.k,!!w.rank)+'</div>'+wordExample(w,!!w.topic)+aid(w)+'</div>').join('')+'</div>'+
       '<p class="lex-sources">萬詞分組 '+COURSE_LEXICON.words(n).length+' 詞 · 核心搭配另計 · <a href="course/lexicon-examples-LICENSE.txt" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p></div>';
   }
   function daily(n,topics,hide){
@@ -154,13 +158,13 @@ const MEMORY=(()=>{
   function blank(w){
     if(!w.ex||!w.en)return null;
     const k=w.en.toLowerCase();
-    for(const form of [k,w.alias,k+'s',k+'es',k+'d',k+'ed',k+'ing'].filter(Boolean)){
+    for(const form of [w.answerForm,k,w.alias,k+'s',k+'es',k+'d',k+'ed',k+'ing'].filter(Boolean)){
       const re=new RegExp('(^|[^a-z])('+form.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^a-z])','ig');
       if(re.test(w.ex))return {sentence:w.ex.replace(re,'$1____'),form};
     }
     return null;
   }
-  const norm=s=>s.trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ');
+  const norm=s=>s.trim().toLowerCase().replace(/[‘’]/g,"'").replace(/[‐‑–]/g,'-').replace(/(?:\.{3}|…)/g,'…').replace(/\s+/g,' ');
   function inputBox(){
     return '<div class="ml-answer"><input id="ml-input" type="text" aria-label="英文答案" placeholder="輸入英文" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button class="btn pri" data-act="ml-check">核對</button></div>';
   }
@@ -171,14 +175,14 @@ const MEMORY=(()=>{
       if(mode===2){
         const options=new Set([w.zh]);
         for(const x of shuffle(COURSE_LEXICON.words(PR.day))){
-          if(x.zh&&x.en!==w.en)options.add(x.zh);
+          if(x.zh&&x.en.toLowerCase()!==w.en.toLowerCase())options.add(x.zh);
           if(options.size===3)break;
         }
         quiz.options=shuffle([...options]);
       }
     }
     const q=quiz,listening=mode===2||mode===3,form=mode===4&&q.cloze?q.cloze.form:w.en;
-    const prompt=listening?'<div class="ml-listen"><button class="btn pri" data-say="'+esc(w.en)+'">'+ICON.spk+' 播放單詞</button>'+sayBtn(w.en,true)+'</div>':
+    const prompt=listening?(mode===2?sensePrompt({...w,k}):'')+'<div class="ml-listen"><button class="btn pri" data-say="'+esc(w.en)+'">'+ICON.spk+' 播放單詞</button>'+sayBtn(w.en,true)+'</div>':
       '<div class="ml-clue">'+(mode===4&&q.cloze?esc(q.cloze.sentence):esc(w.zh))+'</div>'+
       '<p class="small muted">'+(mode===4&&q.cloze?esc(w.zh)+' · ':'')+'首字母 '+esc(form[0])+' · '+form.length+' 個字元</p>';
     return cardMeta(' · '+modes[mode])+'<div class="flash">'+prompt+
@@ -213,7 +217,7 @@ const MEMORY=(()=>{
   // Phrase practice uses the authored bilingual collocations, never random adjacent words.
   let phraseRound=null;
   function phraseStart(n){
-    const data=phrases(),words=new Set(levels(n).flat().map(w=>w.k));
+    const data=phrases(),words=new Set(levels(n).flat().map(w=>w.en.toLowerCase()));
     const score=i=>data[i][1].split(' ').filter(x=>x.length>2&&words.has(x)).length;
     const order=shuffle(data.map((_,i)=>i)).sort((a,b)=>score(b)-score(a));
     const queue=order.filter(i=>ready(S.phraseReview[i])).sort((a,b)=>Number(!!S.phraseReview[b])-Number(!!S.phraseReview[a])).slice(0,5);
