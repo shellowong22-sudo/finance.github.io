@@ -33,7 +33,8 @@ https://creativecommons.org/licenses/by/2.0/fr/
 In lexicon-examples.js a fifth field of 1 denotes machine translation of
 the supplied English (機譯). A value of 2 denotes an AI-generated bilingual
 example (AI 例句). These examples were generated locally with
-Qwen3-4B-Instruct-2507 and screened automatically for wording, target
-form and cross-language similarity. Automated screening may miss errors.
+Qwen3-4B-Instruct-2507. The current examples replace the earlier draft set.
+They were screened for target spelling, duplicate sentences, wording and
+cross-language similarity. Automated checks cannot guarantee correct usage.
 Newly written course material also includes AI-assisted editorial work.
 Source IDs and contributor names are retained for reused Tatoeba text.

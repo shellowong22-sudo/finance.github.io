@@ -90,6 +90,23 @@ usage.apply(Object.keys(course),course,{});
   assert.equal(draft.exzh,deck.exzh);
   assert.equal(draft.machine,undefined);
   assert.equal(draft.note,'keep');
+  // Refresh the last group of machine drafts without replacing personal notes or translations.
+  const account=bank.find('dormant');
+  const legacy={ex:'Are these plants in a dormant state during winter?',exzh:'這些植物冬天是否處於休眠狀態？',machine:2,note:'retain'};
+  const personal={...legacy,exzh:'我的翻譯'};
+  usage.refreshSaved(account.k,personal,account.day);
+  assert.equal(personal.exzh,'我的翻譯');
+  usage.refreshSaved(account.k,legacy,account.day);
+  assert.equal(legacy.ex,'How can I reactivate a dormant account?');
+  assert.equal(legacy.exzh,account.exzh);
+  assert.equal(legacy.machine,undefined);
+  assert.equal(legacy.note,'retain');
+  for(const [key,pattern] of Object.entries({rep:/sales rep/,con:/investment offer/,cognitive:/investment decision/,grace:/grace period/,provide:/proof of/,resume:/trading/})){
+    const word=bank.find(key);
+    assert.match(word.ex,pattern);
+    const blank=memory.blank(word);
+    assert.equal(blank.sentence.replace('____',blank.form),word.ex);
+  }
   context.hashStr=stub;
 }
 context.ipaOf=()=>'';

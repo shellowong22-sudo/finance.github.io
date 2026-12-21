@@ -1,9 +1,9 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-folio-c905512620';
+const CACHE = 'hkfe90-folio-c905612621';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './course/sentence-order.js?v=c905512620',
+  './course/sentence-order.js?v=c905612621',
   './course/sentence-order.css?v=c904912616',
-  './course/role-main.json?v=c905512620',
+  './course/role-main.json?v=c905612621',
   './course/role-study.json?v=c904712616',
   './course/depth.js?v=c900912602',
   './course/practice.js',
@@ -27,11 +27,11 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/fieldwork.js?v=c905112617',
   './course/discovery.js?v=c905112617',
   './course/term-examples.js?v=c905112617',
-  './course/lexicon-data.js?v=c905512620',
-  './course/lexicon-examples.js?v=c905512620',
-  './course/lexicon-examples-LICENSE.txt?v=c905312620',
+  './course/lexicon-data.js?v=c905612621',
+  './course/lexicon-examples.js?v=c905612621',
+  './course/lexicon-examples-LICENSE.txt?v=c905612621',
   './course/lexicon.js?v=c905312620',
-  './course/word-usage.js?v=c905512620',
+  './course/word-usage.js?v=c905612621',
   './course/memory.js?v=c905312620',
   './course/read-focus.js?v=c904712616',
   './course/profile.css?v=c903512612',
