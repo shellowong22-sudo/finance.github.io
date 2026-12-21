@@ -167,6 +167,9 @@ for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:
 {
   const env=vm.createContext({document:{},window:{},navigator:{userAgent:'iPhone'},MutationObserver:class{}});
   const code=fs.readFileSync(path.join(root,'course/sentence-order.js'),'utf8');
+  for(const selector of ['.bkcover','.bkpart>summary','.bkrow','.at-cover']){
+    assert(code.match(/const skip='([^']+)'/)[1].split(',').includes(selector),selector);
+  }
   const data=JSON.parse(fs.readFileSync(path.join(root,'course/role-main.json'),'utf8'));
   env.roles=data[0];
   vm.runInContext(code.replace('const bank={}', 'const bank={main:roles}'),env);

@@ -1,7 +1,7 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-folio-c905712622';
+const CACHE = 'hkfe90-folio-c905812623';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './course/sentence-order.js?v=c905712622',
+  './course/sentence-order.js?v=c905812623',
   './course/sentence-order.css?v=c904912616',
   './course/role-main.json?v=c905712622',
   './course/role-study.json?v=c904712616',
