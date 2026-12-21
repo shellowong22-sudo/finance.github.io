@@ -64,7 +64,7 @@ const ENGLISH_USAGE = (() => {
       isPrep ? '先讀核心關係，再看例句中選這個介詞的原因和常見混淆。' :
         '按詞類查找，連同用法、例句和適用語境一起記。') +
       '<div class="usage-quick">' + (isPrep ? action('compare', '看易混用法', 'pri') : '') +
-      action('practice-' + topic, '做 12 題練習', isPrep ? '' : 'pri') + '</div>' +
+      action('practice-' + topic, '做 ' + USAGE_QUIZZES[topic].length + ' 題練習', isPrep ? '' : 'pri') + '</div>' +
       searchTools(isPrep ? '例如 by、期限、抵達' : '例如 apply、風險、deadline', groups) +
       '<div class="usage-list">' + [...records].map(([key, row]) => {
         const [group, title, meaning] = row;
@@ -99,7 +99,7 @@ const ENGLISH_USAGE = (() => {
       '<section class="card usage-panel usage-flow"><h2>選冠詞三步</h2><ol><li>my、this、some 等已經限定名詞時，沿用這些詞。</li>' +
       '<li>對方能辨認所指時通常可用 the；泛指複數或不可數概念時通常用 Ø。</li>' +
       '<li>未指定的單數可數名詞多用 a/an。聽下一個音，而不是看第一個字母。</li></ol></section>' +
-      '<div class="usage-quick">' + (selected ? action('articles', '返回全部冠詞規則') : '') + action('practice-articles', '練習冠詞', 'pri') + '</div>' +
+      '<div class="usage-quick">' + (selected ? action('articles', '返回全部冠詞規則') : '') + action('practice-articles', '做 ' + USAGE_QUIZZES.articles.length + ' 題練習', 'pri') + '</div>' +
       rules.map(([title, rule, illustrations]) => '<section class="card usage-panel"><h2>' + esc(title) + '</h2><p>' + esc(rule) +
         '</p>' + examples(illustrations.map(([en, zh, why]) => ['', en, zh, why])) + '</section>'
       ).join('');
@@ -117,16 +117,48 @@ const ENGLISH_USAGE = (() => {
     return scores && typeof scores[topic] === 'number' ? scores[topic] : null;
   }
 
-  function practice(topic) {
-    const questions = USAGE_QUIZZES[topic];
-    if (!drill || drill.topic !== topic) drill = { topic, index: 0, right: 0, answer: null };
+  // Match by prompt so reordering a question bank cannot change a saved mistake.
+  function mistakes(topic) {
+    const list = S.usage?.wrong?.[topic];
+    return Array.isArray(list) ? USAGE_QUIZZES[topic].filter(([prompt]) => list.includes(prompt)) : [];
+  }
+  function mistakeCount() {
+    return topics.reduce((sum, [id]) => sum + mistakes(id).length, 0);
+  }
+  function mistakePanel() {
+    const links = topics.map(([id, name]) => {
+      const n = mistakes(id).length;
+      return n ? action('retry-' + id, '重練' + name + ' · ' + n) : '';
+    }).join('');
+    return links ? '<section class="card"><h2 class="sec-h">用法錯題</h2><p class="small muted">選答案後可查看解釋。答對的題目會移出錯題本。</p><div class="btns">' + links + '</div></section>' : '';
+  }
+  function record(topic, prompt, correct) {
+    S.usage ||= {};
+    S.usage.wrong ||= {};
+    const remaining = mistakes(topic).map(([text]) => text).filter(text => text !== prompt);
+    if (!correct) remaining.push(prompt);
+    S.usage.wrong[topic] = remaining;
+    save();
+  }
+  function practice(topic, retry = false) {
+    if (!drill || drill.topic !== topic || drill.retry !== retry) {
+      // Keep this round stable while the saved list shrinks.
+      drill = { topic, retry, questions: retry ? mistakes(topic) : USAGE_QUIZZES[topic], index: 0, right: 0, answer: null };
+    }
+    const { questions } = drill;
     const { index, right, answer } = drill;
     const label = labels[topic];
-    const page = header(topic, label + '練習', '先按語境選答案，再看逐題解釋。');
+    const page = header(topic, label + (retry ? '錯題重練' : '練習'), '先按語境選答案，再看逐題解釋。');
     if (index >= questions.length) {
-      return page + '<section class="card usage-panel"><h2>答對 ' + right + ' / ' + questions.length +
-        ' 題</h2><p>本機最高紀錄 ' + bestScore(topic) + ' / ' + questions.length + ' 題。</p><div class="usage-quick">' +
-        '<button type="button" class="btn pri" data-usage-act="again">再做一輪</button>' + action(topic, '回到用法') + '</div></section>';
+      const n = mistakes(topic).length;
+      const score = questions.length ? '答對 ' + right + ' / ' + questions.length + ' 題' : '目前沒有' + label + '錯題';
+      const repeat = '<button type="button" class="btn pri" data-usage-act="again">';
+      const review = n ? (retry ? repeat + '重練剩下的 ' + n + ' 題</button>' : action('retry-' + topic, '重練錯題 · ' + n, 'pri')) : '';
+      return page + '<section class="card usage-panel"><h2>' + score + '</h2>' +
+        (retry ? '' : '<p>本機最高紀錄 ' + bestScore(topic) + ' / ' + questions.length + ' 題。</p>') +
+        '<div class="usage-quick">' + review + (retry ? action('practice-' + topic, '完整練習') :
+          '<button type="button" class="btn" data-usage-act="again">再做一輪</button>') +
+        action(topic, '回到用法') + '</div></section>';
     }
     const [prompt, options, correct, why] = questions[index];
     return page + '<section class="card usage-panel usage-quiz"><p class="muted">第 ' + (index + 1) + ' / ' + questions.length +
@@ -152,6 +184,7 @@ const ENGLISH_USAGE = (() => {
     } else if (route.startsWith('prep-') && prepositions.has(route.slice(5))) result = prepPage(route.slice(5));
     else if (route.startsWith('pair-') && pairs.has(route.slice(5))) result = pairPage(route.slice(5));
     else if (route.startsWith('practice-') && Object.hasOwn(USAGE_QUIZZES, route.slice(9))) result = practice(route.slice(9));
+    else if (route.startsWith('retry-') && Object.hasOwn(USAGE_QUIZZES, route.slice(6))) result = practice(route.slice(6), true);
     else result = home();
     return '<div class="usage">' + result + '</div>';
   }
@@ -182,6 +215,9 @@ const ENGLISH_USAGE = (() => {
     ];
   }
 
+  window.addEventListener('hashchange', () => {
+    if (drill && location.hash !== href((drill.retry ? 'retry-' : 'practice-') + drill.topic)) drill = null;
+  });
   document.addEventListener('input', event => {
     if (event.target.matches?.('[data-usage-search], [data-usage-group]')) filter();
   });
@@ -191,24 +227,26 @@ const ENGLISH_USAGE = (() => {
   document.addEventListener('click', event => {
     const button = event.target.closest?.('[data-usage-act]');
     if (!button || !drill) return;
-    const questions = USAGE_QUIZZES[drill.topic], mode = button.dataset.usageAct;
+    const questions = drill.questions, mode = button.dataset.usageAct;
     if (mode === 'answer' && drill.answer === null) {
       drill.answer = Number(button.dataset.answer);
-      if (drill.answer === questions[drill.index][2]) drill.right++;
+      const [prompt, , correct] = questions[drill.index];
+      if (drill.answer === correct) drill.right++;
+      record(drill.topic, prompt, drill.answer === correct);
     } else if (mode === 'next' && drill.answer !== null) {
       drill.index++;
       drill.answer = null;
-      if (drill.index === questions.length) {
+      if (!drill.retry && drill.index === questions.length) {
         S.usage ||= {};
         S.usage.best = S.usage.best && typeof S.usage.best === 'object' ? S.usage.best : {};
         S.usage.best[drill.topic] = Math.max(bestScore(drill.topic) || 0, drill.right);
         save();
       }
-    } else if (mode === 'again') drill = { topic: drill.topic, index: 0, right: 0, answer: null };
+    } else if (mode === 'again') drill = null;
     else return;
     renderKeep();
     document.querySelector(mode === 'answer' ? '[data-usage-act="next"]' : '[data-usage-act="answer"], [data-usage-act="again"]')?.focus({ preventScroll: true });
   });
 
-  return { render, searchRecords, filter };
+  return { render, searchRecords, filter, mistakeCount, mistakePanel };
 })();

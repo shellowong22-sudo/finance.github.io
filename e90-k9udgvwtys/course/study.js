@@ -156,6 +156,9 @@ const STUDY = (() => {
       '<path d="M51 26v29M24 27q10-1 20 4m-20 3q10-1 20 4m-20 3q8-1 15 2m19-12 12-4m-12 11 8-3" opacity=".62"/>'+
       '<path d="M68 42 91 8q2-3 5-1l3 2q2 2 0 5L77 47 66 53Z" fill="#ebc474"/><path d="m69 42 8 5M88 13l8 6M66 53l4-3"/><path d="M27 3v10m-5-5h10m65 29v6m-3-3h6" stroke="#c99940"/></svg></header>'+
       (id==='grammar'?'<div class="xr-inline"><a href="#lib-workbook">練習冊目錄</a>'+(section?'<a href="#lib-workbook-'+parseInt(section[1],10)+'-1">第 '+parseInt(section[1],10)+' 章練習 ›</a>':'')+'</div>':'')+
+        (!original&&id==='grammar'&&p===4?'<aside class="be-examples"><b>自我介紹 · I am</b>'+
+          '<div class="rows">'+rowSent({en:'I am a new analyst.',zh:'我是新來的分析員。用 a 加職位說明身份。'})+
+          rowSent({en:'I am here for an interview.',zh:'我是來面試的。用 here for 加上到訪目的。'})+'</div></aside>':'')+
       body+pager(id,b,p)+'</section><div class="hs-end">'+review()+'<button class="btn ghost" data-act="hs-pdf">下載原 PDF</button></div>';
   }
   function renderStudy(arg){

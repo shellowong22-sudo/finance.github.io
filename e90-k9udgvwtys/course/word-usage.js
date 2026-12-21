@@ -5050,11 +5050,13 @@ const WORD_USAGE=(()=>{
    "9963":[4952,73953,62864,98957],
    "9967":[42825,82517,32613,9701]
  };
+ const previousMeanings={"thread": "n. 線；絲；纖維；線索 / vt. 穿線於；穿過；通過；用線穿成 / vi. 穿過", "stoke": "v. 司爐；(使)大吃"};
  function refreshSaved(key,f,day){
    if(!f.ex||!day||f.w||f.sourceText||typeof f.ex!=='string')return;
    const bank=COURSE_LEXICON.find(key),target=L[day]?.themes.find(w=>w.k===key);
    const code=hashStr(f.ex),sameWord=bank?.day===day&&bank.k===key;
    if(target?.answerForm&&f.ex===target.ex&&!f.answerForm)f.answerForm=target.answerForm;
+   if(sameWord&&Object.hasOwn(previousMeanings,key)&&f.ex===bank.ex&&f.zh===previousMeanings[key])f.zh=bank.zh;
    const before=sameWord&&revised[bank.rank];
    const latest=before&&code===before[0]&&(!f.exzh||typeof f.exzh==='string'&&hashStr(f.exzh)===before[1]);
    if(before&&code===before[0]&&!latest)return;

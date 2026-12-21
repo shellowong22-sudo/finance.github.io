@@ -113,15 +113,21 @@ const MEMORY=(()=>{
     approve:['approve a loan 是正式批准，approve of 是贊同。','approve an application · approve of a plan']
   };
   const phrases=()=>typeof USAGE_COLLOCATIONS==='undefined'?[]:USAGE_COLLOCATIONS;
+  function extraExample(n,w){
+    if(!w.topic)return '';
+    const other=COURSE_LEXICON.find(w.k);
+    if(!other?.ex||other.k!==w.k||other.day!==n||other.ex===w.ex)return '';
+    return '<details class="ml-alternate"'+vocabDetailsAttrs('example-'+n+'-'+esc(w.k))+'><summary>萬詞詞庫 · 另一個例句</summary>'+wordExample(other,false)+'</details>';
+  }
   function wordList(n){
     const i=current(n),group=levels(n)[i];
     return '<div id="lexicon-'+n+'"><div class="ml-levels" role="group" aria-label="單詞層級">'+levels(n).map((xs,j)=>
       '<button data-act="ml-level" data-day="'+n+'" data-id="'+j+'" aria-pressed="'+(i===j)+'">'+(j===0&&typeOf(n)!=='lesson'?'重溫':names[j])+' <b>'+xs.length+'</b></button>').join('')+
-      '</div><div class="ml-line"><small>'+(i?tips[i]:'先聽例句，再遮住中文說一次')+'</small><button data-act="ml-start" data-day="'+n+'" class="ml-link">練本組 ›</button></div>'+
+      '</div><div class="ml-line"><small>'+(i?tips[i]:typeOf(n)==='lesson'?'先練核心 '+group.length+' 個，其他兩組選學':'先聽例句，再遮住中文說一次')+'</small><button data-act="ml-start" data-day="'+n+'" class="ml-link">練本組 ›</button></div>'+
       '<div class="wlist'+(S.set.hidezh?' hidezh':'')+'">'+group.map(w=>
       '<div class="wrow" id="lex-word-'+esc(w.k)+'" tabindex="-1"><div class="txt"><div class="en"><span lang="en">'+esc(w.en)+'</span>'+
       (w.ipa?'<span class="ipa">/'+esc(w.ipa)+'/</span>':'')+'</div><div class="zh">'+esc(w.zh)+(w.alias?' · '+esc(w.alias):'')+'</div></div>'+
-      '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh,w.k,!!w.rank)+'</div>'+wordExample(w,!!w.topic)+aid(w)+'</div>').join('')+'</div>'+
+      '<div class="acts">'+sayBtn(w.en)+favBtn(w.en,w.zh,w.k,!!w.rank)+'</div>'+wordExample(w,!!w.topic)+extraExample(n,w)+aid(w)+'</div>').join('')+'</div>'+
       '<p class="lex-sources">萬詞分組 '+COURSE_LEXICON.words(n).length+' 詞 · 核心搭配另計 · <a href="course/lexicon-examples-LICENSE.txt" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p></div>';
   }
   function daily(n,topics,hide){

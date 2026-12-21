@@ -101,7 +101,7 @@ const ATLAS = (() => {
    return nav('Chapter '+num(g+1))+'<header class="at-head al-head"><small>'+num(g+1)+' &nbsp; / &nbsp; '+esc(ch.lab[0])+'</small><h1>'+esc(p?title:ATLAS_NOTES.lead(g))+'</h1>'+
      '<nav class="al-path" aria-label="Chapter sections">'+ch.parts.map((x,i)=>'<a href="'+chapter(g,i)+'" title="'+esc(x.name)+'"'+(i===p?' aria-current="page"':'')+'>Part '+(i+1)+'</a>').join('')+'</nav></header>'+
      '<section class="card at-page"><div class="al-reader"><span>'+esc(p?sec.name:'Worked case · Illustrative data')+'</span><button type="button" class="ic" data-act="atlas-listen" aria-label="Read lesson aloud">'+BK_SPK+'</button></div>'+SEMINAR.focus(3*g+p)+reading+sources+
-     '<section class="al-practice">'+(!p?'<section id="at-lab">'+labView(g,0)+'</section>':'')+drill(g,p)+(p===2?FIELDWORK.panel(g):'')+'</section></section>'+
+     '<section class="al-practice">'+(!p?'<section id="at-lab">'+labView(g,0)+'</section>':'')+drill(g,p)+(g===8&&p===0?FIELDWORK.panel(8):p===2?FIELDWORK.panel(g===8?17:g):'')+'</section></section>'+
      '<footer class="card"><div class="mk-eyebrow">Recall · '+sec.items.filter(passed).length+' of '+sec.items.length+'</div><div class="at-actions">'+
      goTo(href('-quiz-'+g+'-'+p),'Test this section',true)+(chapters[next[0]]?goTo(chapter(...next),'Next · '+chapters[next[0]].parts[next[1]].name+' →'):goTo(href(),'All chapters'))+'</div></footer>';
  }

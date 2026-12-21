@@ -1,10 +1,8 @@
 /* Keep the active task above the fold. */
 .ml-step{margin:6px 2px 0;color:var(--muted);font-size:14px;scroll-margin-top:126px}
-.ml-step summary,.ml-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ml-step summary{cursor:pointer;list-style:none;min-height:34px;font-weight:650}
-.ml-step summary span{font-size:13px;color:var(--jade)}
-.ml-step summary span:after{content:' ＋'}
-.ml-step details[open] summary span:after{content:' −'}
+.ml-step>details>summary,.ml-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ml-step>details>summary{cursor:pointer;list-style:none;min-height:42px;font-weight:650;flex-wrap:wrap;row-gap:0}
+.ml-step>details>summary span{font-size:13px;color:var(--jade)}
 .ml-step .pgoals{padding:12px;background:var(--surface);border-radius:12px}
 .ml-line{flex-wrap:wrap}
 .ml-line small{color:var(--muted);font-size:13px}
@@ -143,7 +141,7 @@
 @media(max-width:360px){.top .in{gap:6px;padding-inline:12px}#topStat .pill{padding-inline:6px}}
 .ml-daily .wrow{scroll-margin-top:124px}
 .ml-daily .txt .en{word-break:normal}
-.ml-step summary{padding-inline:4px}
+.ml-step>details>summary{padding-inline:4px}
 .ml-daily .ml-line .ml-link{min-height:40px}
 .ml-card-caption{font-size:13px;color:var(--muted);font-weight:500}
 .ml-daily .ml-tools{justify-content:space-between}
@@ -246,3 +244,39 @@
  .gxq .q>span[lang=en]{flex:1 0 84%}
  .gxq .q>.btn{margin-top:2px}
 }
+
+/* Keep the current lesson in view while preserving every goal and shortcut. */
+.ml-step>details>summary span{font-variant-numeric:tabular-nums}
+.ml-step>details>summary span:after{content:' ＋'}
+.ml-step>details[open]>summary span:after{content:' −'}
+.ml-step + .card{margin-top:4px}
+.ml-alternate{grid-column:1/-1;min-width:0}
+.ml-alternate>summary{font-size:14px;color:var(--jade);cursor:pointer;padding:5px 0}
+.ml-alternate .word-example{margin-top:6px}
+.be-examples{margin:14px 0 20px;padding:12px 16px;background:var(--surface-2);border-radius:12px}
+.be-examples .row{flex-wrap:wrap}
+.be-examples .row .txt{flex:1 1 210px}
+.be-examples .en{font-family:var(--font-display);font-size:18px}
+.be-examples .acts{margin-left:auto}
+.quiz-range{display:flex;margin-top:16px}
+.quiz-range button{flex:1;min-height:44px}
+.bkpart>summary{font-weight:700;cursor:pointer;color:var(--ink);padding-block:4px}
+.bkpart>summary small{display:inline-block;font-weight:500;color:var(--muted);margin-left:6px}
+.bkpart[open]>summary{padding-bottom:12px;border-bottom:1px solid var(--line)}
+@media(max-width:600px){
+ .hero.dayhero{margin-top:8px;padding:12px 14px;gap:4px 12px}
+ .dayhero .htitle h1{font-size:19px}
+ .dayhero .htitle .en{font-size:14px}
+ .dayhero .hmeta,.dayhero .dprog{margin-top:4px;gap:5px}
+ .dayhero .hmeta .pill{font-size:12px;padding:3px 7px}
+ .dayhero .dprog span{font-size:12px;line-height:1.55}
+ .daynav{margin:8px 0 0;gap:5px}
+ .daynav .btn{padding:7px 4px;min-height:40px;font-size:14px}
+ .daynav+.steps{margin-top:3px;padding-block:6px}
+ .steps+.ml-step{margin-top:0}
+ .ml-step>details>summary{font-size:13px}
+ .ml-daily .course-progress{margin:6px 0}
+ .ml-daily .ml-line small{font-size:13px}
+ .ml-daily .wrow{padding:12px 0}
+}
+.hs-reader:has(.hs-text[data-hide="true"]) .be-examples .zh{display:none}

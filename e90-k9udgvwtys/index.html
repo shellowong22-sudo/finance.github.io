@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c905612621">
+<meta name="app-ver" content="c905712622">
 <link rel="stylesheet" href="usage/styles.css">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
@@ -18,7 +18,7 @@
 <script src="course/study-layout.js?v=c902712611"></script>
 <link rel="stylesheet" href="course/companion.css?v=c903012612">
 <script src="course/companion.js?v=c903412612"></script>
-<script src="course/study.js?v=c905112617"></script>
+<script src="course/study.js?v=c905712622"></script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f2747">
@@ -844,7 +844,7 @@ mark.fw{background:linear-gradient(transparent 58%,var(--accent-soft) 58%);color
 
 
 </style>
-<link rel="stylesheet" href="course/learning.css?v=c905112617">
+<link rel="stylesheet" href="course/learning.css?v=c905712622">
 <link rel="stylesheet" href="course/read-focus.css?v=c903412612">
 <link rel="stylesheet" href="course/profile.css?v=c903512612">
 <link rel="stylesheet" href="course/sentence-order.css?v=c904912616">
@@ -5587,14 +5587,14 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/sequence.js?v=c905112617"></script>
 <script src="course/recall.js?v=c905312620"></script>
 <script src="course/briefings.js?v=c905112617"></script>
-<script src="course/fieldwork.js?v=c905112617"></script>
+<script src="course/fieldwork.js?v=c905712622"></script>
 <script src="course/discovery.js?v=c905112617"></script>
 <script src="course/term-examples.js?v=c905112617"></script>
-<script src="course/lexicon-data.js?v=c905612621"></script>
-<script src="course/lexicon-examples.js?v=c905612621"></script>
+<script src="course/lexicon-data.js?v=c905712622"></script>
+<script src="course/lexicon-examples.js?v=c905712622"></script>
 <script src="course/lexicon.js?v=c905312620"></script>
-<script src="course/word-usage.js?v=c905612621"></script>
-<script src="course/memory.js?v=c905312620"></script>
+<script src="course/word-usage.js?v=c905712622"></script>
+<script src="course/memory.js?v=c905712622"></script>
 <script src="course/grammar-lab.js?v=c905112617"></script>
 <script src="course/read-focus.js?v=c904712616"></script>
 <script src="course/transfer-foundation.js"></script>
@@ -5630,7 +5630,7 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/book-markets-study.js?v=c903812613"></script>
 <script src="course/book-atlas-data.js?v=c904212613"></script>
 <script src="course/atlas-notes.js?v=c904212613"></script>
-<script src="course/book-atlas.js?v=c905112617"></script>
+<script src="course/book-atlas.js?v=c905712622"></script>
 <script src="course/folio-counts.js?v=c904112613"></script>
 <script src="course/folio.js?v=c905012616"></script>
 <script src="course/study4.js?v=c905112617"></script>
@@ -6352,8 +6352,10 @@ function vDay(n,isToday){
 function stepsBar(n,k){const d=S.done[n]||{};
   return '<nav class="steps" aria-label="學習步驟">'+blocksFor(n).map(function(b,i){return '<button class="'+(d[b.k]?'done':'')+'" data-act="step" data-day="'+n+'" data-k="'+b.k+'" aria-current="'+(b.k===k?'step':'false')+'"><span class="no">'+(d[b.k]?ICON.check:(i+1))+'</span>'+esc(b.s)+'</button>'}).join('')+'<button class="all" data-act="allinone" title="把今天全部內容顯示在一頁">一頁顯示</button></nav>'}
 function stepHead(n,idx){const b=blocksFor(n)[idx],on=!!((S.done[n]||{})[b.k]),g=dayGoals(n)[b.k]||[];
-  if(b.k==='vocab')return '<div id="stephead" class="ml-step"><details><summary>第 '+(idx+1)+' 步 · 單詞'+(on?' ✓':'')+'<span>學習目標</span></summary>'+pgGoalsHTML(n,b.k)+'</details></div>';
-  return '<section class="card stephead" id="stephead"><div class="kick">Step '+(idx+1)+' / '+blocksFor(n).length+' · 約 '+pgFmt(pgStepMin(g)||b.min)+'</div><h2>'+esc(b.t)+(on?' <span class="pill ok" style="vertical-align:3px">已完成</span>':'')+'</h2><p class="desc">'+esc(blockDesc(n,b.k))+'</p>'+pgGoalsHTML(n,b.k)+'</section>'}
+  const total=pgReq(g).length,done=total-pgStepLeft(g).length;
+  return '<div id="stephead" class="ml-step"><details'+vocabDetailsAttrs('goals-'+n+'-'+b.k)+'><summary>第 '+(idx+1)+' 步 · '+esc(b.s)+(on?' ✓':'')+
+    '<span>必做 '+done+' / '+total+' · 約 '+pgFmt(pgStepMin(g)||b.min)+'</span></summary>'+
+    '<p class="small">'+esc(b.t)+' · '+esc(blockDesc(n,b.k))+'</p>'+pgGoalsHTML(n,b.k)+'</details></div>'}
 function stepFoot(n,idx){const b=blocksFor(n)[idx],on=!!((S.done[n]||{})[b.k]),last=idx===blocksFor(n).length-1;
   let h='<div class="stepfoot">'+(idx>0?'<button class="btn" data-act="step" data-day="'+n+'" data-k="'+blocksFor(n)[idx-1].k+'">‹ 上一步</button>':'');
   if(on)h+=(last?'<button class="btn" data-act="blk" data-day="'+n+'" data-k="'+b.k+'">取消完成</button>':'<button class="btn gold" data-act="step" data-day="'+n+'" data-k="'+blocksFor(n)[idx+1].k+'">下一步：'+esc(blocksFor(n)[idx+1].s)+' ›</button>');
@@ -6560,7 +6562,7 @@ function lexiconWordRows(words,day,courseList){
   '<button class="btn" data-act="lex-page" data-day="'+day+'" data-target="'+Math.max(0,offset-limit)+'"'+(offset?'':' disabled')+'>‹ 上一批</button>'+
   '<span class="small muted">'+(offset+1)+'–'+next+' / '+words.length+'</span>'+
   '<button class="btn" data-act="lex-page" data-day="'+day+'" data-target="'+next+'"'+(next<words.length?'':' disabled')+'>下一批 ›</button></nav>'+
-  '<p class="lex-sources small muted"><a href="course/lexicon-examples-LICENSE.txt?v=c905612621" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p>';
+  '<p class="lex-sources small muted"><a href="course/lexicon-examples-LICENSE.txt?v=c905712622" target="_blank" rel="noopener noreferrer">例句來源與授權</a></p>';
 }
 function dailyLexiconList(day){
   return MEMORY.wordList(day);
@@ -6603,7 +6605,9 @@ function rowSent(s){return '<div class="row"><div class="txt"><div class="en">'+
 function cardSents(n){const rc=rcOn('sents');return '<section class="card" id="sents"><h2 class="sec-h">核心句型 <span class="tag">Key Sentences</span></h2><p class="small muted" style="margin:0 0 6px">'+(rc?'回憶模式：英文已遮住。睇中文、撳咪講出英文，85 分以上先算記住（睇咗提示唔計）。':'每句：聽原音 → 慢速跟讀 → 撳咪講，看看得分。跟讀夠 3 次之後，撳「遮住英文」試吓睇中文講出嚟。')+'</p><div class="btns" style="margin:0 0 6px">'+rcBtn('sents')+'</div><div class="rows">'+L[n].sents.map(function(s){return rc?pgRow(s,pgRecBest(s.en),85,'',true):rowSent(s)}).join('')+'</div></section>'}
 function cardGram(n){
   const g=L[n].gram,ref=typeof COURSE_PRACTICE==='undefined'?null:COURSE_PRACTICE.reference(unitOf(n));
-  return '<section class="card gram" id="gram"><h2 class="sec-h">文法 <span class="tag">Grammar</span></h2><h3 style="font-size:16px;margin-bottom:6px">'+esc(g.t)+'</h3><p>'+esc(g.d)+'</p><div class="rows">'+g.x.map(rowSent).join('')+'</div>'+
+  return '<section class="card gram" id="gram"><h2 class="sec-h">文法 <span class="tag">Grammar</span></h2><h3 style="font-size:16px;margin-bottom:6px">'+esc(g.t)+'</h3>'+(n===1?'<p>先說誰，再說做甚麼。看下面兩句，換掉主語或動詞，說說自己的工作。</p>':'<p>'+esc(g.d)+'</p>')+
+    '<div class="rows">'+(n===1?[{en:'I work in Central.',zh:'我在中環工作。I 是主語，work 是動詞。'},{en:'I check the figures.',zh:'我核對數字。check 是動詞，the figures 是賓語。'}]:[]).concat(g.x).map(rowSent).join('')+'</div>'+
+    (n===1?'<details class="dd"><summary>天氣、問候與禮貌請求怎樣說？</summary><p>'+esc(g.d)+'</p></details>':'')+
     (ref?'<div class="btns"><a class="btn" href="#lib-usage-'+esc(ref[0])+'">'+esc(ref[1])+' ›</a></div>':'')+'</section>';
 }
 function cardDlg(n,w){
@@ -6752,14 +6756,28 @@ function sensePrompt(w){
   const text=w.ex||WMAP[w.k]?.ex;
   return text?'<p lang="en" class="ml-clue">'+esc(text)+'</p>':'';
 }
+// Historical scores in S.quiz.p belong to the broader pool.
+function quizPool(id){
+  return learnedPool().filter(w=>w.zh&&(id==='p'||MEMORY.seen(S.srs[w.k])));
+}
+function practiceQuiz(){
+  if(QZ.p?.correction)return cardQuiz('p',[],0,'錯詞複測');
+  const id=PR.quizCourse?'p':'pSeen',words=quizPool(id);
+  const choice='<div class="seg quiz-range" role="group" aria-label="測驗範圍">'+
+    [['pSeen','已練單詞'],['p','課程與收藏']].map(([k,title])=>'<button data-act="qz-range" data-id="'+k+'" aria-pressed="'+(k===id)+'">'+title+'</button>').join('')+'</div>';
+  if(!words.length)return choice+'<section class="card"><h2 class="sec-h">先練今天的核心詞</h2><p>評級後，這些詞就會加入測驗。只瀏覽課程不會加入新題。</p><button class="btn pri" data-act="ml-core" data-day="'+S.cur+'">開始練詞 ›</button></section>';
+  return choice+cardQuiz(id,words,Math.min(15,words.length),id==='p'?'課程與收藏測驗':'已練單詞測驗');
+}
 function buildQuiz(words,count){
   const pool=words.filter(function(w){return w.zh});const items=shuffle(pool).slice(0,Math.min(count,pool.length));
-  return {items:items.map(function(w){const others=shuffle([...new Set(pool.filter(o=>favKey(o.en)!==favKey(w.en)).map(o=>o.zh).filter(zh=>zh!==w.zh))]).slice(0,3);const opts=shuffle(others.concat([w.zh]));return {w:w,opts:opts,ans:opts.indexOf(w.zh)}}),i:0,right:0,pick:-1,done:false};
+  const choices=new Set(pool.map(w=>w.zh)).size<4?pool.concat(MEMORY.levels(1)[0]):pool;
+  return {items:items.map(function(w){const others=shuffle([...new Set(choices.filter(o=>favKey(o.en)!==favKey(w.en)).map(o=>o.zh).filter(zh=>zh!==w.zh))]).slice(0,3);const opts=shuffle(others.concat([w.zh]));return {w:w,opts:opts,ans:opts.indexOf(w.zh)}}),i:0,right:0,pick:-1,done:false};
 }
 function cardQuiz(id,words,count,title){
   const q=QZ[id];const best=q?.correction?null:S.quiz[id];if(q?.correction){title='錯詞複測';count=q.items.length}
   let h='<section class="card" id="qz-'+id+'"><h2 class="sec-h">'+esc(title)+' <span class="tag">'+(best!=null?'最佳 '+best+'%':count+' 題')+'</span></h2>';
-  if(!q){h+='<p class="muted">看英文選中文，共 '+Math.min(count,words.length)+' 題。答錯的詞會自動加入閃卡複習。</p><button class="btn jade" data-act="qz-start" data-id="'+id+'" data-count="'+count+'">開始測驗</button>';return h+'</section>'}
+  if(!q){const hint=id==='p'?'包括進度範圍內的主題詞、已加入練習的讀本詞、收藏和已練詞。':id==='pSeen'?'只考已評級的單詞和短語。':'';
+    h+='<p class="muted">'+hint+'看英文選中文，共 '+Math.min(count,words.length)+' 題。答錯的詞會自動加入閃卡複習。</p><button class="btn jade" data-act="qz-start" data-id="'+id+'" data-count="'+count+'">開始測驗</button>';return h+'</section>'}
   if(q.done){const pct=Math.round(q.right/q.items.length*100);
     if(q.correction)return h+'<p>答對 '+q.right+' / '+q.items.length+' 題。</p><button class="btn" data-act="ptab" data-tab="mis">返回錯題本</button></section>';
     h+='<div style="text-align:center"><div class="score '+scoreClass(pct)+'">'+pct+'%</div><p>答對 '+q.right+' / '+q.items.length+'</p><button class="btn jade" data-act="qz-start" data-id="'+id+'" data-count="'+count+'">再測一次</button></div>';return h+'</section>'}
@@ -6815,7 +6833,7 @@ function vPractice(){
   const nm=misCount(),tabs=[['cards','閃卡複習'],['fav','收藏'+((favKeys().length+(S.sents?Object.keys(S.sents).length:0))?' '+(favKeys().length+(S.sents?Object.keys(S.sents).length:0)):'')],['trans','口頭翻譯'],['dict','聽寫'],['num','數字聽力'],['speak','跟讀打分'],['quiz','單詞測驗'],['talk','自由口語'],['mis','錯題本'+(nm?' '+nm:'')]];
   tabs.splice(1,0,tabs.pop());let h='<section class="hero" style="grid-template-columns:1fr;padding-bottom:0"><div class="htitle"><h1>練習</h1><div class="en">Review · Dictation · Speaking</div></div></section>';
   h+='<div class="rf-practice" role="group" aria-label="練習類型">'+tabs.map(function(t){return '<button data-act="ptab" data-tab="'+t[0]+'" aria-pressed="'+(PR.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
-  if(PR.tab==='cards')h+=pCards();else if(PR.tab==='dict')h+=pDict();else if(PR.tab==='speak')h+=pSpeak();else if(PR.tab==='quiz')h+=cardQuiz('p',learnedPool(),15,'已學單詞測驗');else if(PR.tab==='trans')h+=pTrans();else if(PR.tab==='num')h+=pNum();else if(PR.tab==='mis')h+=pMis();else if(PR.tab==='fav')h+=pFav()+(typeof snFavSection==='function'?snFavSection():'');else h+=pTalk();
+  if(PR.tab==='cards')h+=pCards();else if(PR.tab==='dict')h+=pDict();else if(PR.tab==='speak')h+=pSpeak();else if(PR.tab==='quiz')h+=practiceQuiz();else if(PR.tab==='trans')h+=pTrans();else if(PR.tab==='num')h+=pNum();else if(PR.tab==='mis')h+=pMis();else if(PR.tab==='fav')h+=pFav()+(typeof snFavSection==='function'?snFavSection():'');else h+=pTalk();
   return h;
 }
 function srcBar(kind){
@@ -6952,17 +6970,19 @@ function pTalk(){
 
 /* ---------- 錯題本：文法答錯、聽寫 / 跟讀低於 70 分自動收錄 ---------- */
 let MG=null;
-function misCount(){try{return RECALL.pending().length+Object.keys(S.mis.words||{}).length+Object.keys(S.mis.g).filter(function(id){return GXMAP[id]}).length+Object.keys(S.mis.s).length}catch(e){return 0}}
+function usageMistakes(){return typeof ENGLISH_USAGE==='undefined'?0:ENGLISH_USAGE.mistakeCount?.()||0}
+function misCount(){try{return usageMistakes()+RECALL.pending().length+Object.keys(S.mis.words||{}).length+Object.keys(S.mis.g).filter(function(id){return GXMAP[id]}).length+Object.keys(S.mis.s).length}catch(e){return 0}}
 function misTrim(o,max){const k=Object.keys(o);if(k.length<=max)return;k.sort(function(a,b){return (o[a].t||0)-(o[b].t||0)}).slice(0,k.length-max).forEach(function(x){delete o[x]})}
 function misGx(it,right,key){try{if(!it||!it.id)return;if(right){delete S.mis.g[it.id]}else{const c=S.mis.g[it.id];S.mis.g[it.id]={t:Date.now(),n:(c&&c.n||0)+1,key:key==='mg'?c?.key:key};misTrim(S.mis.g,300)}}catch(e){}}
 function misSent(en,zh,score,dict,eng){try{if(!en)return;if(!dict){pgSay(en,score);if(SP&&SP.rc&&!SP.peek&&SP.en===en&&eng!=='local')pgRecall(en,score)}if(score>=85){delete S.mis.s[en]}else if(score<70){const c=S.mis.s[en];S.mis.s[en]={zh:zh||'',t:Date.now(),n:(c&&c.n||0)+1,sc:score};misTrim(S.mis.s,150)}}catch(e){}}
 function pMis(){
   const g=Object.keys(S.mis.g).filter(function(id){return GXMAP[id]}),sk=Object.keys(S.mis.s);
-  const pending=RECALL.pending();
-  let h='<section class="card"><h2 class="sec-h">錯題本 <span class="tag">Mistakes</span></h2><p class="small muted">聽力和閱讀答錯後可立即改正，隔天複測答對後移出。文法重做答對、跟讀或聽寫達 85 分後移出。</p><p>聆聽與閱讀 '+pending.length+' · 文法 '+g.length+' · 薄弱句子 '+sk.length+'</p></section>';
+  const pending=RECALL.pending(),usageCount=usageMistakes();
+  let h='<section class="card"><h2 class="sec-h">錯題本 <span class="tag">Mistakes</span></h2><p class="small muted">聽力和閱讀答錯後可立即改正，隔天複測答對後移出。文法重做答對、跟讀或聽寫達 85 分後移出。</p><p>聆聽與閱讀 '+pending.length+' · 文法 '+g.length+' · 薄弱句子 '+sk.length+(usageCount?' · 用法 '+usageCount:'')+'</p></section>';
   if(pending.length||RECALL.showing())h+=RECALL.review(pending);
   h+=RECALL.words();
-  if(!g.length&&!sk.length)return pending.length||RECALL.showing()||Object.keys(S.mis.words||{}).length?h:h+'<section class="card"><p class="muted" style="margin:0">暫時沒有錯題。</p></section>';
+  if(usageCount)h+=ENGLISH_USAGE.mistakePanel();
+  if(!g.length&&!sk.length)return usageCount||pending.length||RECALL.showing()||Object.keys(S.mis.words||{}).length?h:h+'<section class="card"><p class="muted" style="margin:0">暫時沒有錯題。</p></section>';
   if(g.length){
     if(!MG||!MG.length){MG=shuffle(g).slice(0,10).map(function(id){return GXMAP[id]});GXS.mg={}}
     h+=cardGx('mg',MG,gxTitle('mg'),gxSub('mg'))+'<div class="btns"><button class="btn jade" data-act="mis-new">換一組錯題</button></div>';
@@ -7108,16 +7128,16 @@ function profileMeter(name,value,max,unit,style){
 }
 function profileOverview(){
   const grammar=GRAMMAR_LAB.stats(),due=dueInfo().due.length,done=finCount();
-  const summary=[[streak(),'連續天數'],[Math.round(totalMinutes()/6)/10,'練習小時'],[Object.values(S.srs).filter(MEMORY.seen).length,'已練單詞'],[masteredCount(),'已掌握單詞']];
+  const summary=[[streak(),'連續天數'],[Math.round(totalMinutes()/6)/10,'練習小時'],[Object.values(S.srs).filter(MEMORY.seen).length,'已練詞語'],[masteredCount(),'已掌握詞語']];
   const scores=TESTS.filter(n=>S.quiz['t'+n]!=null).map(n=>'第 '+n+' 天測驗 '+S.quiz['t'+n]+'%');
   return '<section class="pf-overview"><div class="pf-top"><div class="pf-heading"><h1>我的學習</h1><a href="#today">第 '+S.cur+' 天 ›</a></div>'+
     profileMeter('課程進度',done,DAY_COUNT,'天','pf-course')+'</div>'+
     '<div class="pf-counts">'+summary.map(([num,label])=>'<div><b>'+num.toLocaleString('en-HK')+'</b><span>'+label+'</span></div>').join('')+'</div>'+
     (scores.length?'<p class="small muted pf-scores">'+scores.join('　')+'</p>':'')+'</section>'+
     '<section class="pf-box pf-progress"><h2>掌握進度</h2>'+
-    profileMeter('萬詞詞庫',COURSE_LEXICON.mastered(S.srs),COURSE_LEXICON.total,'詞','pf-words')+
+    profileMeter('其中萬詞詞庫',COURSE_LEXICON.mastered(S.srs),COURSE_LEXICON.total,'詞','pf-words')+
     profileMeter('文法課程',grammar.count,grammar.total,'節','pf-grammar')+
-    '<p class="small muted">連續三次選「認識」或「熟練」即算掌握。</p>'+
+    '<p class="small muted">上方詞語包括單詞和短語。萬詞詞庫只計庫內詞目。到期後連續三次選「認識」或「熟練」即算掌握。</p>'+
     '<div class="btns"><button class="btn pri" data-act="go-cards">複習到期詞 · '+due+'</button><a class="btn" href="#lib-gram">語法總表</a></div></section>';
 }
 function profileSpeech(){
@@ -7139,7 +7159,7 @@ function profileDiagnostics(){
     '<div class="btns"><button class="btn" data-act="check-update">檢查更新</button><span id="pfVer" class="small muted" role="status"></span></div>');
 }
 function profileBackup(){
-  return profileSection('pfBackup',profileIcon('M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5 M12 3v13 M7 11l5 5 5-5'),'進度備份','匯出與還原',
+  return profileSection('pfBackup',profileIcon('M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5 M12 3v13 M7 11l5 5 5-5'),'進度備份',S.set.lastExport?'上次匯出 '+dkey(new Date(S.set.lastExport)):'匯出與還原',
     '<p class="small muted">更換裝置、瀏覽器或清除網站資料前，請先匯出備份。</p>'+
     '<div class="btns"><button class="btn jade" data-act="export">匯出備份檔案</button><label class="btn" for="importFile">從檔案匯入</label><input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></div>'+
     '<details class="dd"><summary>使用備份代碼</summary><button class="btn" data-act="copy-backup">複製備份代碼</button>'+
@@ -7214,7 +7234,7 @@ function updateChrome(){
   const search=document.querySelector('a.tsearch'),searchLabel=english?'Search':'搜尋';
   search?.setAttribute('aria-label',searchLabel);search?.setAttribute('title',searchLabel);
   const st=$('topStat');
-  if(st)st.innerHTML=english?'<span class="pill">Reader</span>':'<span class="pill red">第 '+S.cur+' 天</span>'+(Cloud.status==='on'?'<span class="pill ok" title="進度已雲端同步">已同步</span>':(streak()?'<span class="pill">連續 '+streak()+' 天</span>':''));
+  if(st)st.innerHTML=english?'<span class="pill">Reader</span>':'<span class="pill red">'+(view==='day'&&+viewArg!==S.cur?'進度 · ':'')+'第 '+S.cur+' 天</span>'+(Cloud.status==='on'?'<span class="pill ok" title="進度已雲端同步">已同步</span>':(streak()?'<span class="pill">連續 '+streak()+' 天</span>':''));
 }
 function render(){
   const app=$('app');if(!app)return;
@@ -7245,7 +7265,7 @@ function render(){
   try{const sb=document.querySelector('.steps'),cur=sb&&sb.querySelector('[aria-current="step"]');if(sb&&cur){const x=cur.offsetLeft-sb.clientWidth/2+cur.offsetWidth/2;sb.scrollLeft=Math.max(0,x)}}catch(e){}
 }
 function renderKeep(){const y=window.scrollY||0;render();try{window.scrollTo(0,y)}catch(e){}}
-function scrollToSteps(){try{const el=document.querySelector('.steps'),hd=$('stephead');if(!el||!hd)return;const y=hd.getBoundingClientRect().top+window.scrollY-el.offsetHeight-70;if((window.scrollY||0)>y)window.scrollTo(0,Math.max(0,y))}catch(e){}}
+function scrollToSteps(){try{const el=document.querySelector('.steps'),hd=$('stephead');if(!el||!hd)return;const y=hd.getBoundingClientRect().top+window.scrollY-el.offsetHeight-(document.querySelector('.top')?.offsetHeight||0);if(innerWidth<=600||window.scrollY>y)window.scrollTo(0,Math.max(0,y))}catch(e){}}
 function route(){
   const h=(location.hash||'').replace(/^#/,'');
   let v='today',arg=null;
@@ -7436,7 +7456,8 @@ function act(a,ds,el){
   case 'read-ans':{const key=ds.key||String(n),st=RD[key]||(RD[key]={}),r=findReading(key);if(!r||st[+ds.q]!==undefined)break;st[+ds.q]=+ds.o;RECALL.record('r:'+key,+ds.q,+ds.o===r.q[+ds.q][4]);let c=0,all=true;r.q.forEach(function(q,i){if(st[i]===undefined)all=false;else if(st[i]===q[4])c++});if(all){S.quiz['r'+key]=Math.round(c/r.q.length*100);S.log[dkey()]=1;save()}renderKeep();break}
   case 'read-retry':{const key=ds.key||String(n);delete RD[key];delete RDV[key];renderKeep();$('reading-'+key)?.scrollIntoView();break}
   case 'self':{const o=S.self[n]||(S.self[n]={v:[]});o.v[+ds.i]=+ds.v;save();pgChanged();renderKeep();break}
-  case 'qz-start':{const id=ds.id;const words=id==='p'?learnedPool():wordsOf(srcDays(clampDay(id.slice(1))*(id[0]==='x'?2:1)));QZ[id]=buildQuiz(words,+ds.count||20);renderKeep();break}
+  case 'qz-range':PR.quizCourse=ds.id==='p';renderKeep();break;
+  case 'qz-start':{const id=ds.id;const words=id==='p'||id==='pSeen'?quizPool(id):wordsOf(srcDays(clampDay(id.slice(1))*(id[0]==='x'?2:1)));if(words.length)QZ[id]=buildQuiz(words,+ds.count||20);renderKeep();break}
   case 'qz-ans':{const q=QZ[ds.id];if(!q||q.pick>=0)break;q.pick=+ds.o;const it=q.items[q.i];RECALL.word(it.w,q.pick===it.ans);if(q.pick===it.ans)q.right++;else if(it.w.k){const k=it.w.k;if(wordReady(k,dnum()))gradeWord(k,1);save()}TTS.speak(it.w.en,{quiet:true});renderKeep();break}
   case 'qz-next':{const q=QZ[ds.id];if(!q)break;q.i++;q.pick=-1;if(q.i>=q.items.length){q.done=true;const pct=Math.round(q.right/q.items.length*100);if(!q.correction)S.quiz[ds.id]=Math.max(S.quiz[ds.id]||0,pct);S.log[dkey()]=1;save();pgChanged()}renderKeep();break}
   case 'ptab':if(QZ.p?.correction)delete QZ.p;RECALL.reset();PR.tab=ds.tab;UIM.d.pt=PR.tab;UIM.save();stopMedia();render();break;
@@ -7466,8 +7487,8 @@ function act(a,ds,el){
   case 'topic-iv':PR.topic=INTERVIEW[Math.floor(Math.random()*INTERVIEW.length)];render();break;
   case 'iv-go':PR.tab='talk';PR.topic=INTERVIEW[+ds.i]||INTERVIEW[0];go('practice');break;
   case 'accent':S.set.accent=ds.v;S.set.mixAcc=false;S.set.voice='';save();renderKeep();TTS.speak('Hello. This is the voice you selected.');break;
-  case 'export':S.set.lastBk=Date.now();save();saveFile('hk-english-180-progress-'+dkey()+'.json',backupJson(),'application/json').then(function(r){if(r==='saved'||r==='direct')toast('已生成備份檔案');else if(r==='declined')toast('已取消儲存');else toast('無法儲存檔案，請用“複製備份代碼”')});break;
-  case 'copy-backup':S.set.lastBk=Date.now();save();copyText(backupJson()).then(function(ok){toast(ok?'備份代碼已複製，請粘貼儲存到你電腦的記事本里':'複製失敗，請改用匯出檔案')});break;
+  case 'export':saveFile('hk-english-180-progress-'+dkey()+'.json',backupJson(),'application/json').then(function(r){if(r==='saved'||r==='direct'){S.set.lastExport=S.set.lastBk=Date.now();save();if($('pfBackup'))renderKeep();toast('已生成備份檔案')}else if(r==='declined')toast('已取消儲存');else toast('無法儲存檔案，請用“複製備份代碼”')});break;
+  case 'copy-backup':copyText(backupJson()).then(function(ok){if(ok){S.set.lastBk=Date.now();save()}toast(ok?'備份代碼已複製，請粘貼儲存到你電腦的記事本里':'複製失敗，請改用匯出檔案')});break;
   case 'import-txt':{const t=$('importTxt');if(t&&t.value.trim())importData(t.value);else toast('請先粘貼備份代碼');break}
   case 'reset':openSheet(function(){return '<h3>清空全部學習進度？</h3><p>所有勾選、單詞複習記錄和測驗成績都會被刪除，且無法恢復。建議先匯出備份。</p><div class="btns"><button class="btn pri" data-act="reset-yes">確定清空</button><button class="btn" data-act="sheet-close">取消</button></div>'});break;
   case 'reset-yes':S=fresh();clearGrammarSession();save();closeSheet();FC=null;DT=null;TK=null;toast('進度已清空');go('today');break;
@@ -8815,8 +8836,8 @@ function libHome(){
 /* 發音課 */
 function pronHome(){
   let h=crumb([['發音課']])+pageHero('發音系統課','Pronunciation Course');
-  h+='<p class="tip" style="margin:14px 0"><b>建議順序：</b>① 先過一遍音標表，點擊每個音看發音要領，再學拼讀規律；② 重點練“廣東話母語者十大難點”，每天 1 個；③ 用“易混音聽辨”測試自己能不能聽出區別；④ 第 3 周起每天練 1 個“節奏與語調”模塊。金色邊框的 14 個音，是廣東話母語者最容易出錯的。</p>';
-  h+='<section class="card"><h2 class="sec-h">48 個音標 <span class="tag">IPA</span></h2><p class="small muted" style="margin:0 0 8px">44 個基本音素，加上 tr、dr、ts、dz 四個輔音組合（國內教材常說 48 個音標）。點擊查看發音要領和例詞。</p>';
+  h+='<details class="dd pron-guide"><summary>今日練法 · 選一個金框音，聽完再跟讀</summary><ol><li>先聽音標和例詞，再對照拼讀規律。</li><li>金框標出 14 個容易混淆的音。每天選一個粵語發音難點，跟讀後做易混音聽辨。</li><li>從第 3 週起，每天加練一節節奏與語調。</li></ol></details>';
+  h+='<section class="card"><h2 class="sec-h">48 個音標 <span class="tag">IPA</span></h2><p class="small muted" style="margin:0 0 8px">44 個基本音素及 tr、dr、ts、dz 四個輔音組合。點選查看口形與例詞。</p>';
   let cat='';SOUNDS.forEach(function(s,i){if(s[0]!==cat){if(cat)h+='</div>';cat=s[0];h+='<div class="grp">'+esc(cat)+'</div><div class="ipagrid">'}
     h+='<button class="'+(HK_SOUNDS.indexOf(s[1])>=0?'hk':'')+'" data-act="snd" data-i="'+i+'" aria-label="音標 '+esc(s[1])+'"><b>/'+esc(s[1])+'/</b><span>'+esc(s[3].split('/')[0])+'</span></button>'});
   h+='</div></section>';
@@ -8972,7 +8993,7 @@ function libAct(a,ds,el,n){
   case 'mp-next':{if(!MPS)break;MPS.i++;MPS.pick=-1;if(MPS.i>=MPS.items.length){const b=S.quiz['mp'+MPS.set];const pct=MPS.right*10;if(MPS.set>=0&&(b==null||pct>b))S.quiz['mp'+MPS.set]=pct;save()}renderKeep();mpSay();break}
 
   case 'go-search':go('lib-search');break;
-  case 'jump':{const t=$(ds.to);if(t)try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){t.scrollIntoView()}break}
+  case 'jump':{const t=$(ds.to);if(t?.matches('details.bkpart'))t.open=true;if(t)try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){t.scrollIntoView()}break}
   case 'layout':S.set.allInOne=ds.v==='all';save();renderKeep();toast(S.set.allInOne?'已切換為一頁顯示':'已切換為分步學習');break;
   }
 }
@@ -9252,9 +9273,9 @@ function bookHome(){
   h+='<a class="card xr-entry" href="#lib-book-hull"><span><b>Options, Futures, and Other Derivatives</b><small>John C. Hull · 11th edition · 37 chapters</small></span><span aria-hidden="true">›</span></a>';
   h+='<nav class="btns" aria-label="Jump to a finance topic">'+parts.map(({labels,pi})=>'<button class="btn" data-act="jump" data-to="bk-part-'+pi+'">'+esc(labels[0].split(' · ')[1])+'</button>').join('')+'</nav>';
   parts.forEach(function({labels:p,pi,chapters:chs}){
-    h+='<section class="card bkpart" id="bk-part-'+pi+'"><h2 class="sec-h">'+esc(p[0])+'</h2><div class="rows">'+chs.map(function(c){const n=bkNum(c),q=S.quiz['bk-'+c.id],result=S.quiz['bk-case-'+c.id];
+    h+='<details class="card bkpart" id="bk-part-'+pi+'"'+(chs.includes(next)?' open':'')+'><summary>'+esc(p[0])+' <small>'+chs.filter(ch=>S.book[ch.id]).length+' / '+chs.length+' read</small></summary><div class="rows">'+chs.map(function(c){const n=bkNum(c),q=S.quiz['bk-'+c.id],result=S.quiz['bk-case-'+c.id];
       const summary=BOOK_CASES[c.id]?'<div class="zh">Case · '+esc(BOOK_CASES[c.id].title)+(bkZh()&&BOOK_CASE_RAW[c.id]?.title?'（'+esc(BOOK_CASE_RAW[c.id].title)+'）':'')+(result!=null?' · Best score '+result+'%':'')+(typeof MARKET!=='undefined'&&MARKET.lessons.has(c.id)?' · Chart & recall':typeof DESK!=='undefined'&&DESK.find(c.id)?' · Interactive chart':c.visual?' · Visual guide':'')+(c.lab?' · Technical worksheet':'')+'</div>':'';
-      return '<a class="row bkrow" href="#lib-book-'+c.id+'"><span class="bkn">'+n+'</span><div class="txt"><div class="en">'+esc(c.t)+'</div>'+(bkZh()&&c.zh?'<div class="zh" lang="zh-HK">'+esc(c.zh)+'</div>':'')+'<div class="zh">'+esc(c.lv)+(c.deep?' · In depth':'')+(c.ex?' · '+c.ex.join(', '):'')+' · About '+bkMins(c)+' min'+(q!=null?' · Quiz '+q+'%':'')+'</div>'+summary+'</div>'+(S.book[c.id]?'<span class="pill ok">Read</span>':'<span class="bkgo">›</span>')+'</a>'}).join('')+'</div></section>'});
+      return '<a class="row bkrow" href="#lib-book-'+c.id+'"><span class="bkn">'+n+'</span><div class="txt"><div class="en">'+esc(c.t)+'</div>'+(bkZh()&&c.zh?'<div class="zh" lang="zh-HK">'+esc(c.zh)+'</div>':'')+'<div class="zh">'+esc(c.lv)+(c.deep?' · In depth':'')+(c.ex?' · '+c.ex.join(', '):'')+' · About '+bkMins(c)+' min'+(q!=null?' · Quiz '+q+'%':'')+'</div>'+summary+'</div>'+(S.book[c.id]?'<span class="pill ok">Read</span>':'<span class="bkgo">›</span>')+'</a>'}).join('')+'</div></details>'});
   h+='<section class="card"><h2 class="sec-h">Appendices</h2><div class="rows"><a class="row bkrow" href="#lib-book-glossary"><span class="bkn">A</span><div class="txt"><div class="en">Glossary of key terms</div><div class="zh">'+st.k+' terms in alphabetical order</div></div><span class="bkgo">›</span></a><a class="row bkrow" href="#lib-book-talk"><span class="bkn">D</span><div class="txt"><div class="en">Talking about charts</div><div class="zh">Phrases, model answers and speaking practice for '+Object.keys(FIG).length+' figures</div></div><span class="bkgo">›</span></a></div></section>';
   return h;
 }
@@ -10656,7 +10677,7 @@ function snInit(){
 </script>
 <script src="usage/prepositions.js"></script>
 <script src="usage/content.js?v=c900912602"></script>
-<script src="usage/app.js"></script>
-<script src="course/sentence-order.js?v=c905612621"></script>
+<script src="usage/app.js?v=c905712622"></script>
+<script src="course/sentence-order.js?v=c905712622"></script>
 </body>
 </html>

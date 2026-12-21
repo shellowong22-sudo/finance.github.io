@@ -160,7 +160,74 @@ for(const [head,day,desk,en,zh,finance,translation] of pairs){
     for(const sentence of [en,finance])assert(memory.blank({en:term,ex:sentence}),term);
   }
 }
-for(const [,url] of html.matchAll(/(?:src|href)="(course\/[\w.-]+\.(?:js|css)(?:\?v=\w+)?)"/g)){
+for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:js|css)(?:\?v=\w+)?)"/g)){
   assert(sw.includes("'./"+url+"'"),url);
 }
+// Use the same tokenizer, exact role table and overrides as the reader.
+{
+  const env=vm.createContext({document:{},window:{},navigator:{userAgent:'iPhone'},MutationObserver:class{}});
+  const code=fs.readFileSync(path.join(root,'course/sentence-order.js'),'utf8');
+  const data=JSON.parse(fs.readFileSync(path.join(root,'course/role-main.json'),'utf8'));
+  env.roles=data[0];
+  vm.runInContext(code.replace('const bank={}', 'const bank={main:roles}'),env);
+  const order=vm.runInContext('SENTENCE_ORDER',env);
+  const tests=[
+    [bank.find('thread').ex,'usvooooaa'],
+    [bank.find('payable').ex,'ousvooca'],
+    [bank.find('stoke').ex,'ussvo'],
+    [bank.find('dormant').ex,'ausvooo'],
+    ['Thanks very much for your help.','faaaaa'],
+    ['The fee was charged twice and subsequently refunded.','ssbvalav'],
+    ['Could you make the toast extra crisp?','usvooac'],
+    ['The fund’s return was below its benchmark this quarter.','sssskcccaa'],
+    ['Tom, can you send me the meeting link?','fusviooo'],
+    ["Don't be shy. Go and mingle.",'uukc/vlv'],
+    ['I check the figures.','svoo'],
+    ['I am a new analyst.','skccc']
+  ];
+  for(const [text,expected] of tests){
+    const parts=order.analyse(text);
+    assert(parts.every(p=>p.exact),text);
+    assert.equal(parts.map(p=>p.groups.map(g=>g.k.repeat(p.text.slice(g.start,g.end).match(/[a-z]+|\d+/ig).length)).join('')).join('/'),expected,text);
+  }
+  assert.match(bank.find('thread').zh,/電郵/);
+  assert.match(bank.find('stoke').zh,/刺激/);
+  const stoke=bank.find('stoke');
+  for(const meaning of ['v. 司爐；(使)大吃','個人筆記']){
+    const saved={ex:stoke.ex,zh:meaning};
+    usage.refreshSaved('stoke',saved,stoke.day);
+    assert.equal(saved.zh,meaning==='個人筆記'?meaning:stoke.zh);
+  }
+}
+// Capture the actual click handler. Wrong answers survive a round and leave
+// the review list on correction without replacing the full-length best score.
+{
+  const handlers={},env=vm.createContext({
+    S:{},esc:s=>s,sayBtn:()=>'',window:{addEventListener(){}},save(){},renderKeep(){},
+    document:{addEventListener:(k,fn)=>handlers[k]=fn,querySelector:()=>null}
+  });
+  for(const name of ['prepositions','content','app']){
+    vm.runInContext(fs.readFileSync(path.join(root,'usage/'+name+'.js'),'utf8'),env);
+  }
+  const app=vm.runInContext('ENGLISH_USAGE',env);
+  const click=(usageAct,answer)=>handlers.click({target:{closest:()=>({dataset:{usageAct,answer}})}});
+  for(const [topic,questions] of Object.entries(vm.runInContext('USAGE_QUIZZES',env))){
+    assert(app.render(topic).includes('做 '+questions.length+' 題練習'));
+    assert.equal(new Set(questions.map(q=>q[0])).size,questions.length);
+    app.render('practice-'+topic);
+    questions.forEach(([,opts,a],i)=>{
+      click('answer',i<2?(a+1)%opts.length:a);
+      click('next');
+    });
+    assert.equal(app.mistakeCount(),2);
+    assert(app.mistakePanel().includes('#lib-usage-retry-'+topic));
+    assert(app.render('retry-'+topic).includes('1 / 2'));
+    for(const [, ,a] of questions.slice(0,2)){
+      click('answer',a);click('next');
+    }
+    assert.equal(app.mistakeCount(),0);
+    assert.equal(env.S.usage.best[topic],questions.length-2);
+  }
+}
+console.log('Passed sentence colours and usage mistake review.');
 console.log('Passed 180 daily word groups, 10,000 entries, 90 listening cases, review scheduling and offline asset checks.');

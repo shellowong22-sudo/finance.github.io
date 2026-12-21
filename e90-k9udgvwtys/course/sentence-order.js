@@ -163,7 +163,7 @@ const SENTENCE_ORDER=(()=>{
   if(bank[name]||pending.has(name))return;
   const key=epoch,secure=name==='bloom';
   const req=secure?FOLIO.bloomRoles().then(bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()):
-    fetch(name==='lessons'?'course/learn-open/roles.json':'course/role-'+name+'.json?v='+(name==='main'?'c905612621':'c904712616')).then(r=>{if(!r.ok)throw Error('load');return r.json()});
+    fetch(name==='lessons'?'course/learn-open/roles.json':'course/role-'+name+'.json?v='+(name==='main'?'c905712622':'c904712616')).then(r=>{if(!r.ok)throw Error('load');return r.json()});
   pending.set(name,req);
   req.then(value=>{
    if(secure&&(key!==epoch||!FOLIO.has()))return;
@@ -185,7 +185,7 @@ const SENTENCE_ORDER=(()=>{
  const useHighlight=!apple&&!!(window.Highlight&&window.CSS?.highlights&&CSS.supports('selector(::highlight(order-s))'));
  const mainRoles='svocal',palette=mainRoles+'f';
  const owners='.word-example-copy>span[lang=en],.hs-en,.bp,.txt .en,.passage,.ex,.sn-ms,.lpw-ex,.lg-chip,.q,.en,.usage-example,.gl-sentence,p,li,blockquote,figcaption,td,th,dd,summary,button.opt,.opts button,.hs-prose,.hs-step,.hs-bullet,.xr-opt>div,div,span[lang=en],b[lang=en],strong[lang=en],em[lang=en],.sn-q,.sn-ctx,.sn-big';
- const skip='input,textarea,select,option,script,style,code,pre,svg,canvas,nav,[hidden],[aria-hidden=true],[contenteditable],.hero,.dayhero,.rcrow,.blank,.ipa,.pill,.tag,.who,.acts,.sn-mt,.sr-head,.sr-pair,.sr-node,.sr-nav,.sr-actions,.ml-clue,.rf-tools,.hs-ipa,.hs-sound,.hs-num,.hs-label,.xr-layer,.xr-viewer,.xr-toolbar,.hs-tools,.so-protect,.so-map,.so-key,.sn-gt,.sn-arr,.sn-rl,.lpw-top,.sr-eyebrow,.sr-reader h3,.sr-ribbon,.sr-kicker,.mk-eyebrow,.so-inline,.sr-seq,.gs-head,.lex-sources,.hs-heading,.ml-tools,.bkn,.bn,.so-lookup,.sr-transcript:not([open]),[data-so-quiz],.seg.choice,.ml-opts,.sr-equation,.fo-running,.at-actions,.ml-grade,.bkhead,button:not(.xr-word,.hs-word,.opt,.lg-chip,.opts button),.wrow>.txt>.en,.lg-modes,.nbrand,.daynav';
+ const skip='input,textarea,select,option,script,style,code,pre,svg,canvas,nav,[hidden],[aria-hidden=true],[contenteditable],.hero,.dayhero,.rcrow,.blank,.ipa,.pill,.tag,.who,.acts,.sn-mt,.sr-head,.sr-pair,.sr-node,.sr-nav,.sr-actions,.ml-clue,.rf-tools,.hs-ipa,.hs-sound,.hs-num,.hs-label,.xr-layer,.xr-viewer,.xr-toolbar,.hs-tools,.so-protect,.so-map,.so-key,.sn-gt,.sn-arr,.sn-rl,.lpw-top,.sr-eyebrow,.sr-reader h3,.sr-ribbon,.sr-kicker,.mk-eyebrow,.so-inline,.sr-seq,.gs-head,.lex-sources,.hs-heading,.ml-tools,.bkn,.bn,.so-lookup,.sr-transcript:not([open]),[data-so-quiz],.seg.choice,.ml-opts,.sr-equation,.fo-running,.at-actions,.ml-grade,.bkhead,.bkcover,.bkrow,.at-cover,.at-head,.fw-case th,.fw-item label,.fw-item output,.fw-case>small,.usage-hero,.tile,.desk-link,.xr-entry,.at-actions a,a.btn,h1,h2,h3,.sec-h,button:not(.xr-word,.hs-word,.opt,.lg-chip,.opts button),.wrow>.txt>.en,.lg-modes,.nbrand,.daynav';
  function units(scope){
   const blocks=new Map(),walker=document.createTreeWalker(scope,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
    acceptNode(n){
@@ -297,9 +297,13 @@ const SENTENCE_ORDER=(()=>{
  });
  function reason(s,en){
   const ks=s.groups.map(g=>g.k).join(''),words=s.text.toLowerCase();
-  if(ks.includes('f'))return en?'This short expression leaves part of the idea unstated. Use the context to supply the missing information.':'這裡只說出重點，沒有完整的主謂結構。按情境理解，不用逐字補出主語或動詞。';
+  if(ks.includes('f')&&!/[vukb]/.test(ks))return en?'This short expression leaves part of the idea unstated. Use the context to supply the missing information.':'這裡只說出重點，沒有完整的主謂結構。按情境理解，不用逐字補出主語或動詞。';
+  if(/^who should i make the cheque payable to\?$/i.test(words))return en?'Start with “I should make the cheque payable to someone.” In the question, “who” moves to the front and “to” stays at the end. “Payable” describes the cheque.':'先還原為 I should make the cheque payable to someone. 問收款人時，who 移到句首，to 留在句末。主語仍是 I，payable 說明支票應付給誰。';
+  if(/^cvoa?f$/.test(ks))return en?'The speaker leaves out “It is” in this greeting. The name at the end tells you who is being greeted.':'這種問候語省略了開頭的 It is。句末的名字是稱呼，表示正在跟誰打招呼。';
+  if(ks.startsWith('f')&&ks.includes('s'))return en?'Set aside the opening address or greeting. Find the subject and verb in the clause that follows.':'先把開頭的稱呼或招呼放在一旁，再找後面分句的主語和動詞。';
   if(ks.includes('i'))return en?'The indirect object tells you who receives something. The direct object tells you what they receive.':'動詞後先說接收的人（間接賓語），再說所給的東西（直接賓語）。';
   if(ks.includes('b'))return en?'The subject receives the action. Read the auxiliary and past participle together.':'主語是動作的承受者。把被動助動詞和過去分詞連起來讀。';
+  if(/voa*c/.test(ks))return en?'Read the object and its complement together. The complement describes the object or the result of the action.':'把賓語和補語放在一起讀。補語說明賓語的性質，或動作造成的結果。';
   if(/u[^v]*s/.test(ks)&&s.text.includes('?'))return en?'The auxiliary comes before the subject in this question. Look past the subject for the main verb.':'疑問句把助動詞放在主語前。先找出句中的主語，再往後找主要動詞。';
   if(/\bbecause\b/.test(words))return en?'The clause following “because” gives the reason. Find its own subject and verb.':'because 後面交代原因。從這裡重新找一次主語和動詞。';
   if(/\b(?:if|unless)\b/.test(words))return en?'Separate the condition from its result. Each clause can have its own subject and verb.':'先分清條件和結果，再分別找出兩個分句的主語和動詞。';
