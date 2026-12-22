@@ -168,6 +168,10 @@ let checkUsageColours;
 {
   const env=vm.createContext({document:{},window:{},navigator:{userAgent:'iPhone'},MutationObserver:class{}});
   const code=fs.readFileSync(path.join(root,'course/sentence-order.js'),'utf8');
+  // A stale data URL can leave a phone with new controls and old sentence colours.
+  const roleUrls=Array.from(code.matchAll(/'(course\/role-(?:main|study)\.json\?v=\w+)'/g),m=>m[1]);
+  assert.equal(roleUrls.length,2);
+  for(const url of roleUrls)assert(sw.includes("'./"+url+"'"),url);
   for(const selector of ['.bkcover','.bkpart>summary','.bkrow','.at-cover']){
     assert(code.match(/const skip='([^']+)'/)[1].split(',').includes(selector),selector);
   }
