@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="零基礎 180 天香港金融英文口語學習程式：單詞、句型、文法、對話、聽力、閱讀、口語練習">
 <title>180天香港金融英文</title>
-<meta name="app-ver" content="c905812623">
-<link rel="stylesheet" href="usage/styles.css">
+<meta name="app-ver" content="c905912624">
+<link rel="stylesheet" href="usage/styles.css?v=c905912624">
 <link rel="stylesheet" href="course/book-visuals.css">
 <link rel="stylesheet" href="course/book-desk.css?v=c903712613">
 <link rel="stylesheet" href="course/book-markets-study.css?v=c903812613">
@@ -214,6 +214,16 @@ a{color:var(--jade)}
 .ic.rec{color:var(--bad)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg.saved-kinds{display:flex;margin-bottom:12px}
+.seg.saved-kinds button{flex:1;min-height:40px}
+.saved-gloss{margin:.35rem 0;color:var(--muted);font-size:.92rem}
+.saved-gloss summary{cursor:pointer;width:fit-content;color:var(--jade)}
+.saved-sentences .en{line-height:1.6}
+@media(max-width:540px){
+  .saved-sentences .row{flex-direction:column;gap:5px;align-items:stretch}
+  .saved-sentences .acts{justify-content:flex-end}
+  .saved-sentences .acts button{min-width:40px;min-height:40px}
+}
 .seg button{border:0;background:var(--surface);padding:7px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--jade);color:var(--jade-ink)}
 
@@ -5590,10 +5600,10 @@ const SCEN=[{"id":"s01","day":45,"t":"客戶要求退還手續費","sit":"老客
 <script src="course/fieldwork.js?v=c905712622"></script>
 <script src="course/discovery.js?v=c905112617"></script>
 <script src="course/term-examples.js?v=c905112617"></script>
-<script src="course/lexicon-data.js?v=c905712622"></script>
-<script src="course/lexicon-examples.js?v=c905712622"></script>
+<script src="course/lexicon-data.js?v=c905912624"></script>
+<script src="course/lexicon-examples.js?v=c905912624"></script>
 <script src="course/lexicon.js?v=c905312620"></script>
-<script src="course/word-usage.js?v=c905712622"></script>
+<script src="course/word-usage.js?v=c905912624"></script>
 <script src="course/memory.js?v=c905712622"></script>
 <script src="course/grammar-lab.js?v=c905112617"></script>
 <script src="course/read-focus.js?v=c904712616"></script>
@@ -6833,7 +6843,7 @@ function vPractice(){
   const nm=misCount(),tabs=[['cards','閃卡複習'],['fav','收藏'+((favKeys().length+(S.sents?Object.keys(S.sents).length:0))?' '+(favKeys().length+(S.sents?Object.keys(S.sents).length:0)):'')],['trans','口頭翻譯'],['dict','聽寫'],['num','數字聽力'],['speak','跟讀打分'],['quiz','單詞測驗'],['talk','自由口語'],['mis','錯題本'+(nm?' '+nm:'')]];
   tabs.splice(1,0,tabs.pop());let h='<section class="hero" style="grid-template-columns:1fr;padding-bottom:0"><div class="htitle"><h1>練習</h1><div class="en">Review · Dictation · Speaking</div></div></section>';
   h+='<div class="rf-practice" role="group" aria-label="練習類型">'+tabs.map(function(t){return '<button data-act="ptab" data-tab="'+t[0]+'" aria-pressed="'+(PR.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
-  if(PR.tab==='cards')h+=pCards();else if(PR.tab==='dict')h+=pDict();else if(PR.tab==='speak')h+=pSpeak();else if(PR.tab==='quiz')h+=practiceQuiz();else if(PR.tab==='trans')h+=pTrans();else if(PR.tab==='num')h+=pNum();else if(PR.tab==='mis')h+=pMis();else if(PR.tab==='fav')h+=pFav()+(typeof snFavSection==='function'?snFavSection():'');else h+=pTalk();
+  if(PR.tab==='cards')h+=pCards();else if(PR.tab==='dict')h+=pDict();else if(PR.tab==='speak')h+=pSpeak();else if(PR.tab==='quiz')h+=practiceQuiz();else if(PR.tab==='trans')h+=pTrans();else if(PR.tab==='num')h+=pNum();else if(PR.tab==='mis')h+=pMis();else if(PR.tab==='fav')h+=savedPractice();else h+=pTalk();
   return h;
 }
 function srcBar(kind){
@@ -7460,6 +7470,7 @@ function act(a,ds,el){
   case 'qz-start':{const id=ds.id;const words=id==='p'||id==='pSeen'?quizPool(id):wordsOf(srcDays(clampDay(id.slice(1))*(id[0]==='x'?2:1)));if(words.length)QZ[id]=buildQuiz(words,+ds.count||20);renderKeep();break}
   case 'qz-ans':{const q=QZ[ds.id];if(!q||q.pick>=0)break;q.pick=+ds.o;const it=q.items[q.i];RECALL.word(it.w,q.pick===it.ans);if(q.pick===it.ans)q.right++;else if(it.w.k){const k=it.w.k;if(wordReady(k,dnum()))gradeWord(k,1);save()}TTS.speak(it.w.en,{quiet:true});renderKeep();break}
   case 'qz-next':{const q=QZ[ds.id];if(!q)break;q.i++;q.pick=-1;if(q.i>=q.items.length){q.done=true;const pct=Math.round(q.right/q.items.length*100);if(!q.correction)S.quiz[ds.id]=Math.max(S.quiz[ds.id]||0,pct);S.log[dkey()]=1;save();pgChanged()}renderKeep();break}
+  case 'fav-kind':PR.favKind=ds.kind;renderKeep();break;
   case 'ptab':if(QZ.p?.correction)delete QZ.p;RECALL.reset();PR.tab=ds.tab;UIM.d.pt=PR.tab;UIM.save();stopMedia();render();break;
   case 'fav':favToggle(ds.en,ds.zh,el);break;
   case 'fav-cards':PR.tab='cards';PR.src='fav';FC=null;UIM.d.pt='cards';UIM.save();render();try{window.scrollTo(0,0)}catch(e){}break;
@@ -8376,9 +8387,19 @@ function favToggle(en,zh,el){
 function favRowHTML(k,t){const f=S.fav[k],ip=f.ipa||ipaOf(f.en),c=S.srs[k],src=favSrcLink(f.src);
   const st=wordReady(k,t)?'<span class="pill red xs">今日溫</span>':'<span class="pill grey xs">'+MEMORY.when(c)+'</span>';
   return '<div class="row favrow"><div class="txt"><div class="en">'+esc(f.en)+(ip?' <span class="ipa">/'+esc(ip)+'/</span>':'')+' '+st+'</div><div class="zh">'+(f.zh?esc(f.zh):'<span class="muted">未有解釋 · 撳 ✎ 補上</span>')+'</div>'+(f.ex?'<div class="ex">'+favExHTML(f.ex,f)+'</div>':'')+(src?'<div class="small muted">來自'+src+'</div>':'')+'</div><div class="acts">'+sayBtn(f.en)+'<button class="ic" data-act="fav-edit" data-k="'+esc(k)+'" aria-label="編輯解釋" title="編輯解釋">✎</button>'+favBtn(f.en,f.zh,k)+'</div></div>'}
+function savedPractice(){
+  const words=favKeys(), sentences=snKeys();
+  if(!words.length&&!sentences.length)return pFav()+snFavSection();
+  const latestSentence=(snSents()[sentences[0]]?.t||0)>(S.fav?.[words[0]]?.t||0);
+  const showSentences=sentences.length>0&&(!words.length||(PR.favKind?PR.favKind==='sentences':latestSentence));
+  const tabs=[['words','單詞',words.length],['sentences','句子',sentences.length]];
+  const nav='<div class="seg saved-kinds" role="group" aria-label="收藏類別">'+tabs.map(([id,label,n])=>
+    '<button data-act="fav-kind" data-kind="'+id+'" aria-pressed="'+((id==='sentences')===showSentences)+'"'+(n?'':' disabled')+'>'+label+' · '+n+'</button>').join('')+'</div>';
+  return nav+(showSentences?snFavSection():pFav());
+}
 function pFav(){
   const ks=favKeys();
-  if(!ks.length)return '<section class="card"><h2 class="sec-h">我的收藏 <span class="tag">生詞本</span></h2><p style="margin:0">未有收藏。收藏方法：</p><ul class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>喺<b>金融讀本、閱讀文章、對話、例句</b>入面，<b>長按</b>任何唔識嘅英文單詞（電腦可撳右鍵），即刻收藏。</li><li>喺單詞旁邊撳 <b>☆</b> 都得。</li><li>收藏咗嘅詞會按記憶曲線（按記憶程度由 10 分鐘至 90 天）提你複習。</li></ul><div class="btns"><a class="btn pri" href="#lib-book">去讀金融讀本</a></div></section>';
+  if(!ks.length)return '<section class="card"><h2 class="sec-h">我的收藏 <span class="tag">生詞本</span></h2><p style="margin:0">未有收藏單詞。</p><ul class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>喺<b>金融讀本、閱讀文章、對話、例句</b>入面，<b>長按</b>任何唔識嘅英文單詞（電腦可撳右鍵），即刻收藏。</li><li>喺單詞旁邊撳 <b>☆</b> 都得。</li><li>收藏咗嘅詞會按記憶曲線（按記憶程度由 10 分鐘至 90 天）提你複習。</li></ul><div class="btns"><a class="btn pri" href="#lib-book">去讀金融讀本</a></div></section>';
   const t=dnum(),due=favDue(),mst=ks.filter(function(k){return MEMORY.mastered(S.srs[k])}).length,noZh=ks.filter(function(k){return !S.fav[k].zh}).length;
   let h='<section class="card"><h2 class="sec-h">我的收藏 <span class="tag">生詞本 · '+ks.length+' 個</span></h2>'+
     '<div class="favstat"><div><b>'+due.length+'</b><span>今日要溫</span></div><div><b>'+mst+'</b><span>已記熟</span></div><div><b>'+ks.length+'</b><span>總數</span></div></div>'+
@@ -9531,6 +9552,7 @@ function favAdd(o){
   if(!f.ipa&&o.ipa&&o.ipa!==ipaOf(en))f.ipa=o.ipa;
   if(!f.note&&o.note)f.note=o.note;
   S.fav[k]=f;
+  PR.favKind='words';
   if(!S.srs[k])S.srs[k]={b:0,d:dnum()};
   favWmap(k,f);FWV++;if(view!=='practice'||PR.tab!=='cards')FC=null;save();favSyncBtns(k);fwSchedule();
   return k;
@@ -9551,6 +9573,7 @@ function favRekey(oldK,newEn){
 }
 function favSrcLink(src){
   src=String(src||'');let m;
+  if(/^usage-(?:prep|pair|articles|practice|retry|batch)(?:-[a-z0-9-]+)?$/.test(src))return '<a href="#lib-'+src+'">英文用法 ›</a>';
   if((m=/^atlas-page-(\d+)-(\d+)$/.exec(src))&&typeof FOLIO!=='undefined')return '<a href="'+FOLIO.doc(+m[1],+m[2])+'">Bloomberg · p. '+m[2]+'</a>';
   if((m=/^atlas(\d+)$/.exec(src))&&typeof ATLAS!=='undefined'&&ATLAS.cases.has(+m[1]))return '<a href="'+ATLAS.link(+m[1])+'">Bloomberg in Practice</a>';
   const source=typeof STUDY!=='undefined'&&STUDY.source(src);
@@ -10040,8 +10063,8 @@ function snFromPoint(host,x,y){
   snAdd(o,true);return true;
 }
 function snAdd(o,pop){const k=snKey(o.en),db=snSents();
-  if(!db[k]){db[k]={en:o.en,prev:o.prev||'',next:o.next||'',src:o.src||'',t:Date.now()};save()}
-  if(pop)snShowPop(k);else toast(isBookView()?'Sentence saved':'★ 已收藏句子');
+  if(!db[k]){db[k]={en:o.en,prev:o.prev||'',next:o.next||'',src:o.src||'',...(o.zh?{zh:o.zh}:{}),t:Date.now()};PR.favKind='sentences';save()}
+  if(pop)snShowPop(k);else if(!o.quiet)toast(isBookView()?'Sentence saved':'★ 已收藏句子');
   snRefreshLists();return k}
 function snRemove(k){const db=snSents();if(db[k]){delete db[k];save()}snRefreshLists()}
 function snRefreshLists(){try{if(SHEET)return;if((view==='practice'&&PR.tab==='fav')||(view==='lib'&&viewArg&&/^book-c\d+$/.test(viewArg))){const el=$('snChList');if(el&&view==='lib'){el.outerHTML=snChapterSaved(viewArg.slice(5))}else if(view==='practice')renderKeep()}}catch(e){}}
@@ -10155,9 +10178,9 @@ function snChapterLogic(id){const L=BKLOGIC[id];if(!L)return '';
 function snChapterSaved(id){const ks=snKeys().filter(function(k){return snSents()[k].src===id});
   return '<section class="card" id="snChList"><h2 class="sec-h">Saved Sentences <span class="tag">'+ks.length+'</span></h2>'+(ks.length?snRows(ks):'<p class="small muted" style="margin:0">Swipe across a sentence, or drag across it with your mouse, to save it. Select Analyse sentence to explore how its clauses connect.</p>')+'</section>'}
 function snRows(ks){const book=isBookView(),logic=book?'Analyse sentence':'英文邏輯分析',remove=book?'Remove saved sentence':'取消收藏';
-  return '<div class="rows">'+ks.map(function(k){const f=snSents()[k],src=favSrcLink(f.src);return '<div class="row"><div class="txt"><div class="en" style="font-weight:500">'+esc(f.en)+'</div>'+(src?'<div class="small muted">'+src+'</div>':'')+'</div><div class="acts">'+sayBtn(f.en)+'<button class="ic" data-act="sn-logic" data-k="'+k+'" aria-label="'+logic+'" title="'+logic+'">🧠</button><button class="ic" data-act="sn-del" data-k="'+k+'" aria-label="'+remove+'" title="'+remove+'">✕</button></div></div>'}).join('')+'</div>'}
+  return '<div class="rows">'+ks.map(function(k){const f=snSents()[k],src=favSrcLink(f.src);return '<div class="row"><div class="txt"><div class="en" style="font-weight:500">'+esc(f.en)+'</div>'+(!book&&f.zh?'<details class="saved-gloss"><summary>查看中文</summary>'+esc(f.zh)+'</details>':'')+(src?'<div class="small muted">'+src+'</div>':'')+'</div><div class="acts">'+sayBtn(f.en)+'<button class="ic" data-act="sn-logic" data-k="'+k+'" aria-label="'+logic+'" title="'+logic+'">🧠</button><button class="ic" data-act="sn-del" data-k="'+k+'" aria-label="'+remove+'" title="'+remove+'">✕</button></div></div>'}).join('')+'</div>'}
 function snFavSection(){const ks=snKeys();
-  return '<section class="card"><h2 class="sec-h">收藏句子 <span class="tag">Sentences · '+ks.length+'</span></h2>'+(ks.length?snRows(ks):'<p class="small muted" style="margin:0">未有收藏句子。喺金融讀本或者閱讀文章入面，對住一句<b>左右掃一下</b>就收藏，然後可以睇英文邏輯分析。</p>')+'</section>'}
+  return '<section class="card saved-sentences"><h2 class="sec-h">收藏句子 <span class="tag">Sentences · '+ks.length+'</span></h2>'+(ks.length?snRows(ks):'<p class="small muted" style="margin:0">在英文用法的例句旁點 ☆，或在金融讀本和閱讀文章左右滑動句子。收藏後可重聽和分析語序。</p>')+'</section>'}
 
 Object.assign(BKLOGIC,{
 c38:{q:"What practical rules decide whether a Hong Kong stock trade works out?",f:[["CLAIM","Trading tools such as margin, short selling and IPO financing add leverage."],["BUT","Leverage multiplies losses, and margin calls come at the worst time."],["HOW","Market rules (designated shorts, tick rule, VCM, board lots) shape every order."],["EG","L&I products lose value in choppy markets because of daily rebalancing."],["SO","Know your margin-call price, borrowing cost and holding period before you trade."]]},
@@ -10275,10 +10298,14 @@ function snVerbInfo(v,rest){const w=String(v).toLowerCase().split(/\s+/),f=w[0],
   if(!tags.length||(tags.length===1&&tags[0][0]==='PASSIVE'&&/^(is|are)$/.test(f)))tags.unshift(['PRESENT','一般現在式：講普遍事實、定義或規律——教科書最常用，因為原理不隨時間改變']);
   return tags}
 function snWhy(en,ch){const s=' '+en.toLowerCase()+' ',W=[],first=en.split(/\s+/)[0].replace(/[^A-Za-z]/g,'').toLowerCase(),nw=en.split(/\s+/).length;
-  if(/^(if|when|unless|once)$/.test(first))W.push(['條件放句首','先交代前提（If/When…,），讀者帶着條件去讀後面的結果。']);
-  if(/^(although|though|while|despite)$/.test(first))W.push(['讓步放句首','先承認一面，真正重點在逗號之後。']);
+  if(/^(if|unless)$/.test(first))W.push(['條件放句首','先交代條件，再看滿足條件時會發生甚麼。']);
+  if(/^(when|once)$/.test(first)&&en.includes(','))W.push(['時間放句首','先讀發生時間，再找逗號後的主要動作。']);
+  if(first==='while')W.push(['while 連接兩個意思','看看是同時發生的事，還是把兩個情況放在一起比較。']);
+  if(/^(although|though|despite)$/.test(first))W.push(['讓步放句首','先承認一面，真正重點在逗號之後。']);
   if(/[^.]\b(but|however|yet)\b/.test(s)&&!/^(although|though)$/.test(first))W.push(['轉折 but / however','轉折詞後面通常才是作者想強調的重點。']);
-  if(/\bbecause\b|\bsince\b/.test(s))W.push(['because 交代原因','英文常先講結果，再用 because 補原因（結論先行）。']);
+  if(/\bbecause of\b/.test(s))W.push(['because of 加名詞組','找出 because of 後的名詞組，它交代事情發生的原因。']);
+  else if(/\bbecause\b/.test(s))W.push(['because 交代原因','用 because 引出原因分句，留意分句中的主語和動詞。']);
+  if(/\bsince\b/.test(s))W.push(['since 的兩種讀法','接日期或起點時表示「自從」。引出分句時，也可能表示「既然」，要看時態和上下文。']);
   if(/\b(so|therefore|thus|as a result|this is why|that is why|which means)\b/.test(s))W.push(['so / therefore 推結論','由前面的事實推出結論，形成「原因→結果」。']);
   if(/:\s/.test(en))W.push(['冒號 :','冒號後面是解釋、定義或列舉：先給概念，再展開。']);
   if(/;\s/.test(en))W.push(['分號 ;','分號連接兩個緊密相關的完整句子，比句號連得更緊。']);
@@ -10677,7 +10704,8 @@ function snInit(){
 </script>
 <script src="usage/prepositions.js"></script>
 <script src="usage/content.js?v=c900912602"></script>
-<script src="usage/app.js?v=c905712622"></script>
-<script src="course/sentence-order.js?v=c905812623"></script>
+<script src="usage/drills.js?v=c905912624"></script>
+<script src="usage/app.js?v=c905912624"></script>
+<script src="course/sentence-order.js?v=c905912624"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 /* 離線快取：頁面優先取最新版（4 秒沒響應就用快取），圖標等靜態檔案優先用快取 */
-const CACHE = 'hkfe90-folio-c905812623';
+const CACHE = 'hkfe90-folio-c905912624';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './course/sentence-order.js?v=c905812623',
+  './course/sentence-order.js?v=c905912624',
   './course/sentence-order.css?v=c904912616',
-  './course/role-main.json?v=c905712622',
+  './course/role-main.json?v=c905912624',
   './course/role-study.json?v=c904712616',
   './course/depth.js?v=c900912602',
   './course/practice.js',
@@ -27,11 +27,11 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/fieldwork.js?v=c905712622',
   './course/discovery.js?v=c905112617',
   './course/term-examples.js?v=c905112617',
-  './course/lexicon-data.js?v=c905712622',
-  './course/lexicon-examples.js?v=c905712622',
+  './course/lexicon-data.js?v=c905912624',
+  './course/lexicon-examples.js?v=c905912624',
   './course/lexicon-examples-LICENSE.txt?v=c905712622',
   './course/lexicon.js?v=c905312620',
-  './course/word-usage.js?v=c905712622',
+  './course/word-usage.js?v=c905912624',
   './course/memory.js?v=c905712622',
   './course/read-focus.js?v=c904712616',
   './course/profile.css?v=c903512612',
@@ -90,7 +90,7 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
   './course/book-markets-study.js?v=c903812613',
   './course/book-markets-study.css?v=c903812613',
   './course/book-desk.css?v=c903712613',
-  './usage/styles.css', './usage/prepositions.js', './usage/content.js?v=c900912602', './usage/app.js?v=c905712622'];
+  './usage/styles.css?v=c905912624', './usage/prepositions.js', './usage/content.js?v=c900912602', './usage/drills.js?v=c905912624', './usage/app.js?v=c905912624'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(path=>

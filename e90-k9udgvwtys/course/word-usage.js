@@ -5050,6 +5050,45 @@ const WORD_USAGE=(()=>{
    "9963":[4952,73953,62864,98957],
    "9967":[42825,82517,32613,9701]
  };
+ // Previous built-in examples only. An edited example or translation must survive an update.
+ const priorContexts={
+   "destroy":[16958,6948,17216,92876],
+   "somewhat":[39518,87610,48903,33828],
+   "policeman":[78596,85886,22290,52810],
+   "lonely":[30954,61175,75832,98788],
+   "gravity":[90908,10351,63127,41250],
+   "purple":[43975,68579,94074,15522],
+   "lifespan":[8426,67978,86496,64568],
+   "bout":[98309,69353,58073,81125],
+   "locker":[10381,46545,74922,43189],
+   "bait":[14868,44119,97810,84597],
+   "hesitation":[29687,79905,56299,30583],
+   "squirrel":[70554,47221,68108,82224],
+   "geometry":[8878,54908,67240,70401],
+   "endlessly":[2787,68494,93327,10201],
+   "rum":[63737,73661,65417,38412],
+   "waterproof":[5795,11814,12959,12904],
+   "rarity":[78775,94080,49771,19799],
+   "while":[92207,49633,43264,22259],
+   "enthusiastic":[66025,11791,80946,4845],
+   "inexpensive":[46307,44617,47262,798],
+   "curtail":[55729,9890,45947,76097],
+   "contemplation":[33560,64546,15846,35882],
+   "euphoria":[7363,51167,42944,65928],
+   "hire":[37918,47530,13234,59984],
+   "rich":[63652,97035,77780,9665],
+   "ignore":[24598,80210,35395,45321],
+   "fell":[93204,21942,98446,9798],
+   "pose":[67579,53186,7420,82549],
+   "jungle":[18137,49145,17417,56691],
+   "young":[6359,78800,63155,30946],
+   "hurricane":[75427,8054,25789,82251],
+   "asleep":[18652,21942,18309,12250],
+   "angry":[58175,5371,80975,54552],
+   "arrogance":[72670,95159,77108,64643],
+   "gate":[34738,76306,57811,33552],
+   "heat":[58884,53444,68348,86252]
+ };
  const previousMeanings={"thread": "n. 線；絲；纖維；線索 / vt. 穿線於；穿過；通過；用線穿成 / vi. 穿過", "stoke": "v. 司爐；(使)大吃"};
  function refreshSaved(key,f,day){
    if(!f.ex||!day||f.w||f.sourceText||typeof f.ex!=='string')return;
@@ -5057,7 +5096,8 @@ const WORD_USAGE=(()=>{
    const code=hashStr(f.ex),sameWord=bank?.day===day&&bank.k===key;
    if(target?.answerForm&&f.ex===target.ex&&!f.answerForm)f.answerForm=target.answerForm;
    if(sameWord&&Object.hasOwn(previousMeanings,key)&&f.ex===bank.ex&&f.zh===previousMeanings[key])f.zh=bank.zh;
-   const before=sameWord&&revised[bank.rank];
+   const recent=sameWord&&Object.hasOwn(priorContexts,key)&&priorContexts[key];
+   const before=recent&&code===recent[0]?recent:sameWord&&revised[bank.rank];
    const latest=before&&code===before[0]&&(!f.exzh||typeof f.exzh==='string'&&hashStr(f.exzh)===before[1]);
    if(before&&code===before[0]&&!latest)return;
    if(target?.previous===code&&target.previousZh!=null&&f.exzh&&hashStr(f.exzh)!==target.previousZh)return;

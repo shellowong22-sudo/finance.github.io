@@ -141,7 +141,7 @@ const SENTENCE_ORDER=(()=>{
     }
     codes=Array.from(codes);
     // Questions beginning with a wh-adverb move the auxiliary, not the subject.
-    if(/^(how|where|why|when)$/.test(w[0])&&codes[0]==='l')codes[0]='a';
+    if(/^(how|where|why|when)$/.test(w[0])&&codes[0]==='l'&&t.includes('?')&&!t.includes(','))codes[0]='a';
     if(w[0]==='i'&&w.length>=2&&tone(codes[1])==='v')codes[0]='s';
     for(let i=1;i+1<w.length;i++){
      if(codes[i]==='o'&&codes[i+1]==='o'&&/^(me|you|him|her|us|them)$/.test(w[i])&&/^(?:send|give|lend|show|teach|tell|offer|bring|pay|write|pass|buy|mail|email|hand|owe)s?$|^(sent|gave|lent|showed|taught|told|offered|brought|paid|wrote|passed|bought|mailed|emailed|handed|owed)$/.test(w[i-1])&&/^(the|a|an|this|that|your|my|their|our|another|some)$/.test(w[i+1]))codes[i]='i';
@@ -185,7 +185,7 @@ const SENTENCE_ORDER=(()=>{
  const useHighlight=!apple&&!!(window.Highlight&&window.CSS?.highlights&&CSS.supports('selector(::highlight(order-s))'));
  const mainRoles='svocal',palette=mainRoles+'f';
  const owners='.word-example-copy>span[lang=en],.hs-en,.bp,.txt .en,.passage,.ex,.sn-ms,.lpw-ex,.lg-chip,.q,.en,.usage-example,.gl-sentence,p,li,blockquote,figcaption,td,th,dd,summary,button.opt,.opts button,.hs-prose,.hs-step,.hs-bullet,.xr-opt>div,div,span[lang=en],b[lang=en],strong[lang=en],em[lang=en],.sn-q,.sn-ctx,.sn-big';
- const skip='input,textarea,select,option,script,style,code,pre,svg,canvas,nav,[hidden],[aria-hidden=true],[contenteditable],.hero,.dayhero,.rcrow,.blank,.ipa,.pill,.tag,.who,.acts,.sn-mt,.sr-head,.sr-pair,.sr-node,.sr-nav,.sr-actions,.ml-clue,.rf-tools,.hs-ipa,.hs-sound,.hs-num,.hs-label,.xr-layer,.xr-viewer,.xr-toolbar,.hs-tools,.so-protect,.so-map,.so-key,.sn-gt,.sn-arr,.sn-rl,.lpw-top,.sr-eyebrow,.sr-reader h3,.sr-ribbon,.sr-kicker,.mk-eyebrow,.so-inline,.sr-seq,.gs-head,.lex-sources,.hs-heading,.ml-tools,.bkn,.bn,.so-lookup,.sr-transcript:not([open]),[data-so-quiz],.seg.choice,.ml-opts,.sr-equation,.fo-running,.at-actions,.ml-grade,.bkhead,.bkcover,.bkpart>summary,.bkrow,.fw-case summary,.ml-step>details>summary,.at-cover,.at-head,.fw-case th,.fw-item label,.fw-item output,.fw-case>small,.usage-hero,.tile,.desk-link,.xr-entry,.at-actions a,a.btn,h1,h2,h3,.sec-h,button:not(.xr-word,.hs-word,.opt,.lg-chip,.opts button),.wrow>.txt>.en,.lg-modes,.nbrand,.daynav';
+ const skip='input,textarea,select,option,script,style,code,pre,svg,canvas,nav,[hidden],[aria-hidden=true],[contenteditable],.hero,.dayhero,.rcrow,.blank,.ipa,.pill,.tag,.who,.acts,.sn-mt,.sr-head,.sr-pair,.sr-node,.sr-nav,.sr-actions,.ml-clue,.rf-tools,.hs-ipa,.hs-sound,.hs-num,.hs-label,.xr-layer,.xr-viewer,.xr-toolbar,.hs-tools,.so-protect,.so-map,.so-key,.sn-gt,.sn-arr,.sn-rl,.lpw-top,.sr-eyebrow,.sr-reader h3,.sr-ribbon,.sr-kicker,.mk-eyebrow,.so-inline,.sr-seq,.gs-head,.lex-sources,.hs-heading,.ml-tools,.bkn,.bn,.so-lookup,.sr-transcript:not([open]),[data-so-quiz],.seg.choice,.ml-opts,.sr-equation,.fo-running,.at-actions,.ml-grade,.bkhead,.bkcover,.bkpart>summary,.bkrow,.fw-case summary,.ml-step>details>summary,.at-cover,.at-head,.fw-case th,.fw-item label,.fw-item output,.fw-case>small,.usage-hero,.usage-row,.usage-tile,.usage-feedback>strong,.usage-nav,.tile,.desk-link,.xr-entry,.at-actions a,a.btn,h1,h2,h3,.sec-h,button:not(.xr-word,.hs-word,.opt,.lg-chip,.opts button),.wrow>.txt>.en,.lg-modes,.nbrand,.daynav';
  function units(scope){
   const blocks=new Map(),walker=document.createTreeWalker(scope,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
    acceptNode(n){
@@ -301,6 +301,12 @@ const SENTENCE_ORDER=(()=>{
   if(/^who should i make the cheque payable to\?$/i.test(words))return en?'Start with “I should make the cheque payable to someone.” In the question, “who” moves to the front and “to” stays at the end. “Payable” describes the cheque.':'先還原為 I should make the cheque payable to someone. 問收款人時，who 移到句首，to 留在句末。主語仍是 I，payable 說明支票應付給誰。';
   if(/^cvoa?f$/.test(ks))return en?'The speaker leaves out “It is” in this greeting. The name at the end tells you who is being greeted.':'這種問候語省略了開頭的 It is。句末的名字是稱呼，表示正在跟誰打招呼。';
   if(ks.startsWith('f')&&ks.includes('s'))return en?'Set aside the opening address or greeting. Find the subject and verb in the clause that follows.':'先把開頭的稱呼或招呼放在一旁，再找後面分句的主語和動詞。';
+  if(/^when\b/.test(words)&&ks.startsWith('l')&&words.includes(','))return en?'The opening clause sets the time. After the comma, find the action that happens then.':'when 帶出發生時間。讀到逗號，重新找主要動作和做這件事的人。';
+  if(/^(if|unless|even if)\b/.test(words)&&words.includes(','))return en?'Read the condition first. After the comma, look for a new subject or an instruction with an implied “you”.':'先看條件，逗號後再找主句。若主句是指示，主語 you 通常會省略。';
+  if(/\bbecause of\b/.test(words))return en?'“Because of” introduces a noun phrase giving the reason. “Because” on its own normally introduces a clause.':'because of 後面接名詞組，交代原因。若用 because，後面通常要有主語和動詞。';
+  if(/\b(?:know|check|ask|asked|confirm|wonder|see)\s+(?:if|whether)\b/.test(words))return en?'Here “if” or “whether” introduces an indirect yes-or-no question. Keep the subject before the verb inside it.':'這裏問的是「是否」。if 或 whether 後面接間接問句，裏面按主語、動詞的順序說。';
+  if(/\b(?:a|short|little|long) while\b/.test(words))return en?'In “a while”, “while” is a noun meaning a period of time.':'a while 表示一段時間。這裏的 while 是名詞。';
+  if(words.includes(' while ')&&ks.includes('l'))return en?'Check whether “while” connects two simultaneous events or contrasts two facts. Look for a verb on each side.':'while 可以連接同時發生的事，也可對比兩個情況。找出兩邊的動作，再看意思是否有對比。';
   if(ks.includes('i'))return en?'The indirect object tells you who receives something. The direct object tells you what they receive.':'動詞後先說接收的人（間接賓語），再說所給的東西（直接賓語）。';
   if(ks.includes('b'))return en?'The subject receives the action. Read the auxiliary and past participle together.':'主語是動作的承受者。把被動助動詞和過去分詞連起來讀。';
   if(/voa*c/.test(ks))return en?'Read the object and its complement together. The complement describes the object or the result of the action.':'把賓語和補語放在一起讀。補語說明賓語的性質，或動作造成的結果。';

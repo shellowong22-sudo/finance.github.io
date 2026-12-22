@@ -133,12 +133,45 @@
 .usage-quiz fieldset { margin: 0 0 10px; border: 0; padding: 0; min-width: 0; }
 .usage-quiz legend { font-weight: 700; padding: 0; margin-bottom: 9px; }
 .usage-answers { display: flex; flex-wrap: wrap; gap: 8px; }
-.usage .usage-correct:disabled { color: var(--usage-green); border-color: var(--usage-green); opacity: 1; }
-.usage .usage-incorrect:disabled { color: var(--bad); border-color: var(--bad); opacity: 1; }
+.usage .usage-correct:disabled { border-color:var(--ok);color:var(--ok);background:var(--ok-soft);opacity:1 }
+.usage .usage-incorrect:disabled { color:var(--bad);border-color:var(--bad);background:var(--bad-soft);opacity:1 }
 .usage-feedback { background: var(--surface-2); border-left: 3px solid var(--usage-green); padding: 8px 10px; margin-bottom: 10px; }
 
 @media (max-width: 680px) {
   .usage-hero, .usage-tiles, .usage-card-grid { grid-template-columns: minmax(0, 1fr); }
   .usage-filter { grid-template-columns: minmax(0, 1fr) minmax(0, .65fr); }
   .usage-category { max-width: 33%; }
+}
+
+/* Give the sentence a full line on a phone, with playback and saving beside it. */
+.usage .usage-quick:last-child { margin:12px 0 0 }
+.usage .usage-example-line { align-items:flex-start; margin:.35rem 0; }
+.usage .usage-example-line p { margin:0; font: 1.1rem/1.6 var(--font-display); text-wrap:pretty; }
+.usage .usage-example-line .acts { display:flex; gap:5px; flex-shrink:0; }
+.usage-save[aria-pressed="true"] { color:var(--accent-text); border-color:var(--accent) }
+.usage-quiz { scroll-margin-top:70px }
+.usage-quiz progress { width:100%; height:5px; margin:0 0 12px; accent-color:var(--jade) }
+.usage-quiz .usage-context { line-height:1.55; margin:0 0 8px; font-weight:500 }
+.usage-quiz legend { font: 600 1.18rem/1.6 var(--font-display); text-wrap:pretty; overflow-wrap:anywhere; max-width:100% }
+.usage-answers button { flex:1 1 auto; min-height:44px }
+.usage-feedback { border-radius:0 10px 10px 0; padding:12px 14px }
+.usage-feedback>strong { color:var(--usage-green); font-size:.9rem }
+.usage-feedback>p { font-size:.94rem; line-height:1.65; }
+@media(max-width:540px){
+  .usage-head h1 { font-size:1.5rem }
+  .usage-nav { justify-content:space-between; gap:2px; flex-wrap:nowrap }
+  .usage-nav a { padding-inline:6px; font-size:.94rem }
+  .usage .usage-example-line .acts { flex-direction:column }
+  .usage .usage-example-line .ic { min-width:40px; min-height:40px }
+  .usage-quiz .usage-quick>.btn { flex:1 }
+  .usage-answers button { padding-inline:10px; white-space:normal }
+}
+
+.usage-reminder { border-top:1px solid var(--usage-line); margin-top:.85rem; padding-top:.45rem }
+.usage-reminder summary { cursor:pointer; color:var(--usage-green); font-weight:600; padding:.3rem 0 }
+.usage-quiz .usage-quick { margin:10px 0 0 }
+@media(max-width:540px) {
+  .usage-start { display:grid;grid-template-columns:1fr 1fr }
+  .usage-start .usage-compare { grid-column:1/-1;justify-self:start;min-height:30px;padding:0;background:none;border:0;color:var(--jade);font-size:.93rem }
+  .usage-start a { padding-inline:6px;text-align:center }
 }

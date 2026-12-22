@@ -164,6 +164,7 @@ for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:
   assert(sw.includes("'./"+url+"'"),url);
 }
 // Use the same tokenizer, exact role table and overrides as the reader.
+let checkUsageColours;
 {
   const env=vm.createContext({document:{},window:{},navigator:{userAgent:'iPhone'},MutationObserver:class{}});
   const code=fs.readFileSync(path.join(root,'course/sentence-order.js'),'utf8');
@@ -174,6 +175,10 @@ for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:
   env.roles=data[0];
   vm.runInContext(code.replace('const bank={}', 'const bank={main:roles}'),env);
   const order=vm.runInContext('SENTENCE_ORDER',env);
+  checkUsageColours=en=>{
+    const parts=order.analyse(en);
+    assert(parts.length && parts.every(part=>part.exact),en);
+  };
   const tests=[
     [bank.find('thread').ex,'usvooooaa'],
     [bank.find('payable').ex,'ousvooca'],
@@ -186,7 +191,13 @@ for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:
     ['Tom, can you send me the meeting link?','fusviooo'],
     ["Don't be shy. Go and mingle.",'uukc/vlv'],
     ['I check the figures.','svoo'],
-    ['I am a new analyst.','skccc']
+    ['I am a new analyst.','skccc'],
+    ['If you heat ice, it melts.','lsvosv'],
+    ['When I opened the box, it was empty.','lsvooskc'],
+    ['Revenue rose while operating costs stayed flat.','svlsskc'],
+    ['The contract states who is liable for the cost.','ssvskcaaa'],
+    ['We chose between three named suppliers.','svaaaa'],
+    ['Practise saying it in front of a colleague.','vvoaaaaa']
   ];
   for(const [text,expected] of tests){
     const parts=order.analyse(text);
@@ -195,6 +206,16 @@ for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:
   }
   assert.match(bank.find('thread').zh,/電郵/);
   assert.match(bank.find('stoke').zh,/刺激/);
+  const hashStub=context.hashStr;
+  context.hashStr=read(html.match(/function hashStr\(s\)\{[^\n]+/)[0]+'\nhashStr');
+  const destroy=bank.find('destroy');
+  for(const translation of ['你想成為自由就摧毀你的電視。','我的翻譯']){
+    const saved={ex:'If you want to be free, destroy your television set.',exzh:translation,note:'keep'};
+    usage.refreshSaved('destroy',saved,destroy.day);
+    assert.equal(saved.exzh,translation==='我的翻譯'?translation:destroy.exzh);
+    assert.equal(saved.note,'keep');
+  }
+  context.hashStr=hashStub;
   const stoke=bank.find('stoke');
   for(const meaning of ['v. 司爐；(使)大吃','個人筆記']){
     const saved={ex:stoke.ex,zh:meaning};
@@ -206,20 +227,34 @@ for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:
 // the review list on correction without replacing the full-length best score.
 {
   const handlers={},env=vm.createContext({
-    S:{},esc:s=>s,sayBtn:()=>'',window:{addEventListener(){}},save(){},renderKeep(){},
+    S:{},esc:s=>s,sayBtn:()=>'',snOn:()=>false,shuffle:a=>a.slice(),window:{addEventListener(){}},save(){},renderKeep(){},
     document:{addEventListener:(k,fn)=>handlers[k]=fn,querySelector:()=>null}
   });
-  for(const name of ['prepositions','content','app']){
+  for(const name of ['prepositions','content','drills','app']){
     vm.runInContext(fs.readFileSync(path.join(root,'usage/'+name+'.js'),'utf8'),env);
   }
   const app=vm.runInContext('ENGLISH_USAGE',env);
-  const click=(usageAct,answer)=>handlers.click({target:{closest:()=>({dataset:{usageAct,answer}})}});
+  const examples=vm.runInContext(`[
+    ...USAGE_PREPOSITIONS.flatMap(r=>r[6].map(x=>x[1])),
+    ...USAGE_ARTICLES.flatMap(r=>r[2].map(x=>x[0])),
+    ...USAGE_COLLOCATIONS.map(r=>r[3])
+  ]`,env);
+  examples.forEach(checkUsageColours);
+  const seen=new Set(examples);
+  function checkFeedback(view){
+    const en=view.match(/data-usage-save="([^"]+)"/)?.[1];
+    assert(en && !/___|undefined|Ø/.test(en),en);
+    checkUsageColours(en);
+    return en;
+  }
+  const click=(usageAct,answer)=>handlers.click({target:{closest:s=>s==='[data-usage-act]'?{dataset:{usageAct,answer}}:null}});
   for(const [topic,questions] of Object.entries(vm.runInContext('USAGE_QUIZZES',env))){
-    assert(app.render(topic).includes('做 '+questions.length+' 題練習'));
+    assert(app.render(topic).includes('綜合練習 · '+questions.length+' 題'));
     assert.equal(new Set(questions.map(q=>q[0])).size,questions.length);
     app.render('practice-'+topic);
     questions.forEach(([,opts,a],i)=>{
       click('answer',i<2?(a+1)%opts.length:a);
+      seen.add(checkFeedback(app.render('practice-'+topic)));
       click('next');
     });
     assert.equal(app.mistakeCount(),2);
@@ -229,8 +264,39 @@ for(const [,url] of html.matchAll(/(?:src|href)="((?:course|usage)\/[\w.-]+\.(?:
       click('answer',a);click('next');
     }
     assert.equal(app.mistakeCount(),0);
+    const drills=vm.runInContext('USAGE_DRILLS',env)[topic];
+    const rows=vm.runInContext('USAGE_'+topic.toUpperCase(),env);
+    const keys=Array.from(rows,(r,i)=>topic==='articles'?String(i+1):r[1].toLowerCase().match(/[a-z0-9]+/g).join('-'));
+    assert.deepEqual(Object.keys(drills),keys);
+    for(const key of keys){
+      const [en,others,zh,why]=drills[key];
+      const match=en.match(/\[([^\]]*)\]/);
+      assert(match && zh && why,key);
+      assert.equal(new Set([...others,match[1]||'Ø']).size,3,key);
+      assert(app.render('try-'+topic+'-'+key).includes('usage-answers'),key);
+    }
+    for(let i=0;i<keys.length;i+=6){
+      const route='batch-'+topic;
+      assert(app.render(route).includes('1 / 6'));
+      for(let j=0;j<6;j++){
+        click('answer',i+j===keys.length-1?0:2);
+        const feedback=app.render(route);
+        assert(feedback.includes('usage-feedback') && feedback.includes('usage-reminder'));
+        const en=checkFeedback(feedback);
+        assert(!seen.has(en),'Use a fresh context in the drill: '+en);
+        seen.add(en);
+        click('next');
+      }
+      assert(app.render(route).includes('已答對 '+Math.min(i+6,keys.length-1)+' / '+keys.length));
+      click('again');
+    }
+    assert.equal(app.mistakeCount(),1);
+    assert(app.render('retry-'+topic).includes('1 / 1'));
+    click('answer',2);click('next');
+    assert.equal(app.mistakeCount(),0);
+    assert.equal(new Set(env.S.usage.done[topic]).size,keys.length);
     assert.equal(env.S.usage.best[topic],questions.length-2);
   }
 }
-console.log('Passed sentence colours and usage mistake review.');
+console.log('Passed sentence colours, 334 reference examples, 204 usage drills, 54 quiz questions and mistake review.');
 console.log('Passed 180 daily word groups, 10,000 entries, 90 listening cases, review scheduling and offline asset checks.');
